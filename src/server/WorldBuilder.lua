@@ -391,6 +391,19 @@ function WorldBuilder.addFurniture(habitat: Folder, furnitureType: string, posit
         roof.Anchored = true
         roof.BrickColor = BrickColor.new("Dark brown")
         roof.Parent = furniturePart.Parent
+    elseif furnitureType == "seasonal_decor" then
+        furniturePart.Size = Vector3.new(2, 4, 2)
+        furniturePart.BrickColor = BrickColor.new("Bright yellow")
+        furniturePart.Material = Enum.Material.Neon
+        -- Add some decorations
+        local topper = Instance.new("Part")
+        topper.Size = Vector3.new(1, 1, 1)
+        topper.Position = furniturePart.Position + Vector3.new(0, 2.5, 0)
+        topper.Anchored = true
+        topper.BrickColor = BrickColor.new("Bright orange")
+        topper.Material = Enum.Material.Neon
+        topper.Shape = Enum.PartType.Ball
+        topper.Parent = furniturePart.Parent
     end
 
     return furniturePart
