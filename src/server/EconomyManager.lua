@@ -176,8 +176,45 @@ function EconomyManager.purchaseUpgrade(player: Player, upgradeId: any): (boolea
     return true, "Success"
 end
 
+function EconomyManager.purchaseFurniture(player: Player, furnitureId: string): (boolean, string)
+    local furnitureDef = Constants.FURNITURE[furnitureId]
+    if not furnitureDef then
+        return false, "Invalid furniture"
+    end
+
+    local data = DataStoreManager.getSession(player)
+    if not data then
+        return false, "No session"
+    end
+
+    if data.bells < furnitureDef.cost then
+        return false, "Not enough Bells"
+    end
+
+    local habitat = HabitatManager.getHabitat(player)
+    if not habitat then
+        return false, "Player habitat not found"
+    end
+
+    -- For simplicity, place furniture at a fixed location relative to the habitat base for now
+    -- In a real game, you would store positions or allow player placement.
+    local pos = Vector3.new(0, 0, 10) 
+    if not WorldBuilder.addFurniture(habitat, furnitureId, pos) then
+        return false, "Unable to place furniture"
+    end
+
+    data.bells -= furnitureDef.cost
+    RemoteEvents.SyncData:FireClient(player, data)
+    RemoteEvents.Notification:FireClient(
+        player,
+        "Purchased " .. furnitureDef.name .. "!"
+    )
+    return true, "Success"
+end
+
 function EconomyManager.init()
     RemoteEvents.PurchaseUpgrade.OnServerInvoke = EconomyManager.purchaseUpgrade
+    RemoteEvents.PurchaseFurniture.OnServerInvoke = EconomyManager.purchaseFurniture
 end
 
 return EconomyManager

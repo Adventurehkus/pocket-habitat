@@ -343,6 +343,39 @@ function WorldBuilder.addDecorativeTiles(habitat: Folder, level: number)
     return createdTiles
 end
 
+function WorldBuilder.addFurniture(habitat: Folder, furnitureType: string, position: Vector3)
+    local furnitureDef = Constants.FURNITURE[furnitureType]
+    if not furnitureDef then
+        return nil
+    end
+
+    local folder = habitat:FindFirstChild("Furniture")
+    if not folder then
+        folder = Instance.new("Folder")
+        folder.Name = "Furniture"
+        folder.Parent = habitat
+    end
+
+    local furniturePart = Instance.new("Part")
+    furniturePart.Name = "Furniture_" .. furnitureType
+    furniturePart.Anchored = true
+    furniturePart.Parent = folder
+    furniturePart.Position = position + (habitat:GetAttribute("BaseOffset") or Vector3.zero)
+
+    if furnitureType == "chair" then
+        furniturePart.Size = Vector3.new(2, 3, 2)
+        furniturePart.BrickColor = BrickColor.new("Brown")
+    elseif furnitureType == "bench" then
+        furniturePart.Size = Vector3.new(4, 2, 2)
+        furniturePart.BrickColor = BrickColor.new("Dark stone grey")
+    elseif furnitureType == "table" then
+        furniturePart.Size = Vector3.new(2, 1, 2)
+        furniturePart.BrickColor = BrickColor.new("Bright yellow")
+    end
+
+    return furniturePart
+end
+
 function WorldBuilder.buildHabitat(folder: Folder, owner: Player, sessionData: any?)
     -- Get the habitat's BaseOffset once for consistent application
     local baseOffset = folder:GetAttribute("BaseOffset") or Vector3.new(0, 0, 0)
@@ -428,6 +461,11 @@ function WorldBuilder.buildHabitat(folder: Folder, owner: Player, sessionData: a
             WorldBuilder.addDecorativeTiles(folder, tileCount)
         end
     end
+
+    -- Add a placeholder for furniture
+    local furnitureFolder = Instance.new("Folder")
+    furnitureFolder.Name = "Furniture"
+    furnitureFolder.Parent = folder
 
     print("[WorldBuilder] Habitat built for: " .. owner.Name)
 end

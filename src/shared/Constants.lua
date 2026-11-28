@@ -492,6 +492,12 @@ Constants.CREATURE_FRIENDSHIP = {
     },
 }
 
+Constants.FURNITURE = {
+    chair = { id = "chair", name = "Cozy Garden Chair", cost = 100 },
+    bench = { id = "bench", name = "Garden Bench", cost = 150 },
+    table = { id = "table", name = "Side Table", cost = 80 },
+}
+
 Constants.QUEST_ORDER = {
     "q1_wood",
     "q2_stone",
