@@ -181,7 +181,7 @@ local function validateWater(data: any, plot: any, plotIndex: number): (Interact
         nil
 end
 
-local function validateHarvest(plot: any, plotIndex: number, now: any): (InteractionPlan?, string?)
+local function validateHarvest(data: any, plot: any, plotIndex: number, now: any): (InteractionPlan?, string?)
     if type(plot.seedId) ~= "string" then
         return nil, "Nothing to harvest"
     end
@@ -209,6 +209,8 @@ local function validateHarvest(plot: any, plotIndex: number, now: any): (Interac
     end
 
     local reward = plantDef.harvestReward
+    local efficiencyLevel = (data.upgrades or {}).harvest_efficiency or 1
+    
     if
         type(reward) ~= "table"
         or type(reward.itemId) ~= "string"
@@ -219,12 +221,18 @@ local function validateHarvest(plot: any, plotIndex: number, now: any): (Interac
     then
         return nil, "Invalid plant reward configuration"
     end
-
+    
+    local bonus = math.floor((efficiencyLevel - 1) * 0.5)
+    local minHarvest = reward.min + bonus
+    local maxHarvest = reward.max + bonus
+    
     return {
         action = "harvest",
         plot = plot,
         plotIndex = plotIndex,
         plantDef = plantDef,
+        minHarvest = minHarvest,
+        maxHarvest = maxHarvest,
     },
         nil
 end
@@ -252,13 +260,13 @@ function PlantRules.validateInteraction(
             return validatePlant(data, plot, plotIndex, seedId, true)
         end
 
-        return validateHarvest(plot, plotIndex, now)
+        return validateHarvest(data, plot, plotIndex, now)
     elseif action == "interact" then
         if plot.seedId == nil then
             return validatePlant(data, plot, plotIndex, seedId, true)
         end
 
-        local harvestPlan, harvestError = validateHarvest(plot, plotIndex, now)
+        local harvestPlan, harvestError = validateHarvest(data, plot, plotIndex, now)
         if harvestPlan then
             return harvestPlan, nil
         end
@@ -277,7 +285,7 @@ function PlantRules.validateInteraction(
     elseif action == "water" then
         return validateWater(data, plot, plotIndex)
     elseif action == "harvest" then
-        return validateHarvest(plot, plotIndex, now)
+        return validateHarvest(data, plot, plotIndex, now)
     end
 
     return nil, "Invalid action. Use 'plant', 'water', 'harvest', or 'harvest_or_plant'."

@@ -329,6 +329,14 @@ Constants.UPGRADES = {
         costMultiplier = 1.3,
         maxLevel = 3,
     },
+    harvest_efficiency = {
+        id = "harvest_efficiency",
+        name = "Harvest Efficiency",
+        description = "Increase the amount of crops harvested.",
+        baseCost = 150,
+        costMultiplier = 1.7,
+        maxLevel = 3,
+    },
 }
 
 Constants.QUESTS = {
@@ -464,6 +472,14 @@ Constants.QUESTS = {
         rewardBells = 200,
         rewardItems = { [Constants.RESOURCES.SEED_MOONFLOWER] = 1 },
     },
+    q16_furniture = {
+        id = "q16_furniture",
+        title = "Furnish Your Habitat",
+        description = "Purchase a piece of garden furniture to make your habitat cozy.",
+        targetType = "furniture",
+        targetCount = 1,
+        rewardBells = 100,
+    },
 }
 
 -- Creature Feeding Cooldown
@@ -515,6 +531,7 @@ Constants.QUEST_ORDER = {
     "q13_creature_caretaker",
     "q14_playtime",
     "q15_toy_collector",
+    "q16_furniture",
 }
 
 return Constants
