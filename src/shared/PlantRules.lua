@@ -181,7 +181,12 @@ local function validateWater(data: any, plot: any, plotIndex: number): (Interact
         nil
 end
 
-local function validateHarvest(data: any, plot: any, plotIndex: number, now: any): (InteractionPlan?, string?)
+local function validateHarvest(
+    data: any,
+    plot: any,
+    plotIndex: number,
+    now: any
+): (InteractionPlan?, string?)
     if type(plot.seedId) ~= "string" then
         return nil, "Nothing to harvest"
     end
@@ -210,7 +215,7 @@ local function validateHarvest(data: any, plot: any, plotIndex: number, now: any
 
     local reward = plantDef.harvestReward
     local efficiencyLevel = (data.upgrades or {}).harvest_efficiency or 1
-    
+
     if
         type(reward) ~= "table"
         or type(reward.itemId) ~= "string"
@@ -221,11 +226,11 @@ local function validateHarvest(data: any, plot: any, plotIndex: number, now: any
     then
         return nil, "Invalid plant reward configuration"
     end
-    
+
     local bonus = math.floor((efficiencyLevel - 1) * 0.5)
     local minHarvest = reward.min + bonus
     local maxHarvest = reward.max + bonus
-    
+
     return {
         action = "harvest",
         plot = plot,

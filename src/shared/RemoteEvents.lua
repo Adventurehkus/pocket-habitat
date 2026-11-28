@@ -42,6 +42,8 @@ RemoteEvents.InteractWithPlot =
     getOrCreateRemote("RemoteFunction", "InteractWithPlot") :: RemoteFunction
 RemoteEvents.PurchaseUpgrade =
     getOrCreateRemote("RemoteFunction", "PurchaseUpgrade") :: RemoteFunction
+RemoteEvents.PurchaseFurniture =
+    getOrCreateRemote("RemoteFunction", "PurchaseFurniture") :: RemoteFunction
 RemoteEvents.ClaimQuest = getOrCreateRemote("RemoteFunction", "ClaimQuest") :: RemoteFunction
 RemoteEvents.InteractCreature =
     getOrCreateRemote("RemoteFunction", "InteractCreature") :: RemoteFunction

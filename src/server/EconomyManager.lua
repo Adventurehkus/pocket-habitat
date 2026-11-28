@@ -198,17 +198,14 @@ function EconomyManager.purchaseFurniture(player: Player, furnitureId: string): 
 
     -- For simplicity, place furniture at a fixed location relative to the habitat base for now
     -- In a real game, you would store positions or allow player placement.
-    local pos = Vector3.new(0, 0, 10) 
+    local pos = Vector3.new(0, 0, 10)
     if not WorldBuilder.addFurniture(habitat, furnitureId, pos) then
         return false, "Unable to place furniture"
     end
 
     data.bells -= furnitureDef.cost
     RemoteEvents.SyncData:FireClient(player, data)
-    RemoteEvents.Notification:FireClient(
-        player,
-        "Purchased " .. furnitureDef.name .. "!"
-    )
+    RemoteEvents.Notification:FireClient(player, "Purchased " .. furnitureDef.name .. "!")
     return true, "Success"
 end
 

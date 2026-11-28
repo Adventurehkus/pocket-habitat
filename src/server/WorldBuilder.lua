@@ -381,6 +381,16 @@ function WorldBuilder.addFurniture(habitat: Folder, furnitureType: string, posit
         basin.BrickColor = BrickColor.new("Bright blue")
         basin.Material = Enum.Material.Water
         basin.Parent = furniturePart.Parent
+    elseif furnitureType == "birdhouse" then
+        furniturePart.Size = Vector3.new(1.5, 2.5, 1.5)
+        furniturePart.BrickColor = BrickColor.new("Reddish brown")
+        local roof = Instance.new("WedgePart")
+        roof.Size = Vector3.new(2, 1, 2)
+        roof.Position = furniturePart.Position + Vector3.new(0, 1.75, 0)
+        roof.Rotation = Vector3.new(0, 0, 0)
+        roof.Anchored = true
+        roof.BrickColor = BrickColor.new("Dark brown")
+        roof.Parent = furniturePart.Parent
     end
 
     return furniturePart
