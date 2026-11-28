@@ -472,12 +472,7 @@ function WorldBuilder.buildHabitat(folder: Folder, owner: Player, sessionData: a
         end
     end
 
-    -- Add a placeholder for furniture
-    local furnitureFolder = Instance.new("Folder")
-    furnitureFolder.Name = "Furniture"
-    furnitureFolder.Parent = folder
-
-    -- Restore furniture
+    -- Add and restore furniture
     local furnitureFolder = Instance.new("Folder")
     furnitureFolder.Name = "Furniture"
     furnitureFolder.Parent = folder
