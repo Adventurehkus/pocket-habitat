@@ -496,6 +496,7 @@ Constants.FURNITURE = {
     chair = { id = "chair", name = "Cozy Garden Chair", cost = 100 },
     bench = { id = "bench", name = "Garden Bench", cost = 150 },
     table = { id = "table", name = "Side Table", cost = 80 },
+    birdbath = { id = "birdbath", name = "Bird Bath", cost = 200 },
 }
 
 Constants.QUEST_ORDER = {

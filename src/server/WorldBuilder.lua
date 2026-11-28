@@ -371,6 +371,16 @@ function WorldBuilder.addFurniture(habitat: Folder, furnitureType: string, posit
     elseif furnitureType == "table" then
         furniturePart.Size = Vector3.new(2, 1, 2)
         furniturePart.BrickColor = BrickColor.new("Bright yellow")
+    elseif furnitureType == "birdbath" then
+        furniturePart.Size = Vector3.new(2, 2, 2)
+        furniturePart.BrickColor = BrickColor.new("Mid stone grey")
+        local basin = Instance.new("Part")
+        basin.Size = Vector3.new(1.5, 0.2, 1.5)
+        basin.Position = furniturePart.Position + Vector3.new(0, 1.1, 0)
+        basin.Anchored = true
+        basin.BrickColor = BrickColor.new("Bright blue")
+        basin.Material = Enum.Material.Water
+        basin.Parent = furniturePart.Parent
     end
 
     return furniturePart
@@ -466,6 +476,19 @@ function WorldBuilder.buildHabitat(folder: Folder, owner: Player, sessionData: a
     local furnitureFolder = Instance.new("Folder")
     furnitureFolder.Name = "Furniture"
     furnitureFolder.Parent = folder
+
+    -- Restore furniture
+    local furnitureFolder = Instance.new("Folder")
+    furnitureFolder.Name = "Furniture"
+    furnitureFolder.Parent = folder
+
+    if sessionData and sessionData.furniture then
+        for furnitureType, positions in pairs(sessionData.furniture) do
+            for _, pos in ipairs(positions) do
+                WorldBuilder.addFurniture(folder, furnitureType, pos)
+            end
+        end
+    end
 
     print("[WorldBuilder] Habitat built for: " .. owner.Name)
 end
