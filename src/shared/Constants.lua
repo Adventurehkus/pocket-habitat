@@ -479,6 +479,7 @@ Constants.CREATURE_FRIENDSHIP = {
     MUSIC_XP = 8,
     FEED_XP = 15,
     PLAY_XP = 10,
+    READ_XP = 7,
     FAVORITE_FOOD_BONUS_XP = 10,
     FAVORITE_TOY_BONUS_XP = 15,
     REWARDS = {

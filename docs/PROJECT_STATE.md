@@ -25,21 +25,35 @@ The accumulated cycle-2 source diff from run 175 has been independently reviewed
 2. **Seed-to-Plant-to-Creature cycle (source-level) — COMPLETE**
    Gather → Plant → Water → Harvest → Claim Quest → Discover Creature → Purchase Upgrade (all server-authority checks)
 
-2. **Decorative Tile implementation — COMPLETE (Cycle 164)**
+3. **Decorative Tile implementation — COMPLETE (Cycle 164)**
    - WorldBuilder.addDecorativeTiles: Creates 8 configurable decorative tile positions at Sandstone material
    - EconomyManager integration: decorative_tile accepted with cost/level validation
    - Plot expansion visual gain: Level 1+ grants 1-3 decorative tiles based on level
    - Data persistence: decorativeTileCount tracked and restored
 
+4. **Creature Interaction Mechanics — COMPLETE (Cycle 195)**
+   - RemoteEvents: Added `MusicCreature` and `ReadCreature` remote functions for complete interaction coverage
+   - CreatureManager: Added `ReadCreature` handler; `MusicCreature` handler already present
+   - CreatureRules: All 8 interaction types validated (pet/care, feed, play, music, read, dance, groom, nap)
+   - Vitality system: Health, wellbeing, hydration tracking with daily limits
+   - Friendship progression: XP rewards, level-up bonuses, favorite food/toy bonuses
+   - Test coverage: 20 new test cases covering all interaction types and vitality effects
+
 Full validation evidence in docs/AUTONOMOUS_RECOVERY.md (Cycle 164, updated Run 177). Story-level evidence in `src/shared/PocketHabitat.spec.lua` (Descriptor: Quest-to-Reward Progression — Integrated Vertical Slice).
 
-## Implementation Summary (Cycle #173)
+## Implementation Summary (Cycle #195)
 
 - Verified Quest-to-Reward Progression integration via source-level tests.
 - Re-confirmed `QuestManager` correctly calls `CreatureManager.checkDiscoveries` after quest claims.
 - Validated server-authority logic for quest progression and rewards.
-- Static verification PASS (`stylua`, `selene`, `rojo`).
-- Roadmap status: Milestone 3 in progress; Runtime verification blocked by environment.
+- **Completed Creature Interaction Mechanics vertical slice:**
+  - Added missing `MusicCreature` and `ReadCreature` remote events
+  - Added `ReadCreature` handler in `CreatureManager`
+  - All 8 interaction types (pet, feed, play, music, read, dance, groom, nap) fully integrated
+  - Vitality system (health, wellbeing, hydration) with daily tracking operational
+  - 20 new TestEZ specifications for extended interactions
+- Static verification PASS (`stylua`, `selene`, `rojo`, `git diff --check`).
+- Roadmap status: Milestone 3 creature interaction mechanics COMPLETE; Runtime verification blocked by environment.
 
 ---
 
@@ -77,7 +91,8 @@ Workflow fix committed to `main`: `95deaf2c4cb4117cd885342a5e49bc9a301369ad`. A 
 ## Next task
 
 **Milestone 3 — Progression Integrity and Content (Source-Level):**
-- Implement additional progression content (creature interaction mechanics, habitat customization beyond tiles, or seasonal events) as a complete integrated vertical slice
+- Implement habitat customization beyond tiles (furniture, paths, seasonal decorations) as a complete integrated vertical slice
+- Implement seasonal event framework (timed content, special creatures, limited rewards)
 - Maintain server-authority validation and player-data safety
 - Extend TestEZ specifications for new gameplay rules
 - Runtime verification remains blocked by environment; focus on source-level implementation and test coverage

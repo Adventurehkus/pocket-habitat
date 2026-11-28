@@ -887,6 +887,13 @@ function CreatureManager.init()
     )
         return handleCreatureInteraction(player, creatureId, creatureModel, "nap")
     end
+    RemoteEvents.ReadCreature.OnServerInvoke = function(
+        player: Player,
+        creatureId: string,
+        creatureModel: Model
+    )
+        return handleCreatureInteraction(player, creatureId, creatureModel, "read")
+    end
     RemoteEvents.RemoveCreature.OnServerInvoke = function(
         player: Player,
         creatureId: string,

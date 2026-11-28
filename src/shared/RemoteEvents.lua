@@ -53,6 +53,8 @@ RemoteEvents.RemoveCreature =
 RemoteEvents.DanceCreature = getOrCreateRemote("RemoteFunction", "DanceCreature") :: RemoteFunction
 RemoteEvents.GroomCreature = getOrCreateRemote("RemoteFunction", "GroomCreature") :: RemoteFunction
 RemoteEvents.NapCreature = getOrCreateRemote("RemoteFunction", "NapCreature") :: RemoteFunction
+RemoteEvents.MusicCreature = getOrCreateRemote("RemoteFunction", "MusicCreature") :: RemoteFunction
+RemoteEvents.ReadCreature = getOrCreateRemote("RemoteFunction", "ReadCreature") :: RemoteFunction
 RemoteEvents.RequestSync = getOrCreateRemote("RemoteFunction", "RequestSync") :: RemoteFunction
 
 RemoteEvents.SyncData = getOrCreateRemote("RemoteEvent", "SyncData") :: RemoteEvent

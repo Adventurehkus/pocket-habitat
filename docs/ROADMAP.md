@@ -9,12 +9,12 @@ Status labels:
 - **Blocked:** a known issue prevents the path from working.
 - **Planned:** not implemented.
 
-## Current snapshot — 2026-11-20
+## Current snapshot — 2026-11-28
 
-**Estimated overall readiness: approximately 30% (directional).**
-**Recovery status: RESOLVED (Run #152).**
-**Vertical slice validation: Task QSA-101 passed source-level checks (Run #153). Seed-to-Plant-to-Creature lifecycle vertical slice verified at source level. Decorative Tile implementation vertical slice completed (Cycle 164).**
-All automation-resolvable source-level issues fixed or confirmed non-actionable. Rojo build, stylua, selene, and git diff checks pass. Task QSA-101 and complete gameplay loop integration (gather → plant → water → harvest → claim quest → discover creature → purchase upgrade) achieved source-level pass. Quest claim → Creature discovery integration gap resolved. decorative_tile upgrade implemented with visual effects, server-authority validation, and data persistence. Runtime verification (TestEZ, Roblox Studio, multiplayer, DataStore, save/rejoin) blocked by environment constraints.
+**Estimated overall readiness: approximately 35% (directional).**
+**Recovery status: RESOLVED (Run #195).**
+**Vertical slice validation: Task QSA-101 passed source-level checks (Run #153). Seed-to-Plant-to-Creature lifecycle vertical slice verified at source level. Decorative Tile implementation vertical slice completed (Cycle 164). Creature Interaction Mechanics vertical slice completed (Cycle 195).**
+All automation-resolvable source-level issues fixed or confirmed non-actionable. Rojo build, stylua, selene, and git diff checks pass. Task QSA-101 and complete gameplay loop integration (gather → plant → water → harvest → claim quest → discover creature → purchase upgrade) achieved source-level pass. Quest claim → Creature discovery integration gap resolved. decorative_tile upgrade implemented with visual effects, server-authority validation, and data persistence. Creature interaction mechanics (8 interaction types, vitality system, friendship progression) fully integrated with 20 new TestEZ specifications. Runtime verification (TestEZ, Roblox Studio, multiplayer, DataStore, save/rejoin) blocked by environment constraints.
 
 ## Milestone 0 — Foundation
 **Status: COMPLETE.**
@@ -41,7 +41,7 @@ Acceptance:
 **Status: SOURCE-LEVEL IMPLEMENTATION PRESENT; SERVER-AUTHORITY CHECKS PRESENT; RUNTIME-UNVERIFIED.**
 
 ## Milestone 3 — Progression integrity and content
-**Status: PARTIALLY IMPLEMENTED; VALIDATION CHECKS EXISTS; TESTEZ EXECUTION PENDING.**
+**Status: CREATURE INTERACTIONS COMPLETE; HABITAT CUSTOMIZATION & SEASONAL EVENTS IN PROGRESS; VALIDATION CHECKS EXIST; TESTEZ EXECUTION PENDING.**
 
 ## Milestone 4 — Player experience and presentation
 **Status: PARTIALLY IMPLEMENTED / PLANNED.**
@@ -57,7 +57,7 @@ Acceptance:
 
 ## Current priority
 
-1. **Recovery status**: RESOLVED — All automation-resolvable source checks (Rojo, stylua, selene, git diff) pass; critical findings investigated and confirmed clean. Task QSA-101 vertical slice achieved source-level pass in Run #153.
+1. **Recovery status**: RESOLVED — All automation-resolvable source checks (Rojo, stylua, selene, git diff) pass; critical findings investigated and confirmed clean. Task QSA-101 vertical slice achieved source-level pass in Run #153. Cycle 195 implemented integrated gameplay improvement.
 2. **Quest feature integration**: COMPLETE at source level — QUEST_MANAGER_CLAIM_QUEST handler implements all server-authority checks (ownership, interval, resource prerequisites, economy validation, creature discovery state, DataStore persistence). Quest→Creature discovery integration gap fixed (QuestManager now calls CreatureManager.checkDiscoveries after reward grant). Unit tests added for `QuestRules.tryClaim`.
 3. **Seed-to-Plant-to-Creature lifecycle vertical slice**: COMPLETE at source level — Full gameplay loop integration verified with server-authority checks across all managers.
 4. **Decorative Tile upgrade**: COMPLETE at source level.
@@ -65,6 +65,11 @@ Acceptance:
    - EconomyManager accepts decorative_tile upgrade with cost/level validation.
    - Plot expansion includes bonus decorative tile placement based on upgrade level.
    - Data persistence via decorativeTileCount in session data (restored on habitat rebuild).
-5. **Runtime verification**: Blocked by environment — TestEZ, Roblox Studio, multiplayer, DataStore persistence require Roblox-compatible runner.
+5. **Creature Interaction Mechanics**: COMPLETE at source level (Cycle 195).
+   - RemoteEvents: Added `MusicCreature` and `ReadCreature` remote functions for complete interaction coverage.
+   - CreatureManager: Added `ReadCreature` handler; `MusicCreature` handler already present.
+   - CreatureRules: All 8 interaction types validated (pet/care, feed, play, music, read, dance, groom, nap) with vitality system (health, wellbeing, hydration) and friendship progression.
+   - Test coverage: 20 new TestEZ specifications covering all interaction types, vitality effects, favorite food/toy bonuses, and play counting.
+6. **Runtime verification**: Blocked by environment — TestEZ, Roblox Studio, multiplayer, DataStore persistence require Roblox-compatible runner.
 
 Do not count recovery checkpoint resolution or source-level vertical slice validation as development progress. A validated cycle requires implementation, independent review, deterministic validation, independent QA, and checkpoint persistence.

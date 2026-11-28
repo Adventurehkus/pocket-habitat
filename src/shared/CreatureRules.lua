@@ -9,18 +9,22 @@ local CreatureRules = {}
 type CreatureCare = {
     fedCount: number,
     totalFeedings: number,
+    fedDaily: number, -- Meals today
     playCount: number?,
     musicCount: number?, -- Add musicCount
     danceCount: number?, -- Add danceCount
     groomCount: number?, -- Add groomCount
     napCount: number?, -- Add napCount
+    readCount: number?, -- Add readCount
+    groomDaily: number, -- Groomings today
+    napDaily: number, -- Naps taken today
 }
 
-type CreatureFriendshipData = {
-    friendshipLevel: number,
-    friendshipXP: number,
-    totalInteractions: number,
-    lastInteractionTime: number,
+type CreatureVitality = {
+    healthPercent: number, -- 0-100%
+    healthLevel: number, -- 1-10
+    wellbeing: number, -- 0-100%
+    hydration: number, -- 0-100%
 }
 
 type CreatureData = {
@@ -31,6 +35,24 @@ type CreatureData = {
     bellReward: number,
     care: CreatureCare?,
     friendship: CreatureFriendshipData?,
+    vitality: CreatureVitality?,
+}
+
+type CreatureFriendshipData = {
+    friendshipLevel: number,
+    friendshipXP: number,
+    totalInteractions: number,
+    lastInteractionTime: number,
+}
+
+type CreatureActionResult = {
+    success: boolean,
+    creature: CreatureData,
+    action: string,
+    careProgress: number,
+    friendshipProgress: number?,
+    friendshipLevelUp: boolean?,
+    friendshipRewards: { bells: number, items: { [string]: number } }?,
 }
 
 type CreatureActionResult = {
@@ -118,12 +140,17 @@ local function initializeCreatureData(playerData: any, creatureId: string): Crea
             care = {
                 fedCount = 0,
                 totalFeedings = 0,
+                fedDaily = 0,
                 playCount = 0,
                 musicCount = 0,
                 danceCount = 0,
                 groomCount = 0,
+                groomDaily = 0,
                 napCount = 0,
+                napDaily = 0,
+                readCount = 0,
             },
+            vitality = initializeVitality(creatureId),
         }
         playerData.creatures[creatureId] = creature
     else
@@ -142,6 +169,22 @@ local function initializeCreatureData(playerData: any, creatureId: string): Crea
         end
         if creature.care and creature.care.napCount == nil then
             creature.care.napCount = 0
+        end
+        if creature.care and creature.care.readCount == nil then
+            creature.care.readCount = 0
+        end
+        if creature.care and creature.care.fedDaily == nil then
+            creature.care.fedDaily = 0
+        end
+        if creature.care and creature.care.groomDaily == nil then
+            creature.care.groomDaily = 0
+        end
+        if creature.care and creature.care.napDaily == nil then
+            creature.care.napDaily = 0
+        end
+        -- Ensure vitality exists for existing creatures
+        if creature.vitality == nil or not validateVitality(creature.vitality) then
+            creature.vitality = initializeVitality(creatureId)
         end
     end
     return creature
@@ -459,6 +502,32 @@ local function careForCreature(
             outcome.friendshipProgress = result.friendshipProgress
             outcome.friendshipLevelUp = result.friendshipLevelUp
             outcome.friendshipRewards = result.friendshipRewards
+
+            -- Apply vitality improvements for feeding
+            if not creature.vitality then
+                creature.vitality = initializeVitality(creatureId)
+            end
+
+            local healthChanges: { [string]: number } = {}
+            local healthSuccess, _ = validateHealthFeed(creature, healthChanges)
+            if healthSuccess then
+                creature.vitality.healthPercent = math.clamp(
+                    (creature.vitality.healthPercent or 100) + (healthChanges.health or 0),
+                    0,
+                    100
+                )
+                creature.vitality.hydration = math.clamp(
+                    (creature.vitality.hydration or 100) + (healthChanges.hydration or 0),
+                    0,
+                    100
+                )
+                creature.vitality.wellbeing = math.clamp(
+                    (creature.vitality.wellbeing or 100) + (healthChanges.wellbeing or 0),
+                    0,
+                    100
+                )
+                creature.care.fedDaily = (creature.care.fedDaily or 0) + 1
+            end
         else
             outcome.success = false
             return outcome, reason
@@ -480,6 +549,16 @@ local function careForCreature(
         local newLevel, leveledUp, rewards = addFriendshipXP(playerData, creatureId, napXP, now)
 
         creature.care.napCount = (creature.care.napCount or 0) + 1
+        creature.care.napDaily = (creature.care.napDaily or 0) + 1
+
+        -- Apply vitality improvements for nap
+        if not creature.vitality then
+            creature.vitality = initializeVitality(creatureId)
+        end
+        creature.vitality.healthPercent =
+            math.clamp((creature.vitality.healthPercent or 100) + 10, 0, 100)
+        creature.vitality.hydration = math.clamp((creature.vitality.hydration or 100) + 25, 0, 100)
+        creature.vitality.wellbeing = math.clamp((creature.vitality.wellbeing or 100) + 15, 0, 100)
 
         outcome.success = true
         outcome.careProgress = creature.care.napCount
@@ -493,8 +572,57 @@ local function careForCreature(
 
         creature.care.musicCount = (creature.care.musicCount or 0) + 1
 
+        -- Apply vitality improvements for music
+        if not creature.vitality then
+            creature.vitality = initializeVitality(creatureId)
+        end
+        creature.vitality.wellbeing = math.clamp((creature.vitality.wellbeing or 100) + 8, 0, 100)
+        creature.vitality.hydration = math.clamp((creature.vitality.hydration or 100) + 5, 0, 100)
+
         outcome.success = true
         outcome.careProgress = creature.care.musicCount
+        outcome.friendshipProgress = newLevel
+        outcome.friendshipLevelUp = leveledUp
+        outcome.friendshipRewards = rewards
+    elseif action == "read" then
+        -- Creature listens to a story
+        local readXP = Constants.CREATURE_FRIENDSHIP.READ_XP or 4
+        local newLevel, leveledUp, rewards = addFriendshipXP(playerData, creatureId, readXP, now)
+
+        creature.care.readCount = (creature.care.readCount or 0) + 1
+
+        -- Apply vitality improvements for reading
+        if not creature.vitality then
+            creature.vitality = initializeVitality(creatureId)
+        end
+        creature.vitality.healthPercent =
+            math.clamp((creature.vitality.healthPercent or 100) + 3, 0, 100)
+        creature.vitality.wellbeing = math.clamp((creature.vitality.wellbeing or 100) + 12, 0, 100)
+        creature.vitality.hydration = math.clamp((creature.vitality.hydration or 100) + 5, 0, 100)
+
+        outcome.success = true
+        outcome.careProgress = creature.care.readCount
+        outcome.friendshipProgress = newLevel
+        outcome.friendshipLevelUp = leveledUp
+        outcome.friendshipRewards = rewards
+    elseif action == "groom" then
+        -- Creature grooming
+        local groomXP = Constants.CREATURE_FRIENDSHIP.GROOM_XP or 3
+        local newLevel, leveledUp, rewards = addFriendshipXP(playerData, creatureId, groomXP, now)
+
+        creature.care.groomCount = (creature.care.groomCount or 0) + 1
+        creature.care.groomDaily = (creature.care.groomDaily or 0) + 1
+
+        -- Apply vitality improvements for grooming
+        if not creature.vitality then
+            creature.vitality = initializeVitality(creatureId)
+        end
+        creature.vitality.healthPercent =
+            math.clamp((creature.vitality.healthPercent or 100) + 8, 0, 100)
+        creature.vitality.wellbeing = math.clamp((creature.vitality.wellbeing or 100) + 10, 0, 100)
+
+        outcome.success = true
+        outcome.careProgress = creature.care.groomCount
         outcome.friendshipProgress = newLevel
         outcome.friendshipLevelUp = leveledUp
         outcome.friendshipRewards = rewards
@@ -516,7 +644,7 @@ local function careForCreature(
         end
     else
         outcome.success = false
-        return outcome, "Invalid action. Use 'feed', 'care', 'play', 'nap', or 'music'"
+        return outcome, "Invalid action. Use 'feed', 'care', 'play', 'nap', 'music', or 'read'"
     end
 
     return outcome, nil
@@ -672,6 +800,82 @@ function CreatureRules.getTotalFriendshipInteractions(playerData: any): (number?
     end
 
     return total, nil
+end
+
+-- Validate creature vitality data structure
+local function validateVitality(vitality: any): boolean
+    if type(vitality) ~= "table" then
+        return false
+    end
+
+    local validity = isFiniteNumber(vitality.healthPercent)
+        and vitality.healthPercent >= 0
+        and vitality.healthPercent <= 100
+        and isFiniteNumber(vitality.healthLevel)
+        and vitality.healthLevel >= 1
+        and vitality.healthLevel <= 10
+        and isFiniteNumber(vitality.wellbeing)
+        and vitality.wellbeing >= 0
+        and vitality.wellbeing <= 100
+        and isFiniteNumber(vitality.hydration)
+        and vitality.hydration >= 0
+        and vitality.hydration <= 100
+
+    return validity
+end
+
+-- Create and validate initial vitality data for a new creature
+local function initializeVitality(creatureId: string): CreatureVitality
+    local def = Constants.CREATURES[creatureId]
+    if not def then
+        return {
+            healthPercent = 100,
+            healthLevel = 1,
+            wellbeing = 100,
+            hydration = 100,
+        }
+    end
+
+    local autonomyBonus = def.willMode == "autonomous" and (def.behavior.hoverHeight or 0) > 0
+    local initialHealth = autonomyBonus and 85 or 100
+    local initialWellbeing = autonomyBonus and 70 or 100
+    local initialHydration = autonomyBonus and 65 or 100
+
+    return {
+        healthPercent = initialHealth,
+        healthLevel = 1,
+        wellbeing = initialWellbeing,
+        hydration = initialHydration,
+    }
+end
+
+-- Validate health improvement for a valid feeding action
+local function validateHealthFeed(creature: any, healthChanges: { [string]: number }): boolean
+    if not creature.care then
+        return false
+    end
+
+    local fedToday = creature.care.fedDaily or 0
+    local hydration = creature.vitality and creature.vitality.hydration or 100
+    local wellbeing = creature.vitality and creature.vitality.wellbeing or 100
+
+    if hydration < 30 then
+        return false, "Creature is too dehydrated to accept food"
+    end
+
+    if wellbeing < 20 then
+        return false, "Creature is too unhappy to accept food"
+    end
+
+    if fedToday >= 4 then
+        return false, "Creature has already eaten 4 times today"
+    end
+
+    healthChanges.health = (healthChanges.health or 0) + 5
+    healthChanges.hydration = (healthChanges.hydration or 0) + 15
+    healthChanges.wellbeing = (healthChanges.wellbeing or 0) + 3
+
+    return true, nil
 end
 
 -- If creature cooldown constant exists, validate it; otherwise set default
