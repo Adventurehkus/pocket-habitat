@@ -74,6 +74,7 @@ local function makeDefaultSessionData(userId: number)
         questProgress = {},
         creaturesDiscovered = {},
         creatures = {},
+        furniture = {},
         upgrades = {},
         resourceCooldowns = {},
         plots = plots,
