@@ -506,6 +506,36 @@ createActionButton("💧 Buy Watering Can Upgrade", function()
     print("Upgrade result:", success, res)
 end)
 
+createActionButton("🪑 Buy Garden Furniture", function()
+    local success, res = RemoteEvents.PurchaseFurniture:InvokeServer("chair")
+    print("Furniture purchase result:", success, res)
+end)
+
+createActionButton("🪑 Buy Bench", function()
+    local success, res = RemoteEvents.PurchaseFurniture:InvokeServer("bench")
+    print("Furniture purchase result:", success, res)
+end)
+
+createActionButton("🛋️ Buy Garden Table", function()
+    local success, res = RemoteEvents.PurchaseFurniture:InvokeServer("table")
+    print("Furniture purchase result:", success, res)
+end)
+
+createActionButton("🪨 Buy Bird Bath", function()
+    local success, res = RemoteEvents.PurchaseFurniture:InvokeServer("birdbath")
+    print("Furniture purchase result:", success, res)
+end)
+
+createActionButton("🏠 Buy Bird House", function()
+    local success, res = RemoteEvents.PurchaseFurniture:InvokeServer("birdhouse")
+    print("Furniture purchase result:", success, res)
+end)
+
+createActionButton("🎨 Buy Seasonal Decor", function()
+    local success, res = RemoteEvents.PurchaseFurniture:InvokeServer("seasonal_decor")
+    print("Furniture purchase result:", success, res)
+end)
+
 local claimQuestButton = createActionButton("⭐ Claim Current Quest", function()
     local questId = currentQuestId
     if not questId then
@@ -655,6 +685,21 @@ RemoteEvents.CreatureDiscovered.OnClientEvent:Connect(function(creatureId: strin
         )
     end
 end)
+
+-- Furniture Interaction Effect
+RemoteEvents.FurnitureInteractionEffect.OnClientEvent:Connect(
+    function(furnitureType: string, position: Vector3)
+        local furnitureDef = Constants.FURNITURE[furnitureType]
+        if furnitureDef then
+            playSound("notify")
+            createFloatingText(
+                position,
+                "✨ " .. furnitureDef.name .. "!",
+                Color3.fromRGB(139, 100, 50)
+            )
+        end
+    end
+)
 
 -- Visual Effect Handlers
 -- selene: allow(unused_variable)

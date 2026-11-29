@@ -12,6 +12,7 @@ local PlantManager = require(script.Parent.PlantManager)
 local QuestManager = require(script.Parent.QuestManager)
 local CreatureManager = require(script.Parent.CreatureManager)
 local EconomyManager = require(script.Parent.EconomyManager)
+local FurnitureManager = require(script.Parent.FurnitureManager)
 
 WorldBuilder.init()
 HabitatManager.init()
@@ -20,6 +21,7 @@ ResourceManager.init()
 PlantManager.init()
 QuestManager.init()
 EconomyManager.init()
+FurnitureManager.init()
 CreatureManager.checkDiscoveries = CreatureManager.checkDiscoveries -- Ensure function is accessible
 
 local initializingPlayers: { [Player]: boolean } = {}

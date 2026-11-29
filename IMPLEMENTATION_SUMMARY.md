@@ -18,3 +18,11 @@
 
 ## Next task:
 Milestone 1-2 runtime verification and TestEZ execution in Roblox Studio / live server environment.
+
+## Furniture repair — 2026-11-29 (Run 200, cycle 1)
+- Independent review findings (`opencode-review-8.log`) re-verified against source and repaired at source level:
+  - `ServerMain.server.lua` now requires/initializes `FurnitureManager`; the `InteractFurniture` server handler is installed through `FurnitureManager.init()`.
+  - `EconomyManager.purchaseFurniture` no longer creates a duplicate prompt parented to an undefined instance; purchases record encoded placements in `data.furniture` and apply per-instance placement offsets.
+  - `WorldBuilder` prompt parenting made optional; restore path decodes persisted furniture positions via `WorldBuilder.decodeFurniturePosition`.
+- Static checks: rojo build PASS, stylua PASS, selene 0 errors, git diff --check PASS.
+- Runtime: NOT RUN (Roblox Studio / TestEZ / multiplayer / DataStore rejoin).

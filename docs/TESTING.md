@@ -7,6 +7,17 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
+## Latest validation — Furniture repair source verification (2026-11-29, Run 200)
+
+- **Toolchain installation and Rojo build:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS (Valid model artifact generated).
+- **StyLua format check:** `stylua src` followed by `stylua --check src` — PASS (0 errors, 0 warnings) after formatting project-owned Luau under `src`.
+- **Selene linter:** `selene src` — PASS (0 errors, 14 minor unused-variable warnings, 0 parse errors).
+- **Diff hygiene:** `git diff --check` — PASS (Clean working tree, no trailing whitespace or uncommitted conflicts).
+- **Source-level furniture verification:** The attached independent review (`opencode-review-8.log`) findings were re-verified against current source and repaired (prompt attachment, ownership scoping, persistence encode/decode, placement offset, server handler wiring).
+- **TestEZ execution:** NOT RUN; no compatible runner available in Linux environment (requires Roblox runtime).
+- **Roblox Studio server startup and gameplay:** NOT RUN; requires Roblox deployment.
+- **Furniture persistence across rejoin:** source-level encode/decode verified only; runtime behavior NOT RUN.
+
 ## Last validated gameplay execution — Autonomous Agent Run (2026-11-20)
 
 ### Static validation (Pass)

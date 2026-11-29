@@ -47,6 +47,17 @@ local function getPlotPosition(index: number): Vector3?
     return plotPositions[index]
 end
 
+-- Decode a persisted furniture position, tolerating legacy raw Vector3 values.
+local function decodeFurniturePosition(pos: any): Vector3
+    if typeof(pos) == "Vector3" then
+        return pos
+    end
+    if type(pos) ~= "table" then
+        return Vector3.new(0, 0, 10)
+    end
+    return Vector3.new(pos.x or pos[1] or 0, pos.y or pos[2] or 0, pos.z or pos[3] or 0)
+end
+
 local function createPathSegment(folder: Folder, position: Vector3, baseOffset: Vector3)
     local pathPart = Instance.new("Part")
     pathPart.Name = "PathSegment"
@@ -60,7 +71,7 @@ local function createPathSegment(folder: Folder, position: Vector3, baseOffset: 
 end
 
 local function addProximityPrompt(
-    parent: BasePart,
+    parent: BasePart?,
     actionText: string,
     objectText: string,
     holdDuration: number,
@@ -362,6 +373,9 @@ function WorldBuilder.addFurniture(habitat: Folder, furnitureType: string, posit
     furniturePart.Parent = folder
     furniturePart.Position = position + (habitat:GetAttribute("BaseOffset") or Vector3.zero)
 
+    local prompt = WorldBuilder.addFurniturePrompt(furnitureType)
+    prompt.Parent = furniturePart
+
     if furnitureType == "chair" then
         furniturePart.Size = Vector3.new(2, 3, 2)
         furniturePart.BrickColor = BrickColor.new("Brown")
@@ -407,6 +421,13 @@ function WorldBuilder.addFurniture(habitat: Folder, furnitureType: string, posit
     end
 
     return furniturePart
+end
+
+-- Add a ProximityPrompt to furniture for interaction
+function WorldBuilder.addFurniturePrompt(furnitureType: string)
+    local prompt = addProximityPrompt(nil, "Interact", "Furniture", 0.5, Enum.KeyCode.E)
+    prompt:SetAttribute("FurnitureType", furnitureType)
+    return prompt
 end
 
 function WorldBuilder.buildHabitat(folder: Folder, owner: Player, sessionData: any?)
@@ -503,7 +524,7 @@ function WorldBuilder.buildHabitat(folder: Folder, owner: Player, sessionData: a
     if sessionData and sessionData.furniture then
         for furnitureType, positions in pairs(sessionData.furniture) do
             for _, pos in ipairs(positions) do
-                WorldBuilder.addFurniture(folder, furnitureType, pos)
+                WorldBuilder.addFurniture(folder, furnitureType, decodeFurniturePosition(pos))
             end
         end
     end

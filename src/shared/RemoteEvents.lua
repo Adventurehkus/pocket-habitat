@@ -44,6 +44,8 @@ RemoteEvents.PurchaseUpgrade =
     getOrCreateRemote("RemoteFunction", "PurchaseUpgrade") :: RemoteFunction
 RemoteEvents.PurchaseFurniture =
     getOrCreateRemote("RemoteFunction", "PurchaseFurniture") :: RemoteFunction
+RemoteEvents.InteractFurniture =
+    getOrCreateRemote("RemoteFunction", "InteractFurniture") :: RemoteFunction
 RemoteEvents.ClaimQuest = getOrCreateRemote("RemoteFunction", "ClaimQuest") :: RemoteFunction
 RemoteEvents.InteractCreature =
     getOrCreateRemote("RemoteFunction", "InteractCreature") :: RemoteFunction
@@ -64,6 +66,8 @@ RemoteEvents.Notification = getOrCreateRemote("RemoteEvent", "Notification") :: 
 RemoteEvents.CreatureDiscovered =
     getOrCreateRemote("RemoteEvent", "CreatureDiscovered") :: RemoteEvent
 RemoteEvents.RespawnCharacter = getOrCreateRemote("RemoteEvent", "RespawnCharacter") :: RemoteEvent
+RemoteEvents.FurnitureInteractionEffect =
+    getOrCreateRemote("RemoteEvent", "FurnitureInteractionEffect") :: RemoteEvent
 
 RemoteEvents.GatherEffect = getOrCreateRemote("RemoteEvent", "GatherEffect") :: RemoteEvent
 RemoteEvents.PlantEffect = getOrCreateRemote("RemoteEvent", "PlantEffect") :: RemoteEvent

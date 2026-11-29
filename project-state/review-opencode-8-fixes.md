@@ -34,6 +34,19 @@ The habitat isolation, resource interaction, prompt lifecycle, and distance case
 - **Persistence safety:** Existing cross-server/session gaps remain.
 - **Publish/commit/push:** None performed.
 
+## Furniture interaction repair — Run 200 (2026-11-29)
+
+The furniture findings from the attached independent review (`opencode-review-8.log`) were re-verified against current source and repaired at source level:
+
+- **CRITICAL — Furniture ProximityPrompt never attached:** resolved; `WorldBuilder.addFurniture` creates and parents the prompt via `WorldBuilder.addFurniturePrompt`, and the duplicate/broken prompt block in `EconomyManager.purchaseFurniture` was removed.
+- **CRITICAL — FurnitureManager ownership check:** resolved; interaction validates the furniture part is a descendant of the caller's own habitat.
+- **CRITICAL — Furniture purchases not persisted:** resolved; placements are recorded in `data.furniture` before `SyncData`, encoded via `CharacterSpawnData.encodeVector3`, and decoded via `WorldBuilder.decodeFurniturePosition` on restore.
+- **CRITICAL — Restored furniture lacked prompts / part-name mismatch:** resolved; restore reuses `WorldBuilder.addFurniture`, which attaches the prompt and names parts `"Furniture_" .. furnitureType`.
+- **HIGH — Distance check inconsistency:** resolved; server interaction distance (12) matches `ProximityPrompt.MaxActivationDistance` (12).
+- **MEDIUM — Fixed placement with no overlap prevention:** resolved; per-instance placement offsets are applied per furniture type.
+
+Source repairs completed: `FurnitureManager` server wiring added in `ServerMain.server.lua` (require + `init()`), shared-module requires corrected, and project Luau under `src` formatted.
+
 ## Next Steps
 - [ ] Run Roblox Studio client/server integration tests, including two-player habitat isolation.
 - [ ] Verify gathering and prompt lifecycle against the running server.

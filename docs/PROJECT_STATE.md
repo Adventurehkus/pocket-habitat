@@ -41,6 +41,36 @@ The accumulated cycle-2 source diff from run 175 has been independently reviewed
 
 Full validation evidence in docs/AUTONOMOUS_RECOVERY.md (Cycle 164, updated Run 177). Story-level evidence in `src/shared/PocketHabitat.spec.lua` (Descriptor: Quest-to-Reward Progression — Integrated Vertical Slice).
 
+## Furniture interaction repair — Run 200 (2026-11-29)
+
+The attached independent review (`opencode-review-8.log`) furniture findings were re-verified against the current source before any change was made.
+
+**Finding verification and resolution:**
+
+1. **ProximityPrompt never attached (CRITICAL) — RESOLVED.** `WorldBuilder.addFurniture` creates the furniture part and attaches the prompt returned by `WorldBuilder.addFurniturePrompt`. The duplicate prompt-creation block in `EconomyManager.purchaseFurniture` (which parented to an undefined instance) was removed.
+2. **FurnitureManager ownership check always failed (CRITICAL) — RESOLVED.** `FurnitureManager.handleFurnitureInteraction` validates the furniture part is a descendant of the caller's own habitat.
+3. **Furniture purchases not persisted (CRITICAL) — RESOLVED.** Purchases record per-type placements in `data.furniture` before `SyncData`; positions are encoded via `CharacterSpawnData.encodeVector3` and decoded via `WorldBuilder.decodeFurniturePosition` on restore (legacy raw `Vector3` values are still accepted).
+4. **Restored furniture lacked prompts (CRITICAL) — RESOLVED.** Habitat restore reuses `WorldBuilder.addFurniture`, which attaches the prompt.
+5. **FurnitureManager part-name mismatch (CRITICAL) — RESOLVED.** Server lookup uses `"Furniture_" .. furnitureType`, matching builder-created part names.
+
+**HIGH finding:**
+
+6. **Distance check inconsistency (HIGH) — RESOLVED.** Server interaction distance (12 studs) now matches `ProximityPrompt.MaxActivationDistance` (12).
+
+**Medium finding:**
+
+7. **Fixed furniture placement with no overlap prevention (MEDIUM) — RESOLVED.** Each purchase now derives a per-instance offset from the saved placements for that furniture type.
+
+**Source repairs completed in this cycle (Run 200, cycle 1):**
+
+- `ServerMain.server.lua`: registered and initialized `FurnitureManager` (server handler wiring was previously missing).
+- `FurnitureManager`: corrected shared-module requires (`Constants`, `RemoteEvents` via the ReplicatedStorage shared folder) and removed unused service locals; the `InteractFurniture` handler is installed through `FurnitureManager.init()`.
+- `WorldBuilder`: proximity prompt parent parameter marked optional; restore path decodes persisted furniture positions.
+- `EconomyManager`: furniture purchases encode saved positions and apply per-instance placement offsets.
+- Formatted project-owned Luau under `src` with StyLua.
+
+**Verification boundaries (unchanged):** Roblox runtime execution, TestEZ, multiplayer isolation, and DataStore rejoin behavior remain unverified in this environment. Static verification PASS (`rojo build`, `stylua --check src`, `selene src`, `git diff --check`).
+
 ## Implementation Summary (Cycle #195)
 
 - Verified Quest-to-Reward Progression integration via source-level tests.

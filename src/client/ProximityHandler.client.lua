@@ -42,6 +42,20 @@ local function onPlotAction(prompt: ProximityPrompt)
     end
 end
 
+local function onFurnitureInteract(prompt: ProximityPrompt)
+    local furnitureType = prompt:GetAttribute("FurnitureType")
+    if typeof(furnitureType) == "string" then
+        local success, result = RemoteEvents.InteractFurniture:InvokeServer(furnitureType)
+        print(
+            "[ProximityHandler] Furniture interaction result:",
+            success,
+            result,
+            "from",
+            furnitureType
+        )
+    end
+end
+
 local function connectPrompt(descendant: Instance)
     if not descendant:IsA("ProximityPrompt") or promptConnections[descendant] then
         return
@@ -56,6 +70,8 @@ local function connectPrompt(descendant: Instance)
             onResourceGathered(descendant)
         elseif typeof(descendant:GetAttribute("PlotIndex")) == "number" then
             onPlotAction(descendant)
+        elseif typeof(descendant:GetAttribute("FurnitureType")) == "string" then
+            onFurnitureInteract(descendant)
         end
     end)
 end

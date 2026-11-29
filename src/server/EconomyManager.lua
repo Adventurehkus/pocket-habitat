@@ -7,6 +7,7 @@ local EconomyRules = require(Shared:WaitForChild("EconomyRules"))
 local HabitatRules = require(Shared:WaitForChild("HabitatRules"))
 local QuestRules = require(Shared:WaitForChild("QuestRules"))
 local RemoteEvents = require(Shared:WaitForChild("RemoteEvents"))
+local CharacterSpawnData = require(Shared:WaitForChild("CharacterSpawnData"))
 local DataStoreManager = require(script.Parent:WaitForChild("DataStoreManager"))
 local HabitatManager = require(script.Parent:WaitForChild("HabitatManager"))
 local WorldBuilder = require(script.Parent:WaitForChild("WorldBuilder"))
@@ -196,12 +197,18 @@ function EconomyManager.purchaseFurniture(player: Player, furnitureId: string): 
         return false, "Player habitat not found"
     end
 
-    -- For simplicity, place furniture at a fixed location relative to the habitat base for now
-    -- In a real game, you would store positions or allow player placement.
-    local pos = Vector3.new(0, 0, 10)
+    -- Track saved placements per furniture type and offset each new instance
+    -- so repeated purchases do not stack at the same fixed position.
+    data.furniture = data.furniture or {}
+    data.furniture[furnitureId] = data.furniture[furnitureId] or {}
+    local savedPositions = data.furniture[furnitureId]
+    local instanceIndex = #savedPositions + 1
+    local pos = Vector3.new(0, 0, 10) + Vector3.new((instanceIndex - 1) * 6, 0, 0)
     if not WorldBuilder.addFurniture(habitat, furnitureId, pos) then
         return false, "Unable to place furniture"
     end
+
+    table.insert(savedPositions, CharacterSpawnData.encodeVector3(pos))
 
     data.bells -= furnitureDef.cost
     RemoteEvents.SyncData:FireClient(player, data)
