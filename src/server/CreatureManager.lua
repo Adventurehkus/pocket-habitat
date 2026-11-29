@@ -770,7 +770,7 @@ end
 -- Handle creature deletion/removal
 local function handleCreatureRemoval(
     player: Player,
-    creatureId: string,
+    _creatureId: string,
     creatureModel: Model
 ): (boolean, string)
     -- Validate player

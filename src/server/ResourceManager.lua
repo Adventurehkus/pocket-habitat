@@ -99,7 +99,7 @@ function ResourceManager.init()
             return false, "Too far away"
         end
 
-        local cooldownSeconds = staticNode.cooldownMinutes * 60
+        -- cooldownSeconds is already defined at line 71
 
         local rewardItem = staticNode.type
         local rewardAmount = staticNode.amount
