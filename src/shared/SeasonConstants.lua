@@ -2,6 +2,28 @@
 
 local SeasonConstants = {}
 
+-- Helper function for time calculations (estimated server time in minutes)
+function SeasonConstants.getMomentNow(): number
+    local now = time()
+    return math.floor(now / 60)
+end
+
+-- Calculate expiration timestamp (no need for external libraries in pure Luau)
+local function moment_relative_to_now(offset: { days?: number, hours?: number }): number
+    local now = SeasonConstants.getMomentNow()
+    local minutes = now
+
+    if offset.days then
+        minutes = minutes + (offset.days * 60 * 24)
+    end
+
+    if offset.hours then
+        minutes = minutes + (offset.hours * 60)
+    end
+
+    return minutes
+end
+
 -- Season definitions (enforced server-side)
 SeasonConstants.SEASONS = {
     SPRING = "spring",
