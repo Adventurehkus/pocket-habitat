@@ -1,14 +1,12 @@
 --!strict
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Constants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Constants"))
 local SeasonConstants =
     require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SeasonConstants"))
 
 local SeasonalManager = {}
 local seasons = SeasonConstants.SEASONS
 local playerEventStatus = {}
-local seasonStartTime = os.time()
 
 -- Get the server time in minutes for season calculations
 local function getServerTimeMinutes(): number
@@ -27,7 +25,7 @@ end
 
 -- Get combined seasonal effects for creature behavior
 -- Returns {speedMultiplier, jumpMultiplier, activityInterval, moodBonus}
-function SeasonalManager.getCreatureSeasonalEffects(habitat: Folder): table
+function SeasonalManager.getCreatureSeasonalEffects(_habitat: Folder): table
     local config = SeasonalManager.getCombinedConfig(nil) -- nil uses current time
 
     local effects = {
@@ -66,7 +64,7 @@ function SeasonalManager.getCreatureSeasonalEffects(habitat: Folder): table
 end
 
 -- Get the current season configuration
-function SeasonalManager.getCurrentSeasonConfig(player: Player)
+function SeasonalManager.getCurrentSeasonConfig(_player: Player)
     local season = SeasonalManager.getCurrentSeason()
     local seasonConfig = SeasonConstants.SEASON_CONFIG[season]
 
@@ -74,7 +72,7 @@ function SeasonalManager.getCurrentSeasonConfig(player: Player)
 end
 
 -- Get the current combined configuration (season + active events)
-function SeasonalManager.getCombinedConfig(player: Player): table
+function SeasonalManager.getCombinedConfig(_player: Player): table
     local serverTimeMinutes = getServerTimeMinutes()
     local config = SeasonConstants.getCombinedConfig(serverTimeMinutes)
 
@@ -218,7 +216,7 @@ function SeasonalManager.getQuestRewardExtra(player: Player): number
 end
 
 -- Apply seasonal creature discovery bonus
-function SeasonalManager.getCreatureDiscoveryBonus(player: Player, creatureId: string): number?
+function SeasonalManager.getCreatureDiscoveryBonus(_player: Player, creatureId: string): number?
     local bonusMultiplier = SeasonConstants.getCreatureBonusMultiplier(creatureId)
 
     if bonusMultiplier > 1 then
@@ -248,7 +246,7 @@ function SeasonalManager.canAddSeasonalDecoration(player: Player): boolean
         return false
     end
 
-    local season = SeasonalManager.getCurrentSeason()
+    local _season = SeasonalManager.getCurrentSeason()
 
     -- Check if player has assigned habitat
     local HabitatManager = require(script.Parent:WaitForChild("HabitatManager"))
