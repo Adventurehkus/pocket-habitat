@@ -2,9 +2,11 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Constants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Constants"))
+local SeasonConstants =
+    require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SeasonConstants"))
 
 local SeasonalManager = {}
-local seasons = {}
+local seasons = SeasonConstants.SEASONS
 local playerEventStatus = {}
 local seasonStartTime = os.time()
 
@@ -20,74 +22,83 @@ end
 
 -- Get the current active season
 function SeasonalManager.getCurrentSeason(): string
-    local serverTime = getServerTimeMinutes()
-    local currentSeason = nil
-
-    -- Get the encoded season constants
-    if seasons.SPRING and seasons.SUMMER and seasons.FALL and seasons.WINTER then
-        local seasonNames = {
-            seasons.SPRING,
-            seasons.SUMMER,
-            seasons.FALL,
-            seasons.WINTER,
-        }
-
-        -- Calculate which season we're in based on server time
-        -- Approximated: 30 days per season (360 days total)
-        local daysInYear = 360
-        local dayOfYear = math.floor((serverTime / 60 / 24) / (daysInYear / 12))
-
-        local seasonIndex = math.floor(dayOfYear / 30) + 1
-        seasonIndex = math.max(1, math.min(seasonIndex, #seasonNames))
-
-        currentSeason = seasonNames[seasonIndex]
-    end
-
-    return currentSeason or seasons.SPRING
+    return SeasonConstants.getCurrentSeason()
 end
 
--- Initialize SeasonConstants with actual season strings
-do
-    local SeasonConstants = require(script.Parent:WaitForChild("../shared/SeasonConstants.lua"))
-    seasons.SPRING = SeasonConstants.SEASONS.SPRING
-    seasons.SUMMER = SeasonConstants.SEASONS.SUMMER
-    seasons.FALL = SeasonConstants.SEASONS.FALL
-    seasons.WINTER = SeasonConstants.SEASONS.WINTER
+-- Get combined seasonal effects for creature behavior
+-- Returns {speedMultiplier, jumpMultiplier, activityInterval, moodBonus}
+function SeasonalManager.getCreatureSeasonalEffects(habitat: Folder): table
+    local config = SeasonalManager.getCombinedConfig(nil) -- nil uses current time
+
+    local effects = {
+        speedMultiplier = 1.0,
+        jumpMultiplier = 1.0,
+        activityInterval = 0,
+        moodBonus = 0,
+    }
+
+    -- Season-based effects (config.name is a display name like "Spring", seasons keys are lowercase)
+    local seasonName = (config.name or seasons.SPRING):lower()
+
+    if seasonName == seasons.SPRING then
+        -- Spring: Energetic, jumping creatures
+        effects.speedMultiplier = 1.3
+        effects.jumpMultiplier = 1.5
+        effects.moodBonus = 25
+    elseif seasonName == seasons.SUMMER then
+        -- Summer: Active creatures, faster movement
+        effects.speedMultiplier = 1.5
+        effects.jumpMultiplier = 1.2
+        effects.activityInterval = -0.1 -- More frequent activity
+    elseif seasonName == seasons.FALL then
+        -- Fall: Balanced but slightly more cautious
+        effects.speedMultiplier = 1.0
+        effects.jumpMultiplier = 1.0
+        effects.moodBonus = -10
+    elseif seasonName == seasons.WINTER then
+        -- Winter: Slower, more relaxed creatures
+        effects.speedMultiplier = 0.7
+        effects.jumpMultiplier = 0.6
+        effects.activityInterval = 0.5 -- Less frequent activity
+    end
+
+    return effects
 end
 
 -- Get the current season configuration
 function SeasonalManager.getCurrentSeasonConfig(player: Player)
     local season = SeasonalManager.getCurrentSeason()
-    local seasonConfig = nil
-
-    local SeasonConstants = require(script.Parent:WaitForChild("../shared/SeasonConstants.lua"))
-    seasonConfig = SeasonConstants.SEASON_CONFIG[season]
+    local seasonConfig = SeasonConstants.SEASON_CONFIG[season]
 
     return seasonConfig
 end
 
 -- Get the current combined configuration (season + active events)
 function SeasonalManager.getCombinedConfig(player: Player): table
-    local playerTime = os.time()
-
-    local SeasonConstants = require(script.Parent:WaitForChild("../shared/SeasonConstants.lua"))
-    local config = SeasonConstants.getCombinedConfig(playerTime)
+    local serverTimeMinutes = getServerTimeMinutes()
+    local config = SeasonConstants.getCombinedConfig(serverTimeMinutes)
 
     return config
 end
 
 -- Add seasonal decorations to habitat
-function SeasonalManager.addSeasonalDecorations(habitat: Folder, seasonName: string, level: number)
-    local SeasonConstants = require(script.Parent:WaitForChild("../shared/SeasonConstants.lua"))
+function SeasonalManager.addSeasonalDecorations(
+    player: Player,
+    habitat: Folder,
+    seasonName: string,
+    level: number
+)
     local sessionData = nil
 
     -- Try to get player session
     local DataStoreManager = require(script.Parent:WaitForChild("DataStoreManager"))
     sessionData = DataStoreManager.getSession(player)
 
-    local seasonConfig = SeasonConstants.SEASON_CONFIG[seasonName]
+    local normalizedSeasonName = (seasonName or seasons.SPRING):lower()
+    local seasonConfig = SeasonConstants.SEASON_CONFIG[normalizedSeasonName]
     if not seasonConfig then
-        return { no decorations = true }
+        local result = { no = true, decorations = true }
+        return result
     end
 
     local decorationsFolder = habitat:FindFirstChild("SeasonalDecor")
@@ -113,23 +124,23 @@ function SeasonalManager.addSeasonalDecorations(habitat: Folder, seasonName: str
             decorationPart.Anchored = true
 
             -- Season-specific colors
-            if seasonName == seasons.SPRING then
+            if normalizedSeasonName == seasons.SPRING then
                 decorationPart.BrickColor = BrickColor.new("Bright pink")
                 decorationPart.Transparency = 0.3
-            elseif seasonName == seasons.SUMMER then
+            elseif normalizedSeasonName == seasons.SUMMER then
                 decorationPart.BrickColor = BrickColor.new("Bright yellow")
                 decorationPart.Transparency = 0.3
-            elseif seasonName == seasons.FALL then
+            elseif normalizedSeasonName == seasons.FALL then
                 decorationPart.BrickColor = BrickColor.new("Bright orange")
                 decorationPart.Transparency = 0.3
-            elseif seasonName == seasons.WINTER then
+            elseif normalizedSeasonName == seasons.WINTER then
                 decorationPart.BrickColor = BrickColor.new("Bright white")
                 decorationPart.Material = Enum.Material.Snow
                 decorationPart.Transparency = 0.2
             end
 
             -- Position in a circle around the habitat
-            local angle = table.maxIndex(createdDecorations) + 1
+            local angle = #createdDecorations + 1
             local radius = 6 + (level * 0.3)
             local offsetAngle = angle * (math.pi * 2 / maxDecorations)
 
@@ -144,11 +155,19 @@ function SeasonalManager.addSeasonalDecorations(habitat: Folder, seasonName: str
             local prompt = Instance.new("ProximityPrompt")
             prompt.Parent = decorationPart
             prompt.MaxActivationDistance = 12
-            prompt.ActionText = "View",
+            prompt.ActionText = "View"
             prompt.RequiresLineOfSight = false
             prompt.FunctionName = "SeasonalDecor"
 
-            print(string.format("[SeasonalManager] Added %s decoration at (%.2f, %.2f, %.2f)", decorationName, x, z, 1))
+            print(
+                string.format(
+                    "[SeasonalManager] Added %s decoration at (%.2f, %.2f, %.2f)",
+                    decorationName,
+                    x,
+                    z,
+                    1
+                )
+            )
 
             table.insert(createdDecorations, decorationName)
         end
@@ -156,7 +175,8 @@ function SeasonalManager.addSeasonalDecorations(habitat: Folder, seasonName: str
 
     if sessionData then
         -- Track performance
-        sessionData.seasonalDecorationsCreated = (sessionData.seasonalDecorationsCreated or 0) + table.maxIndex(createdDecorations)
+        sessionData.seasonalDecorationsCreated = (sessionData.seasonalDecorationsCreated or 0)
+            + #createdDecorations
 
         -- Persist seasonal decoration state
         DataStoreManager.saveSessionData(sessionData)
@@ -166,7 +186,7 @@ function SeasonalManager.addSeasonalDecorations(habitat: Folder, seasonName: str
 end
 
 -- Get seasonal decorations for restoration
-function SeasonalManager.getSeasonalDecorations(habitat: Folder): {string}
+function SeasonalManager.getSeasonalDecorations(habitat: Folder): { string }
     local decorationsFolder = habitat:FindFirstChild("SeasonalDecor")
     local decorList = {}
 
@@ -199,7 +219,6 @@ end
 
 -- Apply seasonal creature discovery bonus
 function SeasonalManager.getCreatureDiscoveryBonus(player: Player, creatureId: string): number?
-    local SeasonConstants = require(script.Parent:WaitForChild("../shared/SeasonConstants.lua"))
     local bonusMultiplier = SeasonConstants.getCreatureBonusMultiplier(creatureId)
 
     if bonusMultiplier > 1 then
@@ -229,9 +248,7 @@ function SeasonalManager.canAddSeasonalDecoration(player: Player): boolean
         return false
     end
 
-    local SeasonConstants = require(script.Parent:WaitForChild("../shared/SeasonConstants.lua"))
     local season = SeasonalManager.getCurrentSeason()
-    local decorationsFolder = nil
 
     -- Check if player has assigned habitat
     local HabitatManager = require(script.Parent:WaitForChild("HabitatManager"))
@@ -255,7 +272,6 @@ end
 
 -- Get next season info (for UI display)
 function SeasonalManager.getNextSeasonInfo(): table
-    local SeasonConstants = require(script.Parent:WaitForChild("../shared/SeasonConstants.lua"))
     local currentSeason = SeasonalManager.getCurrentSeason()
     local seasonNames = {
         seasons.SPRING,
@@ -278,7 +294,6 @@ end
 
 -- Cleanup expired event data
 function SeasonalManager.cleanupEventData()
-    local SeasonConstants = require(script.Parent:WaitForChild("../shared/SeasonConstants.lua"))
     local currentTime = getServerTimeMinutes()
 
     -- Remove expired records (implement data purging as needed)

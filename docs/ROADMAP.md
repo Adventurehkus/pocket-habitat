@@ -9,11 +9,11 @@ Status labels:
 - **Blocked:** a known issue prevents the path from working.
 - **Planned:** not implemented.
 
-## Current snapshot — 2026-11-28
+## Current snapshot — 2026-11-30
 
-**Estimated overall readiness: approximately 35% (directional).**
+**Estimated overall readiness: approximately 37% (directional).**
 **Recovery status: RESOLVED (Run #195).**
-**Vertical slice validation: Task QSA-101 passed source-level checks (Run #153). Seed-to-Plant-to-Creature lifecycle vertical slice verified at source level. Decorative Tile implementation vertical slice completed (Cycle 164). Creature Interaction Mechanics vertical slice completed (Cycle 195).**
+**Vertical slice validation: Task QSA-101 passed source-level checks (Run #153). Seed-to-Plant-to-Creature lifecycle vertical slice verified at source level. Decorative Tile implementation vertical slice completed (Cycle 164). Creature Interaction Mechanics vertical slice completed (Cycle 195). Creature seasonal behavior variations integrated (Run 203).**
 All automation-resolvable source-level issues fixed or confirmed non-actionable. Rojo build, stylua, selene, and git diff checks pass. Task QSA-101 and complete gameplay loop integration (gather → plant → water → harvest → claim quest → discover creature → purchase upgrade) achieved source-level pass. Quest claim → Creature discovery integration gap resolved. decorative_tile upgrade implemented with visual effects, server-authority validation, and data persistence. Creature interaction mechanics (8 interaction types, vitality system, friendship progression) fully integrated with 20 new TestEZ specifications. Runtime verification (TestEZ, Roblox Studio, multiplayer, DataStore, save/rejoin) blocked by environment constraints.
 
 ## Milestone 0 — Foundation

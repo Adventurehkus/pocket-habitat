@@ -191,27 +191,25 @@ end
 -- Determine current season based on server time
 function SeasonConstants.getCurrentSeason(serverTimeMinutes: number?): string
     local time = serverTimeMinutes or SeasonConstants.getMomentNow()
-    local month = nil
+    local daysSinceEpoch = math.floor(time / (24 * 60)) % 365
+    local month = 1
+    local monthLengths = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
+    local remainingDays = daysSinceEpoch
 
-    -- Months are roughly defined by 30-day chunks
-    -- Adjust based on actual implementation's month calculation
-    local daysInYear = 365
-    local daysIntoYear = math.floor((time / 60 / 24) / (daysInYear / 12))
+    for i = 1, 12 do
+        if remainingDays < monthLengths[i] then
+            month = i
+            break
+        end
+        remainingDays -= monthLengths[i]
+    end
 
-    month = math.floor(daysIntoYear / 30) + 1
-
-    -- Clamp to valid range
-    if month < 1 then month = 1 end
-    if month > 12 then month = 12 end
-
-    for seasonName, config in ipairs(SeasonConstants.SEASON_CONFIG) do
+    for seasonName, config in pairs(SeasonConstants.SEASON_CONFIG) do
         local seasonMonths = type(config.months) == "table" and config.months or {}
-        table.insert(seasonMonths, SeasonConstants.SEASONS.SPRING) -- Default fallback
-
-        if table.find(seasonMonths, function(m: number): boolean
-            return m == month
-        end) then
-            return seasonName
+        for _, seasonMonth in ipairs(seasonMonths) do
+            if seasonMonth == month then
+                return seasonName
+            end
         end
     end
 

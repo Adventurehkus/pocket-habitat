@@ -7,6 +7,7 @@ local RemoteEvents = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChi
 local DataStoreManager = require(script.Parent:WaitForChild("DataStoreManager"))
 local EconomyManager = require(script.Parent:WaitForChild("EconomyManager"))
 local HabitatManager = require(script.Parent:WaitForChild("HabitatManager"))
+local SeasonalManager = require(script.Parent:WaitForChild("SeasonalManager"))
 
 local CreatureManager = {}
 
@@ -124,6 +125,12 @@ local function idleBehavior(
     local lastMoveTime = 0
     local lastJumpTime = 0
     local minBound, maxBound = getHabitatBounds(habitat)
+    local appliedSeasonKey: string? = nil
+    local appliedMoodBonus = 0
+    local baseMood = model:GetAttribute("Mood") or 0
+    local baseWalkSpeed = humanoid.WalkSpeed
+    local baseJumpPower = humanoid.JumpPower
+    local moveInterval = behavior.moveInterval
 
     while model.Parent and humanoid.Health > 0 do
         task.wait(1)
@@ -137,13 +144,37 @@ local function idleBehavior(
         end
 
         local now = os.time()
+
+        -- Apply seasonal effects whenever the current season changes
+        local currentSeasonKey = SeasonalManager.getCurrentSeason()
+        if currentSeasonKey ~= appliedSeasonKey then
+            appliedSeasonKey = currentSeasonKey
+            local seasonalEffects = SeasonalManager.getCreatureSeasonalEffects(habitat)
+
+            -- Apply seasonal mood bonus from the creature's base mood
+            local currentMood = model:GetAttribute("Mood") or 0
+            baseMood = currentMood - appliedMoodBonus
+            appliedMoodBonus = seasonalEffects.moodBonus
+            model:SetAttribute("Mood", math.clamp(baseMood + appliedMoodBonus, -100, 100))
+
+            -- Apply seasonal speed multiplier and jump intensity from innate base values
+            humanoid.WalkSpeed = math.clamp(baseWalkSpeed * seasonalEffects.speedMultiplier, 0, 30)
+            humanoid.JumpPower = baseJumpPower * seasonalEffects.jumpMultiplier
+
+            -- Seasonal activity frequency adjusts movement cadence
+            moveInterval = behavior.moveInterval
+            if seasonalEffects.activityInterval then
+                moveInterval = math.max(0.5, moveInterval + seasonalEffects.activityInterval)
+            end
+        end
+
         if behavior.jumpInterval and now - lastJumpTime >= behavior.jumpInterval then
             lastJumpTime = now
             humanoid.Jump = true
         end
 
         local mood = model:GetAttribute("Mood") or 0
-        local moveInterval = behavior.moveInterval
+
         -- Happy creatures (mood > 50) move faster
         if mood > 50 then
             moveInterval = math.max(0.5, moveInterval * 0.5)
