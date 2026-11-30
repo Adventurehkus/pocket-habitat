@@ -9,7 +9,7 @@ function SeasonConstants.getMomentNow(): number
 end
 
 -- Calculate expiration timestamp (no need for external libraries in pure Luau)
-local function moment_relative_to_now(offset: { days?: number, hours?: number }): number
+local function moment_relative_to_now(offset: { days: number?, hours: number? }): number
     local now = SeasonConstants.getMomentNow()
     local minutes = now
 
@@ -37,7 +37,7 @@ SeasonConstants.SEASON_CONFIG = {
     [SeasonConstants.SEASONS.SPRING] = {
         name = "Spring",
         description = "Fresh blooms and new beginnings",
-        months = {3, 4, 5}, -- March, April, May
+        months = { 3, 4, 5 }, -- March, April, May
         colorTheme = BrickColor.new("Bright green"),
         decorations = {
             ["spring_flower"] = true,
@@ -54,11 +54,11 @@ SeasonConstants.SEASON_CONFIG = {
     [SeasonConstants.SEASONS.SUMMER] = {
         name = "Summer",
         description = "Sunny days and vibrant energy",
-        months = {6, 7, 8}, -- June, July, August
+        months = { 6, 7, 8 }, -- June, July, August
         colorTheme = BrickColor.new("Bright yellow"),
         decorations = {
             ["sunflower_patch"] = true,
-            ["wate_nd hose"] = true, -- water hose - adjust in WorldBuilder line 388
+            ["water_hose"] = true,
             ["breeze_chime"] = true,
         },
         creatureBonuses = {
@@ -72,7 +72,7 @@ SeasonConstants.SEASON_CONFIG = {
     [SeasonConstants.SEASONS.FALL] = {
         name = "Fall",
         description = "Crisp air and falling leaves",
-        months = {9, 10, 11}, -- September, October, November
+        months = { 9, 10, 11 }, -- September, October, November
         colorTheme = BrickColor.new("Bright orange"),
         decorations = {
             ["fallen_leaf"] = true,
@@ -90,7 +90,7 @@ SeasonConstants.SEASON_CONFIG = {
     [SeasonConstants.SEASONS.WINTER] = {
         name = "Winter",
         description = "Peaceful snow and cozy comfort",
-        months = {12, 1, 2}, -- December, January, February
+        months = { 12, 1, 2 }, -- December, January, February
         colorTheme = BrickColor.new("Bright white"),
         decorations = {
             ["snowflake"] = true,
@@ -166,28 +166,6 @@ SeasonConstants.SEASONAL_EVENTS = {
     },
 }
 
--- Helper function for time calculations (estimated server time in minutes)
-function SeasonConstants.getMomentNow(): number
-    local now = time()
-    return math.floor(now / 60)
-end
-
--- Calculate expiration timestamp (no need for external libraries in pure Luau)
-local function moment_relative_to_now(offset: { days?: number, hours?: number }): number
-    local now = SeasonConstants.getMomentNow()
-    local minutes = now
-
-    if offset.days then
-        minutes = minutes + (offset.days * 60 * 24)
-    end
-
-    if offset.hours then
-        minutes = minutes + (offset.hours * 60)
-    end
-
-    return minutes
-end
-
 -- Determine current season based on server time
 function SeasonConstants.getCurrentSeason(serverTimeMinutes: number?): string
     local time = serverTimeMinutes or SeasonConstants.getMomentNow()
@@ -222,7 +200,7 @@ function SeasonConstants.getSeasonConfig(seasonName: string)
 end
 
 -- Get active seasonal events
-function SeasonConstants.getActiveEvents(serverTimeMinutes: number?): table
+function SeasonConstants.getActiveEvents(serverTimeMinutes: number?): { [number]: any }
     local time = serverTimeMinutes or SeasonConstants.getMomentNow()
     local activeEvents = {}
 
@@ -236,7 +214,7 @@ function SeasonConstants.getActiveEvents(serverTimeMinutes: number?): table
 end
 
 -- Get combined seasonal configuration (base season + active events)
-function SeasonConstants.getCombinedConfig(serverTimeMinutes: number?): table
+function SeasonConstants.getCombinedConfig(serverTimeMinutes: number?): { [string]: any }
     local time = serverTimeMinutes or SeasonConstants.getMomentNow()
     local activeEvents = SeasonConstants.getActiveEvents(time)
     local currentSeason = SeasonConstants.getCurrentSeason(time)
@@ -264,19 +242,22 @@ function SeasonConstants.getCombinedConfig(serverTimeMinutes: number?): table
 
         if event.questRewards then
             if event.questRewards.multiplier then
-                combinedConfig.questRewards.multiplier = (combinedConfig.questRewards.multiplier or 1)
-                    * event.questRewards.multiplier
+                combinedConfig.questRewards.multiplier = (
+                    combinedConfig.questRewards.multiplier or 1
+                ) * event.questRewards.multiplier
             end
             if event.questRewards.extraBells then
-                combinedConfig.questRewards.extraBells = (combinedConfig.questRewards.extraBells or 0)
-                    + event.questRewards.extraBells
+                combinedConfig.questRewards.extraBells = (
+                    combinedConfig.questRewards.extraBells or 0
+                ) + event.questRewards.extraBells
             end
         end
 
         if event.creatureBonuses then
             for creatureId, bonus in pairs(event.creatureBonuses) do
-                combinedConfig.creatureBonuses[creatureId] = (combinedConfig.creatureBonuses[creatureId] or 1)
-                    * bonus
+                combinedConfig.creatureBonuses[creatureId] = (
+                    combinedConfig.creatureBonuses[creatureId] or 1
+                ) * bonus
             end
         end
     end
@@ -285,13 +266,19 @@ function SeasonConstants.getCombinedConfig(serverTimeMinutes: number?): table
 end
 
 -- Check if a creature discovery is eligible for season bonus
-function SeasonConstants.isCreatureEligibleForBonus(creatureId: string, serverTimeMinutes: number?): boolean
+function SeasonConstants.isCreatureEligibleForBonus(
+    creatureId: string,
+    serverTimeMinutes: number?
+): boolean
     local combinedConfig = SeasonConstants.getCombinedConfig(serverTimeMinutes)
     return combinedConfig.creatureBonuses[creatureId] ~= nil
 end
 
 -- Get creature discovery bonus multiplier
-function SeasonConstants.getCreatureBonusMultiplier(creatureId: string, serverTimeMinutes: number?): number
+function SeasonConstants.getCreatureBonusMultiplier(
+    creatureId: string,
+    serverTimeMinutes: number?
+): number
     local combinedConfig = SeasonConstants.getCombinedConfig(serverTimeMinutes)
     return combinedConfig.creatureBonuses[creatureId] or 1.0
 end
