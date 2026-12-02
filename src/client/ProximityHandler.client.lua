@@ -56,6 +56,14 @@ local function onFurnitureInteract(prompt: ProximityPrompt)
     end
 end
 
+local function onSeasonalDecorInteract(prompt: ProximityPrompt)
+    local decorType = prompt:GetAttribute("DecorType")
+    if typeof(decorType) == "string" then
+        local success, result = RemoteEvents.InteractSeasonalDecor:InvokeServer(decorType)
+        print("[ProximityHandler] Seasonal decoration interaction result:", success, result)
+    end
+end
+
 local function connectPrompt(descendant: Instance)
     if not descendant:IsA("ProximityPrompt") or promptConnections[descendant] then
         return
@@ -72,6 +80,8 @@ local function connectPrompt(descendant: Instance)
             onPlotAction(descendant)
         elseif typeof(descendant:GetAttribute("FurnitureType")) == "string" then
             onFurnitureInteract(descendant)
+        elseif typeof(descendant:GetAttribute("DecorType")) == "string" then
+            onSeasonalDecorInteract(descendant)
         end
     end)
 end

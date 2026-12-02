@@ -91,6 +91,10 @@ function SeasonalDecorationsManager.handleInteraction(
         return false, "Invalid decoration"
     end
 
+    if not DataStoreManager.getSession(player) then
+        return false, "No session"
+    end
+
     local nowClock = os.clock()
     local lastRequestAt = lastDecorRequestAt[player.UserId]
     if lastRequestAt and nowClock - lastRequestAt < DECOR_REQUEST_INTERVAL then
@@ -104,36 +108,35 @@ function SeasonalDecorationsManager.handleInteraction(
     end
 
     local playerCharacter = player.Character
-    if not playerCharacter or not playerCharacter:FindFirstChild("HumanoidRootPart") then
+    local playerRoot = if playerCharacter
+        then playerCharacter:FindFirstChild("HumanoidRootPart")
+        else nil
+    if not playerRoot or not playerRoot:IsA("BasePart") then
         return false, "No character root"
     end
 
     local decorFolder = habitat:FindFirstChild("SeasonalDecorations")
-    if not decorFolder then
+    if not decorFolder or not decorFolder:IsA("Folder") then
         return false, "Decorations folder not found"
     end
 
-    -- Check for decoration (note: there might be multiple of same type)
-    local decorPart = nil
-    for _, child in pairs(decorFolder:GetChildren()) do
-        if child.Name == "SeasonalDecor_" .. decorType then
-            decorPart = child
-            break
+    for _, decoration in ipairs(decorFolder:GetChildren()) do
+        if decoration:IsA("Folder") and decoration.Name == "SeasonalDecor_" .. decorType then
+            local decorPart = decoration:FindFirstChild("Seasonal_" .. decorType, true)
+            if decorPart and decorPart:IsA("BasePart") then
+                local distance = playerRoot.Position:Distance(decorPart.Position)
+                if distance <= 12 then
+                    RemoteEvents.Notification:FireClient(
+                        player,
+                        "You interacted with " .. decorDef.name .. "!"
+                    )
+                    return true, "Success"
+                end
+            end
         end
     end
 
-    if not decorPart or not decorPart:IsA("BasePart") then
-        return false, "Decoration not found"
-    end
-
-    local distance = playerCharacter.HumanoidRootPart.Position:Distance(decorPart.Position)
-    if distance > 12 then
-        return false, "Too far"
-    end
-
-    -- Interaction logic (maybe just a notification for now)
-    RemoteEvents.Notification:FireClient(player, "You interacted with " .. decorDef.name .. "!")
-    return true, "Success"
+    return false, "Decoration not found nearby"
 end
 
 function SeasonalDecorationsManager.removePlayer(player: Player)

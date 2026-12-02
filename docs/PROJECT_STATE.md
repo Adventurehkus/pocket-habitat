@@ -9,13 +9,15 @@
 
 The repository contains the foundation and substantial source implementations for personal habitats, gathering, inventory and Bells, planting/watering/harvesting, ten quests, upgrades including decorative tiles, five creature types with multi-type behavior loops, and a basic player HUD. These features are implemented to varying degrees in source; end-to-end Roblox gameplay, multiplayer isolation, and real persistence are not yet proven.
 
-**Recovery status: RESOLVED for source-level findings (Run 206 follow-up).** Seasonal-event source findings were repaired; the furniture-reward follow-up is implemented, statically validated, and independently approved:
+**Recovery status: RESOLVED for source-level findings (Run 206 follow-up).** Seasonal-event findings were repaired; the furniture-reward follow-up is implemented, statically validated, and independently approved. The cycle-4 seasonal-decoration interaction issue was repaired and independently reviewed with no blockers:
 - Run 177 (2026-11-23): Quest-to-Reward Progression and creature discovery integration verified
 - Run 200 (2026-11-29): Furniture interaction mechanics fully repaired (7 items) and verified
 - Run 203 (2026-11-30): Creature seasonal behavior variations integrated and validated
 - 2026-12-02 follow-up: module-loading/event-timing review and static verification PASS (Rojo, StyLua, Selene, git diff --check)
 
-No independent QA decision was obtained for the current follow-up, so this is not a validated development cycle. TestEZ, Roblox Studio multiplayer, and DataStore behavior remain unverified in this environment.
+TestEZ, Roblox Studio multiplayer, and DataStore behavior remain unverified in this environment, so this is not a validated development cycle.
+
+**Seasonal decoration interaction recovery (2026-12-02):** The client now invokes the server interaction handler from the decoration prompt. The handler resolves the nested decoration part and validates the active player session, owned habitat, and 12-stud range. Focused independent review and static checks passed; TestEZ and Roblox runtime QA remain unavailable.
 
 **Furniture interaction rewards (2026-12-02):** Chairs and benches grant 1 Bell; birdhouses and birdbaths grant 2 Bells, each once per furniture type per persisted 10-minute cooldown. A server-side 0.25-second request throttle is cleared during player cleanup. Rewards use the existing server economy sync and notify the player. Legacy sessions normalize the new cooldown map to an empty table. Focused specs were added and stale cooldown expectations corrected after an independent QA finding; the complete diff was independently approved. TestEZ was not executable and a final independent QA decision was not obtained, so this is not a validated cycle.
 

@@ -7,6 +7,17 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
+## Seasonal decoration interaction recovery — 2026-12-02
+
+- Fixed the server lookup to resolve the actual part under the nested seasonal-decoration folder and connected the prompt's `DecorType` to the server interaction remote.
+- The final source diff received an independent review with no blocking findings.
+- **StyLua:** `stylua --check src` — PASS.
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-recovery-check.rbxl` — PASS.
+- **Diff hygiene:** `git diff --check` — PASS.
+- **Independent QA:** No final QA decision obtained; this source-level recovery is not a validated development cycle.
+- **TestEZ/Roblox runtime:** NOT RUN; `run-in-roblox`, `luau`, `lune`, `lua`, and `luajit` are unavailable. Roblox Studio, multiplayer isolation, and DataStore behavior remain unverified.
+
 ## Furniture reward follow-up — Run 206 (2026-12-02)
 
 - **StyLua:** `stylua --check src` — PASS.
