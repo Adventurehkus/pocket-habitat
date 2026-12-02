@@ -21,6 +21,8 @@ The project uses a compact Rojo mapping rather than the older proposed Systems/D
 - src/server/EconomyManager.lua — inventory, Bells, spending, and upgrades.
 - src/server/QuestManager.lua — quest state, objectives, and rewards.
 - src/server/CreatureManager.lua — discovery checks and runtime creature instances.
+- src/server/SeasonalManager.lua — calendar-season configuration and seasonal gameplay effects.
+- src/server/SeasonalEventManager.lua — scheduled event state, habitat decorations/creatures, and event reward claims.
 - src/server/FurnitureManager.lua — ProximityPrompt-driven furniture interaction handler and furniture purchase wiring checks.
 - src/server/DataStoreManager.lua — player data loading, in-memory session table, and save behavior.
 

@@ -4,8 +4,7 @@ local SeasonConstants = {}
 
 -- Helper function for time calculations (estimated server time in minutes)
 function SeasonConstants.getMomentNow(): number
-    local now = time()
-    return math.floor(now / 60)
+    return math.floor(os.time() / 60)
 end
 
 -- Calculate expiration timestamp (no need for external libraries in pure Luau)
@@ -108,6 +107,9 @@ SeasonConstants.SEASON_CONFIG = {
 }
 
 -- Seasonal events (temporary active events)
+local summerSolsticeDurationMinutes = 120
+local summerSolsticeStart = moment_relative_to_now({ days = 7 })
+
 SeasonConstants.SEASONAL_EVENTS = {
     {
         id = "spring_festival",
@@ -131,9 +133,9 @@ SeasonConstants.SEASONAL_EVENTS = {
         id = "summer_solstice",
         name = "Summer Solstice",
         description = "Midnight sun party with extended hours!",
-        durationMinutes = 120, -- 2 hours
-        startDate = moment_relative_to_now({ days = 7 }), -- Start in 7 days
-        endDate = moment_relative_to_now({ days = 7 }), -- Same day
+        durationMinutes = summerSolsticeDurationMinutes,
+        startDate = summerSolsticeStart, -- Start in 7 days
+        endDate = summerSolsticeStart + summerSolsticeDurationMinutes,
         decorations = {
             ["midnight_sun"] = true,
         },
@@ -205,7 +207,7 @@ function SeasonConstants.getActiveEvents(serverTimeMinutes: number?): { [number]
     local activeEvents = {}
 
     for _, event in ipairs(SeasonConstants.SEASONAL_EVENTS) do
-        if time >= event.startDate and time <= event.endDate then
+        if time >= event.startDate and time < event.endDate then
             table.insert(activeEvents, event)
         end
     end

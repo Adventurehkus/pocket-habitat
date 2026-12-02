@@ -18,7 +18,7 @@ local playerCreatures: { [number]: { [string]: Model } } = {}
 local CREATURE_REQUEST_INTERVAL = 0.5
 local lastCreatureRequestAt: { [number]: number } = {}
 
-local function getHabitatBounds(habitat: Folder): (Vector3, Vector3)
+function CreatureManager.getHabitatBounds(habitat: Folder): (Vector3, Vector3)
     local baseOffset = habitat:GetAttribute("BaseOffset") or Vector3.new(0, 0, 0)
     local min = baseOffset + Vector3.new(-45, 1, -45)
     local max = baseOffset + Vector3.new(45, 50, 45)
@@ -124,7 +124,7 @@ local function idleBehavior(
     local behavior = Constants.CREATURES[creatureId].behavior
     local lastMoveTime = 0
     local lastJumpTime = 0
-    local minBound, maxBound = getHabitatBounds(habitat)
+    local minBound, maxBound = CreatureManager.getHabitatBounds(habitat)
     local appliedSeasonKey: string? = nil
     local appliedMoodBonus = 0
     local baseMood = model:GetAttribute("Mood") or 0
@@ -492,7 +492,13 @@ function CreatureManager.checkDiscoveries(player: Player)
                                 .. tostring(player.UserId)
                         )
                     end
-                    EconomyManager.addBells(player, def.bellReward)
+
+                    -- Apply seasonal event bonus to creature discovery reward
+                    local baseRewardBells = def.bellReward
+                    local combinedConfig = SeasonalManager.getCombinedConfig(player)
+                    local bonusMultiplier = combinedConfig.creatureBonuses[creatureId] or 1
+                    local finalRewardBells = math.floor(baseRewardBells * bonusMultiplier)
+                    EconomyManager.addBells(player, finalRewardBells)
 
                     -- Spawn creature in the player's habitat
                     local baseOffset = habitat:GetAttribute("BaseOffset") or Vector3.new(0, 0, 0)
@@ -510,9 +516,16 @@ function CreatureManager.checkDiscoveries(player: Player)
 
                     RemoteEvents.SyncData:FireClient(player, data)
                     RemoteEvents.CreatureDiscovered:FireClient(player, creatureId)
+
+                    local bonusText = ""
+                    if finalRewardBells > baseRewardBells then
+                        bonusText = " (+"
+                            .. tostring(finalRewardBells - baseRewardBells)
+                            .. " seasonal bonus!)"
+                    end
                     RemoteEvents.Notification:FireClient(
                         player,
-                        "Discovered new creature: " .. def.name .. "!"
+                        "Discovered new creature: " .. def.name .. "!" .. bonusText
                     )
                 end
             end

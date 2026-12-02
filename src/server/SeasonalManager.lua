@@ -9,7 +9,7 @@ local seasons = SeasonConstants.SEASONS
 local playerEventStatus = {}
 
 -- Get the server time in minutes for season calculations
-local function getServerTimeMinutes(): number
+function SeasonalManager.getServerTimeMinutes(): number
     return math.floor(os.time() / 60)
 end
 
@@ -73,7 +73,7 @@ end
 
 -- Get the current combined configuration (season + active events)
 function SeasonalManager.getCombinedConfig(_player: Player): table
-    local serverTimeMinutes = getServerTimeMinutes()
+    local serverTimeMinutes = SeasonalManager.getServerTimeMinutes()
     local config = SeasonConstants.getCombinedConfig(serverTimeMinutes)
 
     return config
@@ -292,7 +292,7 @@ end
 
 -- Cleanup expired event data
 function SeasonalManager.cleanupEventData()
-    local currentTime = getServerTimeMinutes()
+    local currentTime = SeasonalManager.getServerTimeMinutes()
 
     -- Remove expired records (implement data purging as needed)
     for userId, status in pairs(playerEventStatus) do

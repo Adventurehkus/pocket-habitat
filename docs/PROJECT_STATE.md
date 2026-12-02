@@ -1,6 +1,6 @@
 # Pocket Habitat — Current Implementation Status
 
-**Snapshot:** 2026-11-29
+**Snapshot:** 2026-12-02
 **Gameplay branch:** ai/game-build
 **Workflow branch:** main
 **Directional overall estimate:** approximately 35%; this is a readiness estimate, not a measured metric.
@@ -9,14 +9,15 @@
 
 The repository contains the foundation and substantial source implementations for personal habitats, gathering, inventory and Bells, planting/watering/harvesting, ten quests, upgrades including decorative tiles, five creature types with multi-type behavior loops, and a basic player HUD. These features are implemented to varying degrees in source; end-to-end Roblox gameplay, multiplayer isolation, and real persistence are not yet proven.
 
-**Recovery status: RESOLVED.** Active recovery is fully satisfied with independent review and source-level verification for all critical, high, and medium findings:
+**Recovery status: OPEN (follow-up to Run 206).** Seasonal-event source findings were repaired; the final focused review of module loading and event timing found no blocker:
 - Run 177 (2026-11-23): Quest-to-Reward Progression and creature discovery integration verified
 - Run 200 (2026-11-29): Furniture interaction mechanics fully repaired (7 items) and verified
 - Run 203 (2026-11-30): Creature seasonal behavior variations integrated and validated
-- Static verification: ALL PASS (Rojo, StyLua, Selene, git diff --check)
+- 2026-12-02 follow-up: module-loading/event-timing review and static verification PASS (Rojo, StyLua, Selene, git diff --check)
 
-All automation-resolvable source checks demonstrate complete source-level correctness. No gameplay defects detected. Runtime verification (TestEZ, Roblox Studio multiplayer, DataStore) remains outside current runner's execution boundary.
-The accumulated cycle-2 source diff from run 175 has been independently reviewed and validated at the source level. Static verification PASS (`stylua`, `selene`, `rojo`). Comprehensive unit tests for `QuestRules` and `PlantRules` verify the server-authority logic.
+No independent QA decision was obtained for the current follow-up, so this is not a validated development cycle. TestEZ, Roblox Studio multiplayer, and DataStore behavior remain unverified in this environment.
+
+**Seasonal-event source integration (2026-12-02):** Event decorations and participation are applied per player, reward claims are retained and normalized in saved player data, event rewards are checked against the current event window, and quest/creature bonuses use the shared seasonal configuration. Rojo, StyLua, Selene, and diff checks pass; separate QA and Roblox runtime behavior remain unverified.
 
 **Run 177 recovery resolution (2026-11-23):**
 - Recovery status: RESOLVED — All automation-resolvable source checks pass with concrete evidence

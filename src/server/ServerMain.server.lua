@@ -15,6 +15,7 @@ local EconomyManager = require(script.Parent.EconomyManager)
 local FurnitureManager = require(script.Parent.FurnitureManager)
 local SeasonalDecorationsManager = require(script.Parent.SeasonalDecorationsManager)
 local SeasonalManager = require(script.Parent.SeasonalManager)
+local SeasonalEventManager = require(script.Parent.SeasonalEventManager)
 
 WorldBuilder.init()
 HabitatManager.init()
@@ -26,6 +27,7 @@ EconomyManager.init()
 FurnitureManager.init()
 SeasonalDecorationsManager.init()
 SeasonalManager.init()
+SeasonalEventManager.init()
 CreatureManager.checkDiscoveries = CreatureManager.checkDiscoveries -- Ensure function is accessible
 
 local initializingPlayers: { [Player]: boolean } = {}
@@ -65,6 +67,7 @@ local function onPlayerAdded(player: Player)
     local habitat = HabitatManager.getHabitat(player)
     if habitat then
         CreatureManager.restoreCreatures(player, habitat, sessionData)
+        SeasonalEventManager.applyActiveEventsToPlayer(player)
     end
     local spawned, character =
         pcall(CharacterSpawner.spawnOrRestoreCharacter, player, sessionData.characterSpawnData)
@@ -131,6 +134,7 @@ local function cleanupPlayer(player: Player, shutdownDeadline: number?)
     end
 
     CreatureManager.cleanupPlayer(player)
+    SeasonalEventManager.cleanupPlayer(player)
     CharacterSpawner.cleanupPlayer(player)
     ResourceManager.removePlayer(player)
     PlantManager.removePlayer(player)

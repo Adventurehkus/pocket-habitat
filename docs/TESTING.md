@@ -7,6 +7,16 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
+## Latest validation — Seasonal-event source follow-up (2026-12-02)
+
+- **Rojo:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS.
+- **StyLua:** `stylua --check src` — PASS.
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Diff hygiene:** `git diff --check` — PASS.
+- **Focused independent source review:** reported event lifecycle, reward-state, module-loading, and expiry issues were repaired; the final focused review reported no blockers.
+- **Independent QA:** NOT COMPLETED; the QA task could not start because its requested model was unsupported.
+- **TestEZ/Roblox runtime:** NOT RUN. `run-in-roblox`, `luau`, `lune`, `lua`, and `luajit` are unavailable; Roblox Studio, multiplayer isolation, and DataStore behavior remain unverified.
+
 ## Latest validation — Seasonal decoration repair (2026-12-02)
 
 - The review log at `/home/runner/work/_temp/opencode-review-11.log` and compact context file were not readable from this session, and no review-11 artifact copy exists in the repository.

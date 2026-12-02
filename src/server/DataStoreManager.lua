@@ -76,6 +76,7 @@ local function makeDefaultSessionData(userId: number)
         creatures = {},
         furniture = {},
         seasonalDecorations = {},
+        eventParticipation = {},
         upgrades = {},
         resourceCooldowns = {},
         plots = plots,
@@ -353,6 +354,49 @@ local function normalizeSessionData(
             end
         end
     end
+
+    if data.eventParticipation == nil then
+        data.eventParticipation = {}
+    elseif type(data.eventParticipation) ~= "table" then
+        return nil, "Malformed event participation data"
+    end
+    local normalizedEventParticipation = {}
+    local validEventRewardTypes = {
+        quest_bonus = true,
+        creature_bonus = true,
+        participation = true,
+    }
+    for eventId, participation in pairs(data.eventParticipation) do
+        if
+            type(eventId) ~= "string"
+            or eventId == ""
+            or #eventId > 64
+            or type(participation) ~= "table"
+            or not isFiniteNumber(participation.joinedAt)
+            or participation.joinedAt < 0
+            or participation.joinedAt % 1 ~= 0
+            or type(participation.rewardsClaimed) ~= "table"
+        then
+            return nil, "Malformed event participation entry"
+        end
+
+        local rewardsClaimed = {}
+        for rewardType, claimed in pairs(participation.rewardsClaimed) do
+            if
+                type(rewardType) ~= "string"
+                or not validEventRewardTypes[rewardType]
+                or type(claimed) ~= "boolean"
+            then
+                return nil, "Malformed event reward claim"
+            end
+            rewardsClaimed[rewardType] = claimed
+        end
+
+        local normalizedParticipation = table.clone(participation)
+        normalizedParticipation.rewardsClaimed = rewardsClaimed
+        normalizedEventParticipation[eventId] = normalizedParticipation
+    end
+    data.eventParticipation = normalizedEventParticipation
 
     if data.resourceCooldowns == nil then
         data.resourceCooldowns = {}

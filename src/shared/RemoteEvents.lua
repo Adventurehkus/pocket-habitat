@@ -62,8 +62,16 @@ RemoteEvents.NapCreature = getOrCreateRemote("RemoteFunction", "NapCreature") ::
 RemoteEvents.MusicCreature = getOrCreateRemote("RemoteFunction", "MusicCreature") :: RemoteFunction
 RemoteEvents.ReadCreature = getOrCreateRemote("RemoteFunction", "ReadCreature") :: RemoteFunction
 RemoteEvents.RequestSync = getOrCreateRemote("RemoteFunction", "RequestSync") :: RemoteFunction
+RemoteEvents.ClaimEventReward =
+    getOrCreateRemote("RemoteFunction", "ClaimEventReward") :: RemoteFunction
+RemoteEvents.GetActiveEvents =
+    getOrCreateRemote("RemoteFunction", "GetActiveEvents") :: RemoteFunction
 
 RemoteEvents.SyncData = getOrCreateRemote("RemoteEvent", "SyncData") :: RemoteEvent
+RemoteEvents.EventStarted = getOrCreateRemote("RemoteEvent", "EventStarted") :: RemoteEvent
+RemoteEvents.EventEnded = getOrCreateRemote("RemoteEvent", "EventEnded") :: RemoteEvent
+RemoteEvents.EventCreatureSpawned =
+    getOrCreateRemote("RemoteEvent", "EventCreatureSpawned") :: RemoteEvent
 RemoteEvents.Notification = getOrCreateRemote("RemoteEvent", "Notification") :: RemoteEvent
 RemoteEvents.CreatureDiscovered =
     getOrCreateRemote("RemoteEvent", "CreatureDiscovered") :: RemoteEvent

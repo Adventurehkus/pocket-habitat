@@ -9,12 +9,12 @@ Status labels:
 - **Blocked:** a known issue prevents the path from working.
 - **Planned:** not implemented.
 
-## Current snapshot — 2026-11-30
+## Current snapshot — 2026-12-02
 
 **Estimated overall readiness: approximately 37% (directional).**
-**Recovery status: RESOLVED (Run #195).**
+**Recovery status: OPEN (follow-up to Run #206; independent QA pending).**
 **Vertical slice validation: Task QSA-101 passed source-level checks (Run #153). Seed-to-Plant-to-Creature lifecycle vertical slice verified at source level. Decorative Tile implementation vertical slice completed (Cycle 164). Creature Interaction Mechanics vertical slice completed (Cycle 195). Creature seasonal behavior variations integrated (Run 203).**
-All automation-resolvable source-level issues fixed or confirmed non-actionable. Rojo build, stylua, selene, and git diff checks pass. Task QSA-101 and complete gameplay loop integration (gather → plant → water → harvest → claim quest → discover creature → purchase upgrade) achieved source-level pass. Quest claim → Creature discovery integration gap resolved. decorative_tile upgrade implemented with visual effects, server-authority validation, and data persistence. Creature interaction mechanics (8 interaction types, vitality system, friendship progression) fully integrated with 20 new TestEZ specifications. Runtime verification (TestEZ, Roblox Studio, multiplayer, DataStore, save/rejoin) blocked by environment constraints.
+Prior vertical slices remain at their recorded source-level status. The seasonal-event integration received source repairs, focused independent review, and passing deterministic checks on 2026-12-02; it is not a validated cycle because independent QA was unavailable. TestEZ, Roblox Studio, multiplayer, DataStore, and save/rejoin behavior remain unverified.
 
 ## Milestone 0 — Foundation
 **Status: COMPLETE.**
@@ -57,7 +57,7 @@ Acceptance:
 
 ## Current priority
 
-1. **Recovery status**: RESOLVED — All automation-resolvable source checks (Rojo, stylua, selene, git diff) pass; critical findings investigated and confirmed clean. Task QSA-101 vertical slice achieved source-level pass in Run #153. Cycle 195 implemented integrated gameplay improvement.
+1. **Recovery status**: OPEN — Current seasonal-event source findings are fixed and a focused independent review plus deterministic checks pass, but no trustworthy independent QA decision is available. Do not count this as a validated cycle. Task QSA-101 vertical slice achieved source-level pass in Run #153.
 2. **Quest feature integration**: COMPLETE at source level — QUEST_MANAGER_CLAIM_QUEST handler implements all server-authority checks (ownership, interval, resource prerequisites, economy validation, creature discovery state, DataStore persistence). Quest→Creature discovery integration gap fixed (QuestManager now calls CreatureManager.checkDiscoveries after reward grant). Unit tests added for `QuestRules.tryClaim`.
 3. **Seed-to-Plant-to-Creature lifecycle vertical slice**: COMPLETE at source level — Full gameplay loop integration verified with server-authority checks across all managers.
 4. **Decorative Tile upgrade**: COMPLETE at source level.
