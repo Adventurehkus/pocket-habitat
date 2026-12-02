@@ -9,7 +9,7 @@
 
 The repository contains the foundation and substantial source implementations for personal habitats, gathering, inventory and Bells, planting/watering/harvesting, ten quests, upgrades including decorative tiles, five creature types with multi-type behavior loops, and a basic player HUD. These features are implemented to varying degrees in source; end-to-end Roblox gameplay, multiplayer isolation, and real persistence are not yet proven.
 
-**Recovery status: RESOLVED for source-level findings (Run 206 follow-up).** Seasonal-event findings were repaired; the furniture-reward follow-up is implemented, statically validated, and independently approved. The final independent review of the accumulated Run 206 source diff found no blockers:
+**Recovery status: Run 206 source-level findings are resolved; Run 207 path-style follow-up remains OPEN pending independent QA.** The furniture-reward follow-up is implemented, statically validated, and independently approved. The final independent review of the accumulated Run 206 source diff found no blockers:
 - Run 177 (2026-11-23): Quest-to-Reward Progression and creature discovery integration verified
 - Run 200 (2026-11-29): Furniture interaction mechanics fully repaired (7 items) and verified
 - Run 203 (2026-11-30): Creature seasonal behavior variations integrated and validated
@@ -23,7 +23,7 @@ TestEZ was not run because no compatible runner is available. Roblox Studio mult
 
 **Seasonal-event source integration (2026-12-02):** Event decorations are interactable through server validation of event ID/type, active session, caller-owned habitat, and distance. A client event panel calls the active-event and reward remotes. Quest bonuses require an in-event quest completion and are claim-only; creature bonuses use discovered species in the configured event bonus list. Event windows and season selection use leap-aware UTC dates; persisted activation IDs reset claim state for a new annual window while legacy records retain claimed rewards. Independent review, source QA, and deterministic checks pass. TestEZ and Roblox runtime behavior remain unverified.
 
-**Habitat path style progression (2026-12-02):** Players can purchase two server-validated path-style upgrades with Bells. The saved `upgrades.path_style` level restores path materials/colors on habitat rebuild, and newly unlocked plot paths inherit the current style; legacy saves default to sandstone. Independent source review approved and deterministic static checks pass. A focused TestEZ spec was added but not executed, and no separate independent QA decision was obtained; Roblox runtime, multiplayer, and DataStore behavior remain unverified.
+**Habitat path style progression (2026-12-02):** Players can purchase three server-validated path-style upgrades with Bells to unlock four path looks. The saved `upgrades.path_style` level restores path materials/colors on habitat rebuild, and newly unlocked plot paths inherit the current style; legacy saves default to sandstone. Independent source review approved and deterministic static checks pass. A focused TestEZ spec was added but not executed, and no separate independent QA decision was obtained; Roblox runtime, multiplayer, and DataStore behavior remain unverified.
 
 **Run 177 recovery resolution (2026-11-23):**
 - Recovery status: RESOLVED — All automation-resolvable source checks pass with concrete evidence
@@ -149,7 +149,7 @@ Workflow fix committed to `main`: `95deaf2c4cb4117cd885342a5e49bc9a301369ad`. A 
 - **Source-level validation**: Task QSA-101, Seed-to-Plant-to-Creature, and Decorative Tile verified at source
 - **Seasonal decoration source repair**: 2026-12-02 syntax, persistence, placement, and purchase-type checks repaired and statically verified
 - **Runtime/environment constraints**: TestEZ, Roblox Studio, multiplayer, DataStore, and save/rejoin are not executable in current Linux runner
-- **Independent review/QA**: Run 206 accumulated source diff and the path-style feature received independent review approval. A separate path-style QA decision was not obtained; see `docs/TESTING.md`.
+- **Independent review/QA**: Run 206 accumulated source diff and the path-style feature received independent review approval. A separate path-style QA decision was not obtained; the follow-up QA task could not start because its requested model was unsupported. See `docs/TESTING.md`.
 
 ## Next task
 

@@ -9,13 +9,22 @@
 
 ## Habitat path-style progression — 2026-12-02
 
-- Added three server-defined path styles, an existing-upgrade-flow purchase, saved-level restoration, and inheritance for newly expanded plots; added focused `PathStyleRules` TestEZ specifications.
+- Added four server-defined path styles, an existing-upgrade-flow purchase, saved-level restoration, and inheritance for newly expanded plots; added focused `PathStyleRules` TestEZ specifications.
 - **Independent source review:** PASS; reviewer found no significant issues and verified legacy default, rejoin restoration, and plot expansion style inheritance.
 - **StyLua:** `stylua --check src` — PASS.
 - **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
 - **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-path-styles.rbxl` — PASS.
 - **Diff hygiene:** `git diff --check` — PASS.
-- The new TestEZ spec was NOT RUN because no compatible runner is installed. A separate independent QA decision was not obtained. Roblox Studio rendering, multiplayer isolation, and DataStore save/rejoin behavior remain unverified.
+- The new TestEZ spec was NOT RUN because no compatible runner is installed. A separate independent QA decision was not obtained; a follow-up QA task could not start because its requested model was unsupported. Roblox Studio rendering, multiplayer isolation, and DataStore save/rejoin behavior remain unverified.
+
+## Run 207 path-style follow-up — 2026-12-02
+
+- Added the fourth style, Crystal Path, and set `path_style.maxLevel` to match the four styles.
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-run207.rbxl` — PASS.
+- **StyLua:** `stylua --check src` — PASS.
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Diff hygiene:** `git diff --check` — PASS.
+- The recovery report records independent code review approval. Independent QA remains unavailable: the follow-up QA task could not start because its requested model was unsupported. TestEZ and Roblox runtime, multiplayer, and DataStore behavior were NOT RUN.
 
 ## Run 206 final source-level recovery follow-up — 2026-12-02
 

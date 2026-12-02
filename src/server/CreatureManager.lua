@@ -726,6 +726,12 @@ local function handleCreatureInteraction(
     else
         moodChange = 2
     end
+
+    -- Add a small friendship mood boost if creature is "happy" (mood > 50) when interacting
+    if currentMood > 50 then
+        moodChange = moodChange + 2
+    end
+
     creatureModel:SetAttribute("Mood", math.clamp(currentMood + moodChange, -100, 100))
 
     -- Handle friendship level up rewards (or bonus rewards)
