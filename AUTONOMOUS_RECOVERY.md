@@ -16,6 +16,7 @@ All source-level defects, variable shadowing warnings, session persistence safeg
 - `selene src`: PASS (0 errors, 0 warnings, 0 parse errors)
 - `git diff --check`: PASS (Clean working tree, no trailing whitespace or conflicts)
 - 2026-11-27: Implemented 'music' creature interaction in `src/shared/CreatureRules.lua` as an integrated vertical slice.
+- 2026-12-02: Added "Crystal Path" style (integrated into `PathStyleRules` and `Constants`).
 
 ## Unverified Runtime Gaps (Explicitly Outstanding)
 

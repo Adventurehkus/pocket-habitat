@@ -24,6 +24,11 @@ local styles: { PathStyle } = {
         material = Enum.Material.WoodPlanks,
         brickColor = BrickColor.new("Reddish brown"),
     },
+    {
+        name = "Crystal Path",
+        material = Enum.Material.Glass,
+        brickColor = BrickColor.new("Institutional white"),
+    },
 }
 
 function PathStyleRules.getStyle(level: any): PathStyle?
