@@ -104,6 +104,7 @@ function EconomyManager.purchaseUpgrade(player: Player, upgradeId: any): (boolea
         and upgradeId ~= "storage_expansion"
         and upgradeId ~= "watering_can"
         and upgradeId ~= "decorative_tile"
+        and upgradeId ~= "path_style"
     then
         return false, "Upgrade is not available yet"
     end
@@ -155,6 +156,14 @@ function EconomyManager.purchaseUpgrade(player: Player, upgradeId: any): (boolea
         end
         WorldBuilder.addDecorativeTiles(habitat, nextLevel)
         data.decorativeTileCount = math.max(data.decorativeTileCount or 0, nextLevel)
+    elseif upgradeId == "path_style" then
+        local habitat = HabitatManager.getHabitat(player)
+        if not habitat then
+            return false, "Player habitat not found"
+        end
+        if not WorldBuilder.applyPathStyle(habitat, nextLevel) then
+            return false, "Unable to update habitat paths"
+        end
     end
 
     data.bells -= cost

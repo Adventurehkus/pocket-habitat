@@ -3,6 +3,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Constants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Constants"))
 local HabitatRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HabitatRules"))
+local PathStyleRules =
+    require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PathStyleRules"))
 local PlantRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PlantRules"))
 local SeasonalManager = require(script.Parent:WaitForChild("SeasonalManager"))
 
@@ -71,14 +73,19 @@ local function decodeFurniturePosition(pos: any): Vector3
     return Vector3.new(pos.x or pos[1] or 0, pos.y or pos[2] or 0, pos.z or pos[3] or 0)
 end
 
-local function createPathSegment(folder: Folder, position: Vector3, baseOffset: Vector3)
+local function createPathSegment(
+    folder: Folder,
+    position: Vector3,
+    baseOffset: Vector3,
+    pathStyle: PathStyleRules.PathStyle
+)
     local pathPart = Instance.new("Part")
     pathPart.Name = "PathSegment"
     pathPart.Size = Vector3.new(1, 0.2, position.Magnitude)
     pathPart.Position = (position + Vector3.new(0, 0.15, 0)) / 2 + baseOffset
     pathPart.Anchored = true
-    pathPart.BrickColor = BrickColor.new("Sand red")
-    pathPart.Material = Enum.Material.Cobblestone
+    pathPart.BrickColor = pathStyle.brickColor
+    pathPart.Material = pathStyle.material
     pathPart.CFrame = CFrame.lookAt(pathPart.Position, Vector3.new(0, 0.15, 0) + baseOffset)
     pathPart.Parent = folder
 end
@@ -327,16 +334,38 @@ function WorldBuilder.addGardenPlot(habitat: Folder, index: number, plotData: an
         return nil
     end
 
+    local pathStyle = PathStyleRules.getStyle(habitat:GetAttribute("PathStyle") or 1)
+    if not pathStyle then
+        return nil
+    end
+
     local baseOffset = habitat:GetAttribute("BaseOffset") or Vector3.zero
     local plotPart = createGardenPlot(plotsFolder, index, position + baseOffset)
     local pathsFolder = habitat:FindFirstChild("Paths")
     if pathsFolder and pathsFolder:IsA("Folder") then
-        createPathSegment(pathsFolder, position, baseOffset)
+        createPathSegment(pathsFolder, position, baseOffset, pathStyle)
     end
     if plotData then
         restorePlotState(habitat, plotData, index)
     end
     return plotPart
+end
+
+function WorldBuilder.applyPathStyle(habitat: Folder, level: number): boolean
+    local pathStyle = PathStyleRules.getStyle(level)
+    local pathsFolder = habitat:FindFirstChild("Paths")
+    if not pathStyle or not pathsFolder or not pathsFolder:IsA("Folder") then
+        return false
+    end
+
+    habitat:SetAttribute("PathStyle", level)
+    for _, instance in ipairs(pathsFolder:GetChildren()) do
+        if instance:IsA("BasePart") and instance.Name == "PathSegment" then
+            instance.BrickColor = pathStyle.brickColor
+            instance.Material = pathStyle.material
+        end
+    end
+    return true
 end
 
 function WorldBuilder.addDecorativeTiles(habitat: Folder, level: number)
@@ -615,10 +644,19 @@ function WorldBuilder.buildHabitat(folder: Folder, _owner: Player, sessionData: 
     pathFolder.Name = "Paths"
     pathFolder.Parent = folder
 
+    local pathStyleLevel = if sessionData and sessionData.upgrades
+        then sessionData.upgrades.path_style or 1
+        else 1
+    local pathStyle = PathStyleRules.getStyle(pathStyleLevel)
+    if not pathStyle then
+        error("Invalid saved path style")
+    end
+    folder:SetAttribute("PathStyle", pathStyleLevel)
+
     for index = 1, plotCount do
         local pos = getPlotPosition(index)
         if pos then
-            createPathSegment(pathFolder, pos, baseOffset)
+            createPathSegment(pathFolder, pos, baseOffset, pathStyle)
         end
     end
 

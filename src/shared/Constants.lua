@@ -313,6 +313,14 @@ Constants.UPGRADES = {
         costMultiplier = 1.8,
         maxLevel = 5,
     },
+    path_style = {
+        id = "path_style",
+        name = "Garden Path Style",
+        description = "Upgrade the look of the paths through your habitat.",
+        baseCost = 80,
+        costMultiplier = 1.8,
+        maxLevel = 3,
+    },
     resource_efficiency = {
         id = "resource_efficiency",
         name = "Resource Efficiency",

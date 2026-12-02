@@ -3,16 +3,16 @@
 RECOVERY_STATUS: OPEN
 
 - Last updated by workflow run: 206
-- Cycle: 7
+- Cycle: 8
 
 ## Current required action
 
-No trustworthy independent review decision was available in cycle 7 after trying the review and fallback routes. The current diff is preserved below but is NOT approved. Obtain a valid independent review of the complete accumulated diff before normal validated checkpointing or unrelated feature work.
+No trustworthy independent review decision was available in cycle 8 after trying the review and fallback routes. The current diff is preserved below but is NOT approved. Obtain a valid independent review of the complete accumulated diff before normal validated checkpointing or unrelated feature work.
 
 ## Evidence
 
 Full review logs, validation output, model transcripts, and diffs are retained in the workflow artifact for run 206; do not paste them into this active note.
-- pocket-habitat-implementation.diff (34627 bytes)
+- pocket-habitat-implementation.diff (22184 bytes)
 
 Do not start unrelated feature work until the active source-level issue is fixed and independently checked. Never weaken checks or claim unrun tests passed.
 

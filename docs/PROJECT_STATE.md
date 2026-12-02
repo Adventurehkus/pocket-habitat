@@ -23,6 +23,8 @@ TestEZ was not run because no compatible runner is available. Roblox Studio mult
 
 **Seasonal-event source integration (2026-12-02):** Event decorations are interactable through server validation of event ID/type, active session, caller-owned habitat, and distance. A client event panel calls the active-event and reward remotes. Quest bonuses require an in-event quest completion and are claim-only; creature bonuses use discovered species in the configured event bonus list. Event windows and season selection use leap-aware UTC dates; persisted activation IDs reset claim state for a new annual window while legacy records retain claimed rewards. Independent review, source QA, and deterministic checks pass. TestEZ and Roblox runtime behavior remain unverified.
 
+**Habitat path style progression (2026-12-02):** Players can purchase two server-validated path-style upgrades with Bells. The saved `upgrades.path_style` level restores path materials/colors on habitat rebuild, and newly unlocked plot paths inherit the current style; legacy saves default to sandstone. Independent source review approved and deterministic static checks pass. A focused TestEZ spec was added but not executed, and no separate independent QA decision was obtained; Roblox runtime, multiplayer, and DataStore behavior remain unverified.
+
 **Run 177 recovery resolution (2026-11-23):**
 - Recovery status: RESOLVED — All automation-resolvable source checks pass with concrete evidence
 - Source-level defects: NONE detected
@@ -147,13 +149,12 @@ Workflow fix committed to `main`: `95deaf2c4cb4117cd885342a5e49bc9a301369ad`. A 
 - **Source-level validation**: Task QSA-101, Seed-to-Plant-to-Creature, and Decorative Tile verified at source
 - **Seasonal decoration source repair**: 2026-12-02 syntax, persistence, placement, and purchase-type checks repaired and statically verified
 - **Runtime/environment constraints**: TestEZ, Roblox Studio, multiplayer, DataStore, and save/rejoin are not executable in current Linux runner
-- **Independent review/QA**: Pending; review-11 attachment was not accessible in this session
+- **Independent review/QA**: Run 206 accumulated source diff and the path-style feature received independent review approval. A separate path-style QA decision was not obtained; see `docs/TESTING.md`.
 
 ## Next task
 
 **Milestone 3 — Progression Integrity and Content (Source-Level):**
-- Implement habitat customization beyond tiles (furniture, paths, seasonal decorations) as a complete integrated vertical slice
-- Implement seasonal event framework (timed content, special creatures, limited rewards)
+- Obtain an independent QA decision for path-style progression and run its focused TestEZ spec when a compatible runner is available before starting more gameplay work
 - Maintain server-authority validation and player-data safety
 - Extend TestEZ specifications for new gameplay rules
 - Runtime verification remains blocked by environment; focus on source-level implementation and test coverage

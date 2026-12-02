@@ -7,6 +7,16 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
+## Habitat path-style progression — 2026-12-02
+
+- Added three server-defined path styles, an existing-upgrade-flow purchase, saved-level restoration, and inheritance for newly expanded plots; added focused `PathStyleRules` TestEZ specifications.
+- **Independent source review:** PASS; reviewer found no significant issues and verified legacy default, rejoin restoration, and plot expansion style inheritance.
+- **StyLua:** `stylua --check src` — PASS.
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-path-styles.rbxl` — PASS.
+- **Diff hygiene:** `git diff --check` — PASS.
+- The new TestEZ spec was NOT RUN because no compatible runner is installed. A separate independent QA decision was not obtained. Roblox Studio rendering, multiplayer isolation, and DataStore save/rejoin behavior remain unverified.
+
 ## Run 206 final source-level recovery follow-up — 2026-12-02
 
 - Fixed event-decoration prompt routing, canonical UTC annual event windows (including invalid February 29 dates in non-leap years), leap-aware season selection, quest-bonus eligibility/double payout, and configured creature-bonus eligibility.
