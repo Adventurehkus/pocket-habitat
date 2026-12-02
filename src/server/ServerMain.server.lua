@@ -40,6 +40,7 @@ local function stopPlayerSession(player: Player, reason: string)
     ResourceManager.removePlayer(player)
     PlantManager.removePlayer(player)
     FurnitureManager.removePlayer(player)
+    SeasonalDecorationsManager.removePlayer(player)
     HabitatManager.removeHabitat(player)
     if player.Parent then
         player:Kick("Your habitat could not be loaded safely. Please rejoin.")
@@ -140,6 +141,7 @@ local function cleanupPlayer(player: Player, shutdownDeadline: number?)
     ResourceManager.removePlayer(player)
     PlantManager.removePlayer(player)
     FurnitureManager.removePlayer(player)
+    SeasonalDecorationsManager.removePlayer(player)
     HabitatManager.removeHabitat(player)
     initializingPlayers[player] = nil
     cleaningPlayers[player] = nil

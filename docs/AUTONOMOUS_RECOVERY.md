@@ -1,21 +1,19 @@
 # Pocket Habitat — Active Recovery Summary
 
-RECOVERY_STATUS: RESOLVED
+RECOVERY_STATUS: OPEN
 
 - Last updated by workflow run: 206
-- Cycle: 2
+- Cycle: 4
 
-## Resolution
+## Current required action
 
-The Run 206 source-level review gap is resolved. Repeatable furniture Bells now require a persisted per-type cooldown, successful grants synchronize and notify the player, and requests are throttled. Stale cooldown-test assertions found by independent QA were corrected. The complete accumulated diff received an independent approval with no significant issues, and deterministic checks pass. No automation-resolvable source-level item remains known.
+No trustworthy independent review decision was available in cycle 4 after trying the review and fallback routes. The current diff is preserved below but is NOT approved. Obtain a valid independent review of the complete accumulated diff before normal validated checkpointing or unrelated feature work.
 
 ## Evidence
 
 Full review logs, validation output, model transcripts, and diffs are retained in the workflow artifact for run 206; do not paste them into this active note.
-- opencode-review-11.log (11756 bytes)
-- pocket-habitat-implementation.diff (52229 bytes)
-- 2026-12-02 follow-up: independent review approved the complete diff; `stylua --check src`, `selene src`, Rojo build, and `git diff --check` pass. QA-identified stale cooldown assertions were corrected.
+- pocket-habitat-implementation.diff (4716 bytes)
 
-This resolves source-level recovery debt only; it is not a validated development cycle. No final independent QA decision or TestEZ execution is available. Roblox runtime, multiplayer, and DataStore behavior remain unverified. Do not start unrelated feature work until the required QA decision is obtained; never weaken checks or claim unrun tests passed.
+Do not start unrelated feature work until the active source-level issue is fixed and independently checked. Never weaken checks or claim unrun tests passed.
 
 Archive: docs/recovery-archive/AUTONOMOUS_RECOVERY_2026-11-15_PRE_COMPACTION.md

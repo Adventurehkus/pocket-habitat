@@ -64,6 +64,8 @@ RemoteEvents.ReadCreature = getOrCreateRemote("RemoteFunction", "ReadCreature") 
 RemoteEvents.RequestSync = getOrCreateRemote("RemoteFunction", "RequestSync") :: RemoteFunction
 RemoteEvents.ClaimEventReward =
     getOrCreateRemote("RemoteFunction", "ClaimEventReward") :: RemoteFunction
+RemoteEvents.InteractSeasonalDecor =
+    getOrCreateRemote("RemoteFunction", "InteractSeasonalDecor") :: RemoteFunction
 RemoteEvents.GetActiveEvents =
     getOrCreateRemote("RemoteFunction", "GetActiveEvents") :: RemoteFunction
 

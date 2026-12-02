@@ -74,10 +74,79 @@ function SeasonalDecorationsManager.handlePurchase(
     return true, "Success"
 end
 
+local lastDecorRequestAt: { [number]: number } = {}
+local DECOR_REQUEST_INTERVAL = 0.25
+
+-- Interaction function
+function SeasonalDecorationsManager.handleInteraction(
+    player: Player,
+    decorType: string
+): (boolean, string)
+    if typeof(decorType) ~= "string" then
+        return false, "Invalid decoration type"
+    end
+
+    local decorDef = seasonalDecorTypes[decorType] and Constants.FURNITURE[decorType]
+    if not decorDef then
+        return false, "Invalid decoration"
+    end
+
+    local nowClock = os.clock()
+    local lastRequestAt = lastDecorRequestAt[player.UserId]
+    if lastRequestAt and nowClock - lastRequestAt < DECOR_REQUEST_INTERVAL then
+        return false, "Decoration request rate limited"
+    end
+    lastDecorRequestAt[player.UserId] = nowClock
+
+    local habitat = HabitatManager.getHabitat(player)
+    if not habitat then
+        return false, "Habitat not found"
+    end
+
+    local playerCharacter = player.Character
+    if not playerCharacter or not playerCharacter:FindFirstChild("HumanoidRootPart") then
+        return false, "No character root"
+    end
+
+    local decorFolder = habitat:FindFirstChild("SeasonalDecorations")
+    if not decorFolder then
+        return false, "Decorations folder not found"
+    end
+
+    -- Check for decoration (note: there might be multiple of same type)
+    local decorPart = nil
+    for _, child in pairs(decorFolder:GetChildren()) do
+        if child.Name == "SeasonalDecor_" .. decorType then
+            decorPart = child
+            break
+        end
+    end
+
+    if not decorPart or not decorPart:IsA("BasePart") then
+        return false, "Decoration not found"
+    end
+
+    local distance = playerCharacter.HumanoidRootPart.Position:Distance(decorPart.Position)
+    if distance > 12 then
+        return false, "Too far"
+    end
+
+    -- Interaction logic (maybe just a notification for now)
+    RemoteEvents.Notification:FireClient(player, "You interacted with " .. decorDef.name .. "!")
+    return true, "Success"
+end
+
+function SeasonalDecorationsManager.removePlayer(player: Player)
+    lastDecorRequestAt[player.UserId] = nil
+end
+
 -- Initialize the seasonal decorations manager
 function SeasonalDecorationsManager.init()
     RemoteEvents.PurchaseSeasonalDecor.OnServerInvoke = function(player: Player, decorType: string)
         return SeasonalDecorationsManager.handlePurchase(player, decorType)
+    end
+    RemoteEvents.InteractSeasonalDecor.OnServerInvoke = function(player: Player, decorType: string)
+        return SeasonalDecorationsManager.handleInteraction(player, decorType)
     end
 end
 
