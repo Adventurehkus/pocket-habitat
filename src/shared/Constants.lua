@@ -509,11 +509,31 @@ Constants.CREATURE_FRIENDSHIP = {
 }
 
 Constants.FURNITURE = {
-    chair = { id = "chair", name = "Cozy Garden Chair", cost = 100 },
-    bench = { id = "bench", name = "Garden Bench", cost = 150 },
+    chair = {
+        id = "chair",
+        name = "Cozy Garden Chair",
+        cost = 100,
+        interactionReward = { bells = 1, cooldownSeconds = 600 },
+    },
+    bench = {
+        id = "bench",
+        name = "Garden Bench",
+        cost = 150,
+        interactionReward = { bells = 1, cooldownSeconds = 600 },
+    },
     table = { id = "table", name = "Side Table", cost = 80 },
-    birdbath = { id = "birdbath", name = "Bird Bath", cost = 200 },
-    birdhouse = { id = "birdhouse", name = "Small Birdhouse", cost = 150 },
+    birdbath = {
+        id = "birdbath",
+        name = "Bird Bath",
+        cost = 200,
+        interactionReward = { bells = 2, cooldownSeconds = 600 },
+    },
+    birdhouse = {
+        id = "birdhouse",
+        name = "Small Birdhouse",
+        cost = 150,
+        interactionReward = { bells = 2, cooldownSeconds = 600 },
+    },
     seasonal_decor = { id = "seasonal_decor", name = "Seasonal Decoration", cost = 250 },
     spring_wreath = { id = "spring_wreath", name = "Spring Wreath", cost = 300 },
     summer_lantern = { id = "summer_lantern", name = "Summer Lantern", cost = 300 },

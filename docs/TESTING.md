@@ -7,6 +7,16 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
+## Furniture reward follow-up — Run 206 (2026-12-02)
+
+- **StyLua:** `stylua --check src` — PASS.
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-validation-final.rbxl` — PASS.
+- **Diff hygiene:** `git diff --check` — PASS.
+- **Independent review:** Approved the complete accumulated diff with no significant issues.
+- **Independent QA:** An initial source QA pass found stale cooldown assertions; those expectations were corrected. No final independent QA decision was obtained, so this is not a validated development cycle.
+- **TestEZ/Roblox runtime:** NOT RUN; no compatible TestEZ runner, Luau runtime, or Roblox Studio is available. Multiplayer and DataStore save/rejoin behavior remain unverified.
+
 ## Latest validation — Seasonal-event source follow-up (2026-12-02)
 
 - **Rojo:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS.

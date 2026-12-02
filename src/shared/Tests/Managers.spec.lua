@@ -57,6 +57,7 @@ local function makeSession(): any
             watering_can = 1,
         },
         resourceCooldowns = {},
+        furnitureCooldowns = {},
     }
 end
 
@@ -120,6 +121,7 @@ describe("ResourceManager — resource gathering cooldowns", function()
         local now = NOW
         local cooldownHours = 1
         local readyTime = now + (cooldownHours * 3600)
+        session.resourceCooldowns.tree_1 = readyTime
 
         -- Initially not ready
         local granted, error = ResourceRules.tryGrantReward(
@@ -133,11 +135,11 @@ describe("ResourceManager — resource gathering cooldowns", function()
         )
 
         expect(granted).to.equal(false)
-        expect(error).to.equal("Node in cooldown")
+        expect(error).to.equal("Node on cooldown")
 
         -- After cooldown expires
-        readyTime = now
-        session.resourceCooldowns = {}
+        now = readyTime
+        readyTime = now + (cooldownHours * 3600)
 
         granted, error = ResourceRules.tryGrantReward(
             session.resourceCooldowns,
@@ -151,6 +153,7 @@ describe("ResourceManager — resource gathering cooldowns", function()
 
         expect(granted).to.equal(true)
         expect(session.inventory[Constants.RESOURCES.OAK_WOOD]).to.equal(1)
+        expect(session.resourceCooldowns.tree_1).to.equal(readyTime)
     end)
 
     it("rolls back cooldown reservation when reward is rejected", function()
@@ -171,7 +174,7 @@ describe("ResourceManager — resource gathering cooldowns", function()
 
         expect(granted).to.equal(false)
         expect(error).to.equal("Inventory full")
-        expect(session.resourceCooldowns["tree_1"]).to.equal(readyTime)
+        expect(session.resourceCooldowns["tree_1"]).to.equal(nil)
     end)
 
     it("grants production rewards and rewards Bells together atomically", function()
@@ -198,6 +201,56 @@ describe("ResourceManager — resource gathering cooldowns", function()
         expect(session.inventory[node.type]).to.equal(node.amount)
         expect(session.bells).to.equal(100 + node.bellReward)
         expect(session.resourceCooldowns[node.id]).to.equal(readyTime)
+    end)
+end)
+
+describe("FurnitureManager — interaction rewards", function()
+    it("grants Bells once per furniture type until its saved cooldown expires", function()
+        local session = makeSession()
+        local readyAt = NOW + 600
+
+        local granted = ResourceRules.tryGrantReward(
+            session.furnitureCooldowns,
+            "chair",
+            NOW,
+            readyAt,
+            function()
+                return mockAddBells(session, 1)
+            end
+        )
+
+        expect(granted).to.equal(true)
+        expect(session.bells).to.equal(101)
+        expect(session.furnitureCooldowns.chair).to.equal(readyAt)
+
+        granted = ResourceRules.tryGrantReward(
+            session.furnitureCooldowns,
+            "chair",
+            NOW + 1,
+            readyAt + 1,
+            function()
+                return mockAddBells(session, 1)
+            end
+        )
+
+        expect(granted).to.equal(false)
+        expect(session.bells).to.equal(101)
+    end)
+
+    it("rolls back a furniture cooldown when the reward cannot be granted", function()
+        local session = makeSession()
+        local granted = ResourceRules.tryGrantReward(
+            session.furnitureCooldowns,
+            "birdhouse",
+            NOW,
+            NOW + 600,
+            function()
+                return false
+            end
+        )
+
+        expect(granted).to.equal(false)
+        expect(session.furnitureCooldowns.birdhouse).to.equal(nil)
     end)
 end)
 

@@ -79,6 +79,7 @@ local function makeDefaultSessionData(userId: number)
         eventParticipation = {},
         upgrades = {},
         resourceCooldowns = {},
+        furnitureCooldowns = {},
         plots = plots,
         lockedPlots = {},
         characterSpawnData = {
@@ -406,6 +407,14 @@ local function normalizeSessionData(
         data.resourceCooldowns = table.clone(data.resourceCooldowns)
     end
 
+    if data.furnitureCooldowns == nil then
+        data.furnitureCooldowns = {}
+    elseif not ResourceRules.isValidCooldowns(data.furnitureCooldowns) then
+        return nil, "Malformed furniture cooldown data"
+    else
+        data.furnitureCooldowns = table.clone(data.furnitureCooldowns)
+    end
+
     local unlockedPlotCount = HabitatRules.getPlotCount(data.upgrades)
     if not unlockedPlotCount then
         return nil, "Malformed plot expansion level"
@@ -457,6 +466,7 @@ end
 local function serializeSessionData(data: any): any
     local serialized = table.clone(data)
     serialized.resourceCooldowns = table.clone(data.resourceCooldowns)
+    serialized.furnitureCooldowns = table.clone(data.furnitureCooldowns)
     serialized.characterSpawnData = {
         position = CharacterSpawnData.encodeVector3(data.characterSpawnData.position),
         orientation = CharacterSpawnData.encodeVector3(data.characterSpawnData.orientation),

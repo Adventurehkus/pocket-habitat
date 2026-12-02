@@ -9,13 +9,15 @@
 
 The repository contains the foundation and substantial source implementations for personal habitats, gathering, inventory and Bells, planting/watering/harvesting, ten quests, upgrades including decorative tiles, five creature types with multi-type behavior loops, and a basic player HUD. These features are implemented to varying degrees in source; end-to-end Roblox gameplay, multiplayer isolation, and real persistence are not yet proven.
 
-**Recovery status: OPEN (follow-up to Run 206).** Seasonal-event source findings were repaired; the final focused review of module loading and event timing found no blocker:
+**Recovery status: RESOLVED for source-level findings (Run 206 follow-up).** Seasonal-event source findings were repaired; the furniture-reward follow-up is implemented, statically validated, and independently approved:
 - Run 177 (2026-11-23): Quest-to-Reward Progression and creature discovery integration verified
 - Run 200 (2026-11-29): Furniture interaction mechanics fully repaired (7 items) and verified
 - Run 203 (2026-11-30): Creature seasonal behavior variations integrated and validated
 - 2026-12-02 follow-up: module-loading/event-timing review and static verification PASS (Rojo, StyLua, Selene, git diff --check)
 
 No independent QA decision was obtained for the current follow-up, so this is not a validated development cycle. TestEZ, Roblox Studio multiplayer, and DataStore behavior remain unverified in this environment.
+
+**Furniture interaction rewards (2026-12-02):** Chairs and benches grant 1 Bell; birdhouses and birdbaths grant 2 Bells, each once per furniture type per persisted 10-minute cooldown. A server-side 0.25-second request throttle is cleared during player cleanup. Rewards use the existing server economy sync and notify the player. Legacy sessions normalize the new cooldown map to an empty table. Focused specs were added and stale cooldown expectations corrected after an independent QA finding; the complete diff was independently approved. TestEZ was not executable and a final independent QA decision was not obtained, so this is not a validated cycle.
 
 **Seasonal-event source integration (2026-12-02):** Event decorations and participation are applied per player, reward claims are retained and normalized in saved player data, event rewards are checked against the current event window, and quest/creature bonuses use the shared seasonal configuration. Rojo, StyLua, Selene, and diff checks pass; separate QA and Roblox runtime behavior remain unverified.
 
@@ -88,6 +90,14 @@ The attached independent review (`opencode-review-8.log`) furniture findings wer
 - Formatted project-owned Luau under `src` with StyLua.
 
 **Verification boundaries (unchanged):** Roblox runtime execution, TestEZ, multiplayer isolation, and DataStore rejoin behavior remain unverified in this environment. Static verification PASS (`rojo build`, `stylua --check src`, `selene src`, `git diff --check`).
+
+## Furniture reward follow-up — Run 206 (2026-12-02)
+
+- Added server-authoritative Bell rewards for chairs, benches, birdhouses, and birdbaths, with persisted per-type cooldowns to prevent repeat-request currency farming.
+- Added active-session and furniture-definition checks, a 0.25-second server request throttle, and cleanup of throttle state.
+- Reward grants use `EconomyManager.addBells`, synchronizing the balance before sending a reward notification.
+- Backward-compatible session normalization and serialization cover `furnitureCooldowns`; focused helper specs cover repeat rejection and cooldown rollback.
+- Deterministic checks pass (`stylua --check src`, `selene src`, Rojo build, and `git diff --check`). TestEZ did not run; an earlier independent QA pass caught stale cooldown assertions, which were corrected. Independent review approved the complete diff; no final independent QA decision was obtained. Roblox runtime, multiplayer, and DataStore behavior remain unverified.
 
 ## Implementation Summary (Cycle #195)
 
