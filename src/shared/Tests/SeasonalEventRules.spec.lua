@@ -20,6 +20,15 @@ return function()
             expect(endDate).to.equal(startDate + 60)
         end)
 
+        it("does not roll a February 29 event into March in non-leap years", function()
+            local januaryFirst2023 = 27_875_520
+            local startDate, endDate =
+                SeasonalEventRules.getAnnualWindow(januaryFirst2023, 2, 29, 60)
+
+            expect(startDate).to.equal(nil)
+            expect(endDate).to.equal(nil)
+        end)
+
         it("uses leap-aware UTC months for seasonal boundaries", function()
             local januaryFirst2024 = 28_401_120
 

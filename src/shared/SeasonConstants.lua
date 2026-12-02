@@ -180,7 +180,7 @@ function SeasonConstants.getActiveEvents(serverTimeMinutes: number?): { [number]
     for _, event in ipairs(SeasonConstants.SEASONAL_EVENTS) do
         local startDate, endDate =
             SeasonalEventRules.getAnnualWindow(time, event.month, event.day, event.durationMinutes)
-        if time >= startDate and time < endDate then
+        if startDate and endDate and time >= startDate and time < endDate then
             local activeEvent = table.clone(event)
             activeEvent.startDate = startDate
             activeEvent.endDate = endDate

@@ -45,7 +45,7 @@ end
 local function onFurnitureInteract(prompt: ProximityPrompt)
     local furnitureType = prompt:GetAttribute("FurnitureType")
     if typeof(furnitureType) == "string" then
-        local success, result = RemoteEvents.InteractFurniture:InvokeServer(furnitureType)
+        local success, result = RemoteEvents.InteractFurniture:InvokeServer(furnitureType, prompt)
         print(
             "[ProximityHandler] Furniture interaction result:",
             success,
@@ -60,7 +60,8 @@ local function onSeasonalDecorInteract(prompt: ProximityPrompt)
     local decorType = prompt:GetAttribute("DecorType")
     if typeof(decorType) == "string" then
         local eventId = prompt:GetAttribute("EventId")
-        local success, result = RemoteEvents.InteractSeasonalDecor:InvokeServer(decorType, eventId)
+        local success, result =
+            RemoteEvents.InteractSeasonalDecor:InvokeServer(decorType, eventId, prompt)
         print("[ProximityHandler] Seasonal decoration interaction result:", success, result)
     end
 end

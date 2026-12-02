@@ -16,18 +16,26 @@ local FURNITURE_REQUEST_INTERVAL = 0.25
 local lastFurnitureRequestAt: { [number]: number } = {}
 
 function FurnitureManager.init()
-    RemoteEvents.InteractFurniture.OnServerInvoke = function(player: Player, furnitureType: string)
-        return FurnitureManager.handleFurnitureInteraction(player, furnitureType)
+    RemoteEvents.InteractFurniture.OnServerInvoke = function(
+        player: Player,
+        furnitureType: any,
+        furniturePrompt: any
+    )
+        return FurnitureManager.handleFurnitureInteraction(player, furnitureType, furniturePrompt)
     end
 end
 
 -- Get furniture interaction based on proximity and position
 function FurnitureManager.handleFurnitureInteraction(
     player: Player,
-    furnitureType: string
+    furnitureType: any,
+    furniturePrompt: any
 ): (boolean, string)
     if typeof(furnitureType) ~= "string" then
         return false, "Invalid furniture type"
+    end
+    if typeof(furniturePrompt) ~= "Instance" or not furniturePrompt:IsA("ProximityPrompt") then
+        return false, "Invalid furniture prompt"
     end
 
     local furnitureDef = Constants.FURNITURE[furnitureType]
@@ -68,12 +76,15 @@ function FurnitureManager.handleFurnitureInteraction(
         return false, "Furniture folder not found"
     end
 
-    local furniturePart = furnitureFolder:FindFirstChild("Furniture_" .. furnitureType)
-    if not furniturePart then
+    local furniturePart = furniturePrompt.Parent
+    if
+        not furniturePart
+        or not furniturePart:IsA("BasePart")
+        or not furniturePrompt:IsDescendantOf(furnitureFolder)
+        or furniturePrompt:GetAttribute("FurnitureType") ~= furnitureType
+        or furniturePart:GetAttribute("FurnitureType") ~= furnitureType
+    then
         return false, "Furniture not found"
-    end
-    if not furniturePart:IsA("BasePart") then
-        return false, "Invalid furniture instance"
     end
 
     -- Calculate distance

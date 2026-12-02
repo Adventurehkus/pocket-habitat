@@ -12,9 +12,9 @@ Status labels:
 ## Current snapshot — 2026-12-02
 
 **Estimated overall readiness: approximately 37% (directional).**
-**Recovery status: RESOLVED for Run #206 source-level findings after independent review and repair; TestEZ and Roblox runtime QA remain unverified, so the development cycle is not validated.**
+**Recovery status: RESOLVED for Run #206 source-level findings after independent review, source QA, and deterministic checks; TestEZ and Roblox runtime QA remain unverified.**
 **Vertical slice validation: Task QSA-101 passed source-level checks (Run #153). Seed-to-Plant-to-Creature lifecycle vertical slice verified at source level. Decorative Tile implementation vertical slice completed (Cycle 164). Creature Interaction Mechanics vertical slice completed (Cycle 195). Creature seasonal behavior variations integrated (Run 203).**
-Prior vertical slices remain at their recorded source-level status. The seasonal-event integration and Run 206 recovery findings received source repairs, final independent approval, and passing deterministic checks on 2026-12-02; they are not a validated cycle because the independent QA task could not start. TestEZ, Roblox Studio, multiplayer, DataStore, and save/rejoin behavior remain unverified.
+Prior vertical slices remain at their recorded source-level status. The seasonal-event integration and Run 206 recovery findings received source repairs, final independent review and source QA, and passing deterministic checks on 2026-12-02. TestEZ, Roblox Studio, multiplayer, DataStore, and save/rejoin behavior remain unverified.
 
 ## Milestone 0 — Foundation
 **Status: COMPLETE.**
@@ -57,7 +57,7 @@ Acceptance:
 
 ## Current priority
 
-1. **Recovery status**: RESOLVED for source-level findings — Event-decoration routing, canonical event windows, reward eligibility/claim UI, and the cycle-4 seasonal-decoration interaction defect are fixed; final independent review and deterministic checks pass. The separate QA decision, TestEZ, and Roblox runtime QA remain unavailable; do not count this as a validated cycle. Task QSA-101 vertical slice achieved source-level pass in Run #153.
+1. **Recovery status**: RESOLVED for source-level findings — Event-decoration routing, canonical event windows, reward eligibility/claim UI, exact-instance interaction routing, and seasonal-decoration purchase controls are fixed; independent review, source QA, and deterministic checks pass. TestEZ and Roblox runtime QA remain unavailable. Task QSA-101 vertical slice achieved source-level pass in Run #153.
 2. **Quest feature integration**: COMPLETE at source level — QUEST_MANAGER_CLAIM_QUEST handler implements all server-authority checks (ownership, interval, resource prerequisites, economy validation, creature discovery state, DataStore persistence). Quest→Creature discovery integration gap fixed (QuestManager now calls CreatureManager.checkDiscoveries after reward grant). Unit tests added for `QuestRules.tryClaim`.
 3. **Seed-to-Plant-to-Creature lifecycle vertical slice**: COMPLETE at source level — Full gameplay loop integration verified with server-authority checks across all managers.
 4. **Decorative Tile upgrade**: COMPLETE at source level.

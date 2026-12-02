@@ -7,18 +7,18 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
-## Run 206 seasonal-event recovery follow-up — 2026-12-02
+## Run 206 final source-level recovery follow-up — 2026-12-02
 
-- Fixed event-decoration prompt routing, canonical UTC annual event windows, leap-aware season selection, quest-bonus eligibility/double payout, and configured creature-bonus eligibility.
+- Fixed event-decoration prompt routing, canonical UTC annual event windows (including invalid February 29 dates in non-leap years), leap-aware season selection, quest-bonus eligibility/double payout, and configured creature-bonus eligibility.
 - Added a client event panel for active-event retrieval and quest, creature, and participation reward claims; server-side eligibility and ownership checks remain authoritative.
-- Added focused specs for UTC date windows/month boundaries and event reward eligibility. TestEZ was NOT RUN because no compatible runner is installed.
-- **Independent review:** Final review of the complete accumulated source diff approved with no blockers.
+- Added focused specs for UTC date windows/month boundaries and event reward eligibility. Exact furniture/decoration prompt instances are now passed to server handlers and validated against the caller's habitat. Added client purchase buttons for all four seasonal decorations and dynamic action-list scrolling.
+- **Independent review:** Final review of the complete accumulated source diff found no significant issues.
+- **Independent source QA:** PASS for leap-day handling, exact-prompt ownership/type/event/distance checks, and seasonal purchase UI integration.
 - **StyLua:** `stylua --check src` — PASS.
 - **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
-- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-recovery-final.rbxl` — PASS.
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-recovery-final-206.rbxl` — PASS (153,519-byte model artifact).
 - **Diff hygiene:** `git diff --check` — PASS.
-- **Independent QA:** No final QA decision obtained; the QA task could not start because its requested model was unsupported. This is not a validated development cycle.
-- Roblox Studio, multiplayer isolation, and DataStore save/rejoin behavior remain unverified.
+- TestEZ was NOT RUN because no compatible runner is installed. Roblox Studio, multiplayer isolation, and DataStore save/rejoin behavior remain unverified.
 
 ## Seasonal decoration interaction recovery — 2026-12-02
 
@@ -28,7 +28,7 @@
 - **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
 - **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-recovery-check.rbxl` — PASS.
 - **Diff hygiene:** `git diff --check` — PASS.
-- **Independent QA:** No final QA decision obtained; this source-level recovery is not a validated development cycle.
+- **Independent QA at that checkpoint:** No final QA decision was obtained; the final source QA recorded above supersedes that status for the accumulated Run 206 source diff.
 - **TestEZ/Roblox runtime:** NOT RUN; `run-in-roblox`, `luau`, `lune`, `lua`, and `luajit` are unavailable. Roblox Studio, multiplayer isolation, and DataStore behavior remain unverified.
 
 ## Furniture reward follow-up — Run 206 (2026-12-02)
@@ -38,7 +38,7 @@
 - **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-validation-final.rbxl` — PASS.
 - **Diff hygiene:** `git diff --check` — PASS.
 - **Independent review:** Approved the complete accumulated diff with no significant issues.
-- **Independent QA:** An initial source QA pass found stale cooldown assertions; those expectations were corrected. No final independent QA decision was obtained, so this is not a validated development cycle.
+- **Independent QA at that checkpoint:** An initial source QA pass found stale cooldown assertions and those expectations were corrected; final source QA for the accumulated Run 206 diff is recorded above.
 - **TestEZ/Roblox runtime:** NOT RUN; no compatible TestEZ runner, Luau runtime, or Roblox Studio is available. Multiplayer and DataStore save/rejoin behavior remain unverified.
 
 ## Latest validation — Seasonal-event source follow-up (2026-12-02)
@@ -48,7 +48,7 @@
 - **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
 - **Diff hygiene:** `git diff --check` — PASS.
 - **Focused independent source review:** reported event lifecycle, reward-state, module-loading, and expiry issues were repaired; the final focused review reported no blockers.
-- **Independent QA:** NOT COMPLETED; the QA task could not start because its requested model was unsupported.
+- **Independent QA at that checkpoint:** NOT COMPLETED because the QA task could not start with its requested model; final source QA for the accumulated Run 206 diff is recorded above.
 - **TestEZ/Roblox runtime:** NOT RUN. `run-in-roblox`, `luau`, `lune`, `lua`, and `luajit` are unavailable; Roblox Studio, multiplayer isolation, and DataStore behavior remain unverified.
 
 ## Latest validation — Seasonal decoration repair (2026-12-02)

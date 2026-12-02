@@ -61,9 +61,13 @@ function SeasonalEventRules.getAnnualWindow(
     month: number,
     day: number,
     durationMinutes: number
-): (number, number)
+): (number?, number?)
     local year, yearStartMinutes = getUtcYearAndStartMinutes(time)
     local monthLengths = getMonthLengths(year)
+    if month < 1 or month > #monthLengths or day < 1 or day > monthLengths[month] then
+        return nil, nil
+    end
+
     local startDate = yearStartMinutes
     for currentMonth = 1, month - 1 do
         startDate += monthLengths[currentMonth] * MINUTES_PER_DAY

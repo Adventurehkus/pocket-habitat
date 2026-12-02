@@ -682,7 +682,7 @@ local actionsFrame = Instance.new("ScrollingFrame")
 actionsFrame.Size = UDim2.new(1, -30, 1, -280) -- Adaptive size
 actionsFrame.Position = UDim2.new(0, 15, 0, 270)
 actionsFrame.BackgroundTransparency = 1
-actionsFrame.CanvasSize = UDim2.new(0, 0, 0, 600)
+actionsFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
 actionsFrame.ScrollBarThickness = 6
 actionsFrame.Parent = mainFrame
 
@@ -690,6 +690,12 @@ local uiLayout = Instance.new("UIListLayout")
 uiLayout.Padding = UDim.new(0, 8)
 uiLayout.SortOrder = Enum.SortOrder.LayoutOrder
 uiLayout.Parent = actionsFrame
+
+local function updateActionsCanvasSize()
+    actionsFrame.CanvasSize = UDim2.new(0, 0, 0, uiLayout.AbsoluteContentSize.Y)
+end
+
+uiLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updateActionsCanvasSize)
 
 local function createActionButton(text: string, callback: () -> ()): TextButton
     local btn = Instance.new("TextButton")
@@ -792,6 +798,26 @@ end)
 createActionButton("🎨 Buy Seasonal Decor", function()
     local success, res = RemoteEvents.PurchaseFurniture:InvokeServer("seasonal_decor")
     print("Furniture purchase result:", success, res)
+end)
+
+createActionButton("🌸 Buy Spring Wreath", function()
+    local success, res = RemoteEvents.PurchaseSeasonalDecor:InvokeServer("spring_wreath")
+    print("Seasonal decoration purchase result:", success, res)
+end)
+
+createActionButton("🏮 Buy Summer Lantern", function()
+    local success, res = RemoteEvents.PurchaseSeasonalDecor:InvokeServer("summer_lantern")
+    print("Seasonal decoration purchase result:", success, res)
+end)
+
+createActionButton("🎃 Buy Fall Pumpkin", function()
+    local success, res = RemoteEvents.PurchaseSeasonalDecor:InvokeServer("fall_pumpkin")
+    print("Seasonal decoration purchase result:", success, res)
+end)
+
+createActionButton("⛄ Buy Winter Snowman", function()
+    local success, res = RemoteEvents.PurchaseSeasonalDecor:InvokeServer("winter_snowman")
+    print("Seasonal decoration purchase result:", success, res)
 end)
 
 local claimQuestButton = createActionButton("⭐ Claim Current Quest", function()

@@ -83,7 +83,8 @@ local DECOR_REQUEST_INTERVAL = 0.25
 function SeasonalDecorationsManager.handleInteraction(
     player: Player,
     decorType: any,
-    eventId: any?
+    eventId: any?,
+    decorationPrompt: any
 ): (boolean, string)
     if typeof(decorType) ~= "string" then
         return false, "Invalid decoration type"
@@ -143,28 +144,24 @@ function SeasonalDecorationsManager.handleInteraction(
         return false, "Decorations folder not found"
     end
 
-    local decorPart
-    if event then
-        local eventFolder = decorFolder:FindFirstChild("Event_" .. event.id)
-        local decoration = eventFolder and eventFolder:FindFirstChild("EventDecor_" .. decorType)
-        local candidate = decoration and decoration:FindFirstChild("Event_" .. decorType, true)
-        if candidate and candidate:IsA("BasePart") then
-            decorPart = candidate
-        end
-    else
-        for _, decoration in ipairs(decorFolder:GetChildren()) do
-            if decoration:IsA("Folder") and decoration.Name == "SeasonalDecor_" .. decorType then
-                local candidate = decoration:FindFirstChild("Seasonal_" .. decorType, true)
-                if candidate and candidate:IsA("BasePart") then
-                    decorPart = candidate
-                    break
-                end
-            end
-        end
+    if typeof(decorationPrompt) ~= "Instance" or not decorationPrompt:IsA("ProximityPrompt") then
+        return false, "Invalid decoration prompt"
+    end
+    if
+        not decorationPrompt:IsDescendantOf(decorFolder)
+        or decorationPrompt:GetAttribute("DecorType") ~= decorType
+    then
+        return false, "Decoration not found"
     end
 
-    if not decorPart then
-        return false, "Decoration not found nearby"
+    local promptEventId = decorationPrompt:GetAttribute("EventId")
+    if (event and promptEventId ~= event.id) or (not event and promptEventId ~= nil) then
+        return false, "Decoration event mismatch"
+    end
+
+    local decorPart = decorationPrompt.Parent
+    if not decorPart or not decorPart:IsA("BasePart") then
+        return false, "Invalid decoration instance"
     end
 
     local distance = playerRoot.Position:Distance(decorPart.Position)
@@ -189,9 +186,15 @@ function SeasonalDecorationsManager.init()
     RemoteEvents.InteractSeasonalDecor.OnServerInvoke = function(
         player: Player,
         decorType: any,
-        eventId: any?
+        eventId: any?,
+        decorationPrompt: any?
     )
-        return SeasonalDecorationsManager.handleInteraction(player, decorType, eventId)
+        return SeasonalDecorationsManager.handleInteraction(
+            player,
+            decorType,
+            eventId,
+            decorationPrompt
+        )
     end
 end
 

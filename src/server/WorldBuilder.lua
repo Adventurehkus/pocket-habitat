@@ -382,6 +382,7 @@ function WorldBuilder.addFurniture(habitat: Folder, furnitureType: string, posit
 
     local furniturePart = Instance.new("Part")
     furniturePart.Name = "Furniture_" .. furnitureType
+    furniturePart:SetAttribute("FurnitureType", furnitureType)
     furniturePart.Anchored = true
     furniturePart.Parent = folder
     furniturePart.Position = position + (habitat:GetAttribute("BaseOffset") or Vector3.zero)
