@@ -515,6 +515,10 @@ Constants.FURNITURE = {
     birdbath = { id = "birdbath", name = "Bird Bath", cost = 200 },
     birdhouse = { id = "birdhouse", name = "Small Birdhouse", cost = 150 },
     seasonal_decor = { id = "seasonal_decor", name = "Seasonal Decoration", cost = 250 },
+    spring_wreath = { id = "spring_wreath", name = "Spring Wreath", cost = 300 },
+    summer_lantern = { id = "summer_lantern", name = "Summer Lantern", cost = 300 },
+    fall_pumpkin = { id = "fall_pumpkin", name = "Fall Pumpkin", cost = 300 },
+    winter_snowman = { id = "winter_snowman", name = "Winter Snowman", cost = 300 },
 }
 
 Constants.QUEST_ORDER = {

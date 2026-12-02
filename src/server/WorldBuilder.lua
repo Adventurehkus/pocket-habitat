@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Constants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Constants"))
 local HabitatRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HabitatRules"))
 local PlantRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PlantRules"))
+local SeasonalManager = require(script.Parent:WaitForChild("SeasonalManager"))
 
 local WorldBuilder = {}
 
@@ -26,6 +27,18 @@ local decorativeTilePositions = {
     Vector3.new(-16, 0.66, 0),
     Vector3.new(0, 0.66, 16),
     Vector3.new(0, 0.66, -16),
+}
+
+local seasonalDecorPositions = {
+    Vector3.new(0, 0.33, 0),
+    Vector3.new(0, 0.33, 6),
+    Vector3.new(0, 0.33, -6),
+    Vector3.new(6, 0.33, 0),
+    Vector3.new(-6, 0.33, 0),
+    Vector3.new(12, 0.33, 12),
+    Vector3.new(-12, 0.33, -12),
+    Vector3.new(12, 0.33, -12),
+    Vector3.new(-12, 0.33, 12),
 }
 
 local SEED_NODE_COLORS = {
@@ -430,7 +443,119 @@ function WorldBuilder.addFurniturePrompt(furnitureType: string)
     return prompt
 end
 
-function WorldBuilder.buildHabitat(folder: Folder, owner: Player, sessionData: any?)
+-- Generate a random position for seasonal decoration placement
+function WorldBuilder.generateSeasonalDecorPosition(habitat: Folder, _decorType: string): Vector3?
+    local positions = seasonalDecorPositions
+    local occupied = { Vector3.zero }
+    local decorationsFolder = habitat:FindFirstChild("SeasonalDecorations")
+    if decorationsFolder then
+        for _, descendant in ipairs(decorationsFolder:GetDescendants()) do
+            if descendant:IsA("Part") then
+                table.insert(
+                    occupied,
+                    descendant.Position - (habitat:GetAttribute("BaseOffset") or Vector3.zero)
+                )
+            end
+        end
+    end
+    for _, position in ipairs(positions) do
+        local occupiedAtPosition = false
+        for _, occupiedPosition in ipairs(occupied) do
+            if (occupiedPosition - position).Magnitude < 2 then
+                occupiedAtPosition = true
+                break
+            end
+        end
+        if not occupiedAtPosition and position.Magnitude <= 25 then
+            return position
+        end
+    end
+    return nil
+end
+
+-- Add a seasonal decoration to the habitat
+function WorldBuilder.addSeasonalDecor(
+    habitat: Folder,
+    decorType: string,
+    position: Vector3
+): (boolean, string)
+    -- Validate inputs
+    if typeof(decorType) ~= "string" or typeof(position) ~= "Vector3" then
+        return false, "Invalid parameters"
+    end
+
+    -- Get decoration definition
+    local decorDef = Constants.FURNITURE[decorType]
+    if not decorDef then
+        return false, "Decoration type not found"
+    end
+
+    -- Create decoration folder
+    local folder = habitat:FindFirstChild("SeasonalDecorations")
+    if not folder then
+        folder = Instance.new("Folder")
+        folder.Name = "SeasonalDecorations"
+        folder.Parent = habitat
+    end
+    local decorInstance = Instance.new("Folder")
+    decorInstance.Name = "SeasonalDecor_" .. decorType
+    decorInstance.Parent = folder
+
+    -- Create main decoration part
+    local part = Instance.new("Part")
+    part.Name = "Seasonal_" .. decorType
+    part.Size = Vector3.new(3, 0.2, 3)
+    local baseOffset = habitat:GetAttribute("BaseOffset") or Vector3.zero
+    part.Position = position + Vector3.new(0, 0.4, 0) + baseOffset
+    part.Anchored = true
+    -- Use a neutral default if no specific brick color function exists
+    part.BrickColor = BrickColor.new("Bright blue")
+    part.Material = Enum.Material.SmoothPlastic
+    part.Transparency = 0
+
+    -- Apply season-specific decorations (visual effects)
+    local season = SeasonalManager.getCurrentSeason()
+    local seasonColors = {
+        spring = BrickColor.new("Bright green"),
+        summer = BrickColor.new("Bright yellow"),
+        fall = BrickColor.new("Bright orange"),
+        winter = BrickColor.new("Bright white"),
+    }
+    part.BrickColor = seasonColors[season] or BrickColor.new("Bright blue")
+
+    -- Add seasonal decorations based on current season
+    if season == "spring" then
+        part.BrickColor = BrickColor.new("Bright green")
+    elseif season == "summer" then
+        part.BrickColor = BrickColor.new("Bright yellow")
+    elseif season == "fall" then
+        part.BrickColor = BrickColor.new("Bright orange")
+    elseif season == "winter" then
+        part.BrickColor = BrickColor.new("Bright white")
+    end
+
+    part.Parent = decorInstance
+
+    -- Create ProximityPrompt
+    local prompt = WorldBuilder.addSeasonalDecorPrompt(decorType)
+    prompt.Parent = part
+
+    -- Add a subtle animation for decorative effects
+    if part.Anchored then
+        part.CanTouch = false
+    end
+
+    return true, "Seasonal decoration added"
+end
+
+-- Add ProximityPrompt to seasonal decoration
+function WorldBuilder.addSeasonalDecorPrompt(decorType: string)
+    local prompt = addProximityPrompt(nil, "Seasonal", "Decoration", 0.5, Enum.KeyCode.E)
+    prompt:SetAttribute("DecorType", decorType)
+    return prompt
+end
+
+function WorldBuilder.buildHabitat(folder: Folder, _owner: Player, sessionData: any?)
     -- Get the habitat's BaseOffset once for consistent application
     local baseOffset = folder:GetAttribute("BaseOffset") or Vector3.new(0, 0, 0)
 
@@ -529,7 +654,18 @@ function WorldBuilder.buildHabitat(folder: Folder, owner: Player, sessionData: a
         end
     end
 
-    print("[WorldBuilder] Habitat built for: " .. owner.Name)
+    -- Add and restore seasonal decorations
+    local seasonalDecorFolder = Instance.new("Folder")
+    seasonalDecorFolder.Name = "SeasonalDecorations"
+    seasonalDecorFolder.Parent = folder
+
+    if sessionData and sessionData.seasonalDecorations then
+        for decorType, positions in pairs(sessionData.seasonalDecorations) do
+            for _, pos in ipairs(positions) do
+                WorldBuilder.addSeasonalDecor(folder, decorType, decodeFurniturePosition(pos))
+            end
+        end
+    end
 end
 
 function WorldBuilder.init()

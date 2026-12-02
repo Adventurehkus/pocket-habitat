@@ -263,7 +263,7 @@ describe("CreatureRules — friendship progression system", function()
         -- Feed enough to reach max
         for i = 1, 10 do
             local newTime = os.time() * 1000 + i * 600_001
-            local success, action =
+            local success, _action =
                 CreatureRules.validateInteraction(data, "bunny", "feed", newTime)
             if not success then
                 break
@@ -295,7 +295,7 @@ describe("CreatureRules — friendship progression system", function()
         local data = makePlayerData()
         data.creaturesDiscovered["bunny"] = false
 
-        local level, xp, err = CreatureRules.getFriendshipProgress(data, "bunny")
+        local _level, _xp, err = CreatureRules.getFriendshipProgress(data, "bunny")
         expect(err).to.equal("Invalid player data or creature")
     end)
 
@@ -332,13 +332,13 @@ describe("CreatureRules — friendship progression system", function()
     it("rejects invalid target level for getCreaturesAtFriendshipLevel", function()
         local data = makePlayerData()
 
-        local count, err = CreatureRules.getCreaturesAtFriendshipLevel(data, 0)
+        local _count, err = CreatureRules.getCreaturesAtFriendshipLevel(data, 0)
         expect(err).to.equal("Invalid target level")
 
-        count, err = CreatureRules.getCreaturesAtFriendshipLevel(data, -1)
+        _count, err = CreatureRules.getCreaturesAtFriendshipLevel(data, -1)
         expect(err).to.equal("Invalid target level")
 
-        count, err = CreatureRules.getCreaturesAtFriendshipLevel(data, 1.5)
+        _count, err = CreatureRules.getCreaturesAtFriendshipLevel(data, 1.5)
         expect(err).to.equal("Invalid target level")
     end)
 
@@ -347,14 +347,14 @@ describe("CreatureRules — friendship progression system", function()
         setupDiscoveredCreature(data, "bunny", 10)
         setupDiscoveredCreature(data, "sprite", 10)
 
-        local total, err = CreatureRules.getTotalFriendshipInteractions(data)
+        local total, _err = CreatureRules.getTotalFriendshipInteractions(data)
         expect(total).to.equal(0)
 
         CreatureRules.validateInteraction(data, "bunny", "care", os.time() * 1000)
         CreatureRules.validateInteraction(data, "bunny", "care", os.time() * 1000 + 1000)
         CreatureRules.validateInteraction(data, "sprite", "care", os.time() * 1000 + 2000)
 
-        total, err = CreatureRules.getTotalFriendshipInteractions(data)
+        total, _err = CreatureRules.getTotalFriendshipInteractions(data)
         expect(total).to.equal(3)
     end)
 

@@ -75,6 +75,7 @@ local function makeDefaultSessionData(userId: number)
         creaturesDiscovered = {},
         creatures = {},
         furniture = {},
+        seasonalDecorations = {},
         upgrades = {},
         resourceCooldowns = {},
         plots = plots,
@@ -310,6 +311,46 @@ local function normalizeSessionData(
             or level > upgradeDef.maxLevel
         then
             return nil, "Malformed upgrade level"
+        end
+    end
+
+    if data.furniture == nil then
+        data.furniture = {}
+    elseif type(data.furniture) ~= "table" then
+        return nil, "Malformed furniture data"
+    end
+    for furnitureId, positions in pairs(data.furniture) do
+        if
+            type(furnitureId) ~= "string"
+            or not Constants.FURNITURE[furnitureId]
+            or type(positions) ~= "table"
+        then
+            return nil, "Malformed furniture placement"
+        end
+        for _, position in ipairs(positions) do
+            if not CharacterSpawnData.isValidVector3(position) then
+                return nil, "Malformed furniture position"
+            end
+        end
+    end
+
+    if data.seasonalDecorations == nil then
+        data.seasonalDecorations = {}
+    elseif type(data.seasonalDecorations) ~= "table" then
+        return nil, "Malformed seasonal decoration data"
+    end
+    for decorType, positions in pairs(data.seasonalDecorations) do
+        if
+            type(decorType) ~= "string"
+            or (decorType ~= "spring_wreath" and decorType ~= "summer_lantern" and decorType ~= "fall_pumpkin" and decorType ~= "winter_snowman")
+            or type(positions) ~= "table"
+        then
+            return nil, "Malformed seasonal decoration placement"
+        end
+        for _, position in ipairs(positions) do
+            if not CharacterSpawnData.isValidVector3(position) then
+                return nil, "Malformed seasonal decoration position"
+            end
         end
     end
 

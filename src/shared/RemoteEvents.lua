@@ -44,6 +44,8 @@ RemoteEvents.PurchaseUpgrade =
     getOrCreateRemote("RemoteFunction", "PurchaseUpgrade") :: RemoteFunction
 RemoteEvents.PurchaseFurniture =
     getOrCreateRemote("RemoteFunction", "PurchaseFurniture") :: RemoteFunction
+RemoteEvents.PurchaseSeasonalDecor =
+    getOrCreateRemote("RemoteFunction", "PurchaseSeasonalDecor") :: RemoteFunction
 RemoteEvents.InteractFurniture =
     getOrCreateRemote("RemoteFunction", "InteractFurniture") :: RemoteFunction
 RemoteEvents.ClaimQuest = getOrCreateRemote("RemoteFunction", "ClaimQuest") :: RemoteFunction

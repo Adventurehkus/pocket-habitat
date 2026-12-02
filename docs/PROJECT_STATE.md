@@ -132,8 +132,9 @@ Workflow fix committed to `main`: `95deaf2c4cb4117cd885342a5e49bc9a301369ad`. A 
 
 - **Static verification**: PASS (`rojo build`, `stylua --check`, `selene`, `git diff --check`)
 - **Source-level validation**: Task QSA-101, Seed-to-Plant-to-Creature, and Decorative Tile verified at source
+- **Seasonal decoration source repair**: 2026-12-02 syntax, persistence, placement, and purchase-type checks repaired and statically verified
 - **Runtime/environment constraints**: TestEZ, Roblox Studio, multiplayer, DataStore, and save/rejoin are not executable in current Linux runner
-- **Independent review/QA**: Static checks and source-level verification pass; engine execution pending Roblox environment
+- **Independent review/QA**: Pending; review-11 attachment was not accessible in this session
 
 ## Next task
 

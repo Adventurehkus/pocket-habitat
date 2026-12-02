@@ -802,8 +802,8 @@ function CreatureRules.getTotalFriendshipInteractions(playerData: any): (number?
     return total, nil
 end
 
--- Validate creature vitality data structure
-local function validateVitality(vitality: any): boolean
+-- Validate creature vitality data structure (reserved for future use)
+local function _validateVitality(vitality: any): boolean
     if type(vitality) ~= "table" then
         return false
     end
@@ -824,8 +824,8 @@ local function validateVitality(vitality: any): boolean
     return validity
 end
 
--- Create and validate initial vitality data for a new creature
-local function initializeVitality(creatureId: string): CreatureVitality
+-- Create and validate initial vitality data for a new creature (reserved for future use)
+local function _initializeVitality(creatureId: string): CreatureVitality
     local def = Constants.CREATURES[creatureId]
     if not def then
         return {
@@ -849,8 +849,8 @@ local function initializeVitality(creatureId: string): CreatureVitality
     }
 end
 
--- Validate health improvement for a valid feeding action
-local function validateHealthFeed(creature: any, healthChanges: { [string]: number }): boolean
+-- Validate health improvement for a valid feeding action (reserved for future use)
+local function _validateHealthFeed(creature: any, healthChanges: { [string]: number }): boolean
     if not creature.care then
         return false
     end

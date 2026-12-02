@@ -7,6 +7,21 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
+## Latest validation — Seasonal decoration repair (2026-12-02)
+
+- The review log at `/home/runner/work/_temp/opencode-review-11.log` and compact context file were not readable from this session, and no review-11 artifact copy exists in the repository.
+- The current uncommitted seasonal-decoration implementation was independently traced at source level before repair.
+- **StyLua:** `stylua src/server/SeasonalDecorationsManager.lua src/server/WorldBuilder.lua src/server/DataStoreManager.lua src/shared/Constants.lua` — PASS; `stylua --check src` — PASS.
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Rojo:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS (valid model artifact generated).
+- **Diff hygiene:** `git diff --check` — PASS.
+- Confirmed source repairs:
+  - Closed the missing `end` for `WorldBuilder.buildHabitat`.
+  - Restricted seasonal purchases to the four supported seasonal decoration IDs.
+  - Added server-side placement persistence and DataStore normalization for furniture and seasonal decorations.
+  - Prevented seasonal placements from stacking and restored decorations within the owned habitat.
+- **TestEZ, Roblox Studio, multiplayer, and DataStore runtime behavior:** NOT RUN in this Linux environment.
+
 ## Latest validation — Furniture repair source verification (2026-11-29, Run 200)
 
 - **Toolchain installation and Rojo build:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS (Valid model artifact generated).

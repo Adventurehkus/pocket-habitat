@@ -185,7 +185,7 @@ return function()
             data.inventory["crop_berry"] = 10
 
             for i = 1, 3 do
-                local result, err = CreatureRules.validateInteraction(
+                local result, _err = CreatureRules.validateInteraction(
                     data,
                     "bunny",
                     "feed",
@@ -221,7 +221,7 @@ return function()
             }
 
             for i = 1, 2 do
-                local result, err = CreatureRules.validateInteraction(
+                local result, _err = CreatureRules.validateInteraction(
                     data,
                     "bunny",
                     "nap",
@@ -257,7 +257,7 @@ return function()
             }
 
             for i = 1, 2 do
-                local result, err = CreatureRules.validateInteraction(
+                local result, _err = CreatureRules.validateInteraction(
                     data,
                     "bunny",
                     "groom",
