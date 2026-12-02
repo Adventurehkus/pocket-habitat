@@ -9,19 +9,19 @@
 
 The repository contains the foundation and substantial source implementations for personal habitats, gathering, inventory and Bells, planting/watering/harvesting, ten quests, upgrades including decorative tiles, five creature types with multi-type behavior loops, and a basic player HUD. These features are implemented to varying degrees in source; end-to-end Roblox gameplay, multiplayer isolation, and real persistence are not yet proven.
 
-**Recovery status: RESOLVED for source-level findings (Run 206 follow-up).** Seasonal-event findings were repaired; the furniture-reward follow-up is implemented, statically validated, and independently approved. The cycle-4 seasonal-decoration interaction issue was repaired and independently reviewed with no blockers:
+**Recovery status: RESOLVED for source-level findings (Run 206 follow-up).** Seasonal-event findings were repaired; the furniture-reward follow-up is implemented, statically validated, and independently approved. The final independent review of the accumulated Run 206 source diff found no blockers:
 - Run 177 (2026-11-23): Quest-to-Reward Progression and creature discovery integration verified
 - Run 200 (2026-11-29): Furniture interaction mechanics fully repaired (7 items) and verified
 - Run 203 (2026-11-30): Creature seasonal behavior variations integrated and validated
 - 2026-12-02 follow-up: module-loading/event-timing review and static verification PASS (Rojo, StyLua, Selene, git diff --check)
 
-TestEZ, Roblox Studio multiplayer, and DataStore behavior remain unverified in this environment, so this is not a validated development cycle.
+Deterministic checks pass, but the separate QA decision was not obtained because the QA task could not start with its requested model. TestEZ, Roblox Studio multiplayer, and DataStore behavior remain unverified, so this is not a validated development cycle.
 
 **Seasonal decoration interaction recovery (2026-12-02):** The client now invokes the server interaction handler from the decoration prompt. The handler resolves the nested decoration part and validates the active player session, owned habitat, and 12-stud range. Focused independent review and static checks passed; TestEZ and Roblox runtime QA remain unavailable.
 
 **Furniture interaction rewards (2026-12-02):** Chairs and benches grant 1 Bell; birdhouses and birdbaths grant 2 Bells, each once per furniture type per persisted 10-minute cooldown. A server-side 0.25-second request throttle is cleared during player cleanup. Rewards use the existing server economy sync and notify the player. Legacy sessions normalize the new cooldown map to an empty table. Focused specs were added and stale cooldown expectations corrected after an independent QA finding; the complete diff was independently approved. TestEZ was not executable and a final independent QA decision was not obtained, so this is not a validated cycle.
 
-**Seasonal-event source integration (2026-12-02):** Event decorations and participation are applied per player, reward claims are retained and normalized in saved player data, event rewards are checked against the current event window, and quest/creature bonuses use the shared seasonal configuration. Rojo, StyLua, Selene, and diff checks pass; separate QA and Roblox runtime behavior remain unverified.
+**Seasonal-event source integration (2026-12-02):** Event decorations are interactable through server validation of event ID/type, active session, caller-owned habitat, and distance. A client event panel calls the active-event and reward remotes. Quest bonuses require an in-event quest completion and are claim-only; creature bonuses use discovered species in the configured event bonus list. Event windows and season selection use leap-aware UTC dates; persisted activation IDs reset claim state for a new annual window while legacy records retain claimed rewards. The accumulated diff received final independent approval; Rojo, StyLua, Selene, and diff checks pass. TestEZ and a final independent QA decision are unavailable, and Roblox runtime behavior remains unverified.
 
 **Run 177 recovery resolution (2026-11-23):**
 - Recovery status: RESOLVED — All automation-resolvable source checks pass with concrete evidence

@@ -12,6 +12,8 @@ local DataStoreManager = require(script.Parent:WaitForChild("DataStoreManager"))
 local HabitatManager = require(script.Parent:WaitForChild("HabitatManager"))
 local WorldBuilder = require(script.Parent:WaitForChild("WorldBuilder"))
 local CreatureManager = require(script.Parent:WaitForChild("CreatureManager"))
+local SeasonalEventRules =
+    require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SeasonalEventRules"))
 
 local SeasonalEventManager = {}
 
@@ -177,14 +179,38 @@ function SeasonalEventManager.applyEventToPlayer(player: Player, event: any)
 
     -- Track event participation
     data.eventParticipation = data.eventParticipation or {}
-    if not data.eventParticipation[event.id] then
+    local participation = data.eventParticipation[event.id]
+    if not participation then
         data.eventParticipation[event.id] = {
             joinedAt = SeasonalManager.getServerTimeMinutes(),
+            activationId = event.startDate,
+            questCompleted = false,
             rewardsClaimed = {},
         }
+    elseif participation.activationId == nil then
+        participation.activationId = event.startDate
+        participation.questCompleted = false
+    elseif participation.activationId ~= event.startDate then
+        participation.activationId = event.startDate
+        participation.questCompleted = false
+        participation.rewardsClaimed = {}
     end
 
     RemoteEvents.SyncData:FireClient(player, data)
+end
+
+function SeasonalEventManager.recordQuestCompletion(player: Player)
+    local data = DataStoreManager.getSession(player)
+    if not data or type(data.eventParticipation) ~= "table" then
+        return
+    end
+
+    for _, event in ipairs(SeasonConstants.getActiveEvents(SeasonalManager.getServerTimeMinutes())) do
+        local participation = data.eventParticipation[event.id]
+        if participation and participation.activationId == event.startDate then
+            participation.questCompleted = true
+        end
+    end
 end
 
 function SeasonalEventManager.applyActiveEventsToPlayer(player: Player)
@@ -626,14 +652,28 @@ function SeasonalEventManager.handleClaimEventReward(
     if not participation then
         return false, "Did not participate in this event"
     end
+    if participation.activationId == nil then
+        participation.activationId = event.startDate
+        participation.questCompleted = false
+    elseif participation.activationId ~= event.startDate then
+        return false, "Event participation is invalid"
+    end
 
     -- Check if reward already claimed
-    if participation.rewardsClaimed[rewardType] then
+    if
+        rewardType == "quest_bonus"
+        and not SeasonalEventRules.canClaimQuestBonus(participation, event.startDate)
+    then
+        if participation.rewardsClaimed.quest_bonus then
+            return false, "Reward already claimed"
+        end
+        return false, "Complete a quest during this event first"
+    elseif rewardType ~= "quest_bonus" and participation.rewardsClaimed[rewardType] then
         return false, "Reward already claimed"
     end
 
     if rewardType == "quest_bonus" then
-        -- Grant bonus Bells for quest completion during event
+        -- Event quest Bells are claimed once; quest multipliers are applied automatically.
         local bonusBells = event.questRewards and event.questRewards.extraBells or 0
         if bonusBells > 0 then
             data.bells += bonusBells
@@ -647,8 +687,7 @@ function SeasonalEventManager.handleClaimEventReward(
         end
         return false, "No quest bonus available"
     elseif rewardType == "creature_bonus" then
-        -- Grant bonus for discovering event creature
-        if event.specialCreature and data.creaturesDiscovered[event.specialCreature] then
+        if SeasonalEventRules.hasDiscoveredEventCreature(event, data.creaturesDiscovered) then
             local bonusBells = 100 -- Base bonus
             data.bells += bonusBells
             participation.rewardsClaimed.creature_bonus = true
@@ -680,11 +719,16 @@ end
 function SeasonalEventManager.getActiveEventsForPlayer(player: Player): { [string]: any }
     local serverTimeMinutes = SeasonalManager.getServerTimeMinutes()
     local activeEventList = SeasonConstants.getActiveEvents(serverTimeMinutes)
+    local data = DataStoreManager.getSession(player)
+    if not data then
+        return {}
+    end
 
     local result = {}
     for _, event in ipairs(activeEventList) do
-        local data = DataStoreManager.getSession(player)
-        local participation = data and data.eventParticipation and data.eventParticipation[event.id]
+        local participation = data.eventParticipation and data.eventParticipation[event.id]
+        local participated = participation and participation.activationId == event.startDate
+            or false
 
         result[event.id] = {
             id = event.id,
@@ -695,7 +739,15 @@ function SeasonalEventManager.getActiveEventsForPlayer(player: Player): { [strin
             questRewards = event.questRewards,
             creatureBonuses = event.creatureBonuses,
             specialCreature = event.specialCreature,
-            rewardsClaimed = participation and participation.rewardsClaimed or {},
+            participated = participated,
+            rewardsClaimed = if participated then participation.rewardsClaimed else {},
+            questCompleted = participated and participation.questCompleted == true or false,
+            creatureBonusAvailable = participated
+                    and SeasonalEventRules.hasDiscoveredEventCreature(
+                        event,
+                        data.creaturesDiscovered
+                    )
+                or false,
         }
     end
 
@@ -708,7 +760,8 @@ function SeasonalEventManager.applyQuestEventBonus(_player: Player, baseBells: n
     local combinedConfig = SeasonConstants.getCombinedConfig(serverTimeMinutes)
 
     local multiplier = combinedConfig.questRewards.multiplier or 1
-    local extraBells = combinedConfig.questRewards.extraBells or 0
+    local seasonConfig = SeasonalManager.getCurrentSeasonConfig(_player)
+    local extraBells = seasonConfig.questRewards.extraBells or 0
 
     return math.floor(baseBells * multiplier) + extraBells
 end

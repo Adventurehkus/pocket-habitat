@@ -1,26 +1,11 @@
 --!strict
 
 local SeasonConstants = {}
+local SeasonalEventRules = require(script.Parent:WaitForChild("SeasonalEventRules"))
 
 -- Helper function for time calculations (estimated server time in minutes)
 function SeasonConstants.getMomentNow(): number
     return math.floor(os.time() / 60)
-end
-
--- Calculate expiration timestamp (no need for external libraries in pure Luau)
-local function moment_relative_to_now(offset: { days: number?, hours: number? }): number
-    local now = SeasonConstants.getMomentNow()
-    local minutes = now
-
-    if offset.days then
-        minutes = minutes + (offset.days * 60 * 24)
-    end
-
-    if offset.hours then
-        minutes = minutes + (offset.hours * 60)
-    end
-
-    return minutes
 end
 
 -- Season definitions (enforced server-side)
@@ -106,18 +91,15 @@ SeasonConstants.SEASON_CONFIG = {
     },
 }
 
--- Seasonal events (temporary active events)
-local summerSolsticeDurationMinutes = 120
-local summerSolsticeStart = moment_relative_to_now({ days = 7 })
-
+-- Seasonal events use UTC calendar dates so every server shares the same window.
 SeasonConstants.SEASONAL_EVENTS = {
     {
         id = "spring_festival",
         name = "Spring Festival",
         description = "A special celebration with bonus rewards!",
         durationMinutes = 60 * 24, -- 24 hours
-        startDate = moment_relative_to_now({ days = 1 }), -- Start tomorrow
-        endDate = moment_relative_to_now({ days = 2 }), -- End in 2 days
+        month = 3,
+        day = 20,
         decorations = {
             ["extra_flower"] = true,
         },
@@ -133,9 +115,9 @@ SeasonConstants.SEASONAL_EVENTS = {
         id = "summer_solstice",
         name = "Summer Solstice",
         description = "Midnight sun party with extended hours!",
-        durationMinutes = summerSolsticeDurationMinutes,
-        startDate = summerSolsticeStart, -- Start in 7 days
-        endDate = summerSolsticeStart + summerSolsticeDurationMinutes,
+        durationMinutes = 120,
+        month = 6,
+        day = 21,
         decorations = {
             ["midnight_sun"] = true,
         },
@@ -152,8 +134,8 @@ SeasonConstants.SEASONAL_EVENTS = {
         name = "Winter Holidays",
         description = "Festive gift-giving season!",
         durationMinutes = 60 * 48, -- 48 hours
-        startDate = moment_relative_to_now({ days = 30 }), -- Start in 30 days
-        endDate = moment_relative_to_now({ days = 32 }), -- End in 32 days
+        month = 12,
+        day = 24,
         decorations = {
             ["snowman"] = true,
             ["cocoa_stand"] = true,
@@ -171,18 +153,7 @@ SeasonConstants.SEASONAL_EVENTS = {
 -- Determine current season based on server time
 function SeasonConstants.getCurrentSeason(serverTimeMinutes: number?): string
     local time = serverTimeMinutes or SeasonConstants.getMomentNow()
-    local daysSinceEpoch = math.floor(time / (24 * 60)) % 365
-    local month = 1
-    local monthLengths = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
-    local remainingDays = daysSinceEpoch
-
-    for i = 1, 12 do
-        if remainingDays < monthLengths[i] then
-            month = i
-            break
-        end
-        remainingDays -= monthLengths[i]
-    end
+    local month = SeasonalEventRules.getUtcMonth(time)
 
     for seasonName, config in pairs(SeasonConstants.SEASON_CONFIG) do
         local seasonMonths = type(config.months) == "table" and config.months or {}
@@ -207,8 +178,13 @@ function SeasonConstants.getActiveEvents(serverTimeMinutes: number?): { [number]
     local activeEvents = {}
 
     for _, event in ipairs(SeasonConstants.SEASONAL_EVENTS) do
-        if time >= event.startDate and time < event.endDate then
-            table.insert(activeEvents, event)
+        local startDate, endDate =
+            SeasonalEventRules.getAnnualWindow(time, event.month, event.day, event.durationMinutes)
+        if time >= startDate and time < endDate then
+            local activeEvent = table.clone(event)
+            activeEvent.startDate = startDate
+            activeEvent.endDate = endDate
+            table.insert(activeEvents, activeEvent)
         end
     end
 

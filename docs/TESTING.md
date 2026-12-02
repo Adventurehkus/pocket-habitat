@@ -7,6 +7,19 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
+## Run 206 seasonal-event recovery follow-up — 2026-12-02
+
+- Fixed event-decoration prompt routing, canonical UTC annual event windows, leap-aware season selection, quest-bonus eligibility/double payout, and configured creature-bonus eligibility.
+- Added a client event panel for active-event retrieval and quest, creature, and participation reward claims; server-side eligibility and ownership checks remain authoritative.
+- Added focused specs for UTC date windows/month boundaries and event reward eligibility. TestEZ was NOT RUN because no compatible runner is installed.
+- **Independent review:** Final review of the complete accumulated source diff approved with no blockers.
+- **StyLua:** `stylua --check src` — PASS.
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-recovery-final.rbxl` — PASS.
+- **Diff hygiene:** `git diff --check` — PASS.
+- **Independent QA:** No final QA decision obtained; the QA task could not start because its requested model was unsupported. This is not a validated development cycle.
+- Roblox Studio, multiplayer isolation, and DataStore save/rejoin behavior remain unverified.
+
 ## Seasonal decoration interaction recovery — 2026-12-02
 
 - Fixed the server lookup to resolve the actual part under the nested seasonal-decoration folder and connected the prompt's `DecorType` to the server interaction remote.

@@ -7,6 +7,7 @@ local RemoteEvents = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChi
 local DataStoreManager = require(script.Parent:WaitForChild("DataStoreManager"))
 local CreatureManager = require(script.Parent:WaitForChild("CreatureManager"))
 local SeasonalManager = require(script.Parent:WaitForChild("SeasonalManager"))
+local SeasonalEventManager = require(script.Parent:WaitForChild("SeasonalEventManager"))
 
 local QuestManager = {}
 
@@ -34,12 +35,16 @@ function QuestManager.init()
             return false, claimError or "Quest claim failed"
         end
 
+        SeasonalEventManager.recordQuestCompletion(player)
+
         -- Apply seasonal event bonus to quest rewards
         local baseRewardBells = questDef.rewardBells
         local combinedConfig = SeasonalManager.getCombinedConfig(player)
+        local seasonConfig = SeasonalManager.getCurrentSeasonConfig(player)
+        local seasonExtraBells = seasonConfig.questRewards.extraBells or 0
         local finalRewardBells = math.floor(
             baseRewardBells * (combinedConfig.questRewards.multiplier or 1)
-        ) + (combinedConfig.questRewards.extraBells or 0)
+        ) + seasonExtraBells
 
         -- If bonus was applied, adjust the Bells granted
         if finalRewardBells ~= baseRewardBells then

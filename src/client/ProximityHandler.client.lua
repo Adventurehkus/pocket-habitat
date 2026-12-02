@@ -59,7 +59,8 @@ end
 local function onSeasonalDecorInteract(prompt: ProximityPrompt)
     local decorType = prompt:GetAttribute("DecorType")
     if typeof(decorType) == "string" then
-        local success, result = RemoteEvents.InteractSeasonalDecor:InvokeServer(decorType)
+        local eventId = prompt:GetAttribute("EventId")
+        local success, result = RemoteEvents.InteractSeasonalDecor:InvokeServer(decorType, eventId)
         print("[ProximityHandler] Seasonal decoration interaction result:", success, result)
     end
 end

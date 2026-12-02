@@ -189,6 +189,24 @@ uiStrokeQuest.Color = Color3.fromRGB(50, 80, 120)
 uiStrokeQuest.Thickness = 2
 uiStrokeQuest.Parent = questLogButton
 
+local eventLogButton = Instance.new("TextButton")
+eventLogButton.Size = UDim2.new(0, 50, 0, 50)
+eventLogButton.Position = UDim2.new(0, 140, 0, 20)
+eventLogButton.BackgroundColor3 = Color3.fromRGB(185, 125, 65)
+eventLogButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+eventLogButton.Text = "🎉"
+eventLogButton.TextSize = 24
+eventLogButton.Parent = gui
+
+local eventButtonCorner = Instance.new("UICorner")
+eventButtonCorner.CornerRadius = UDim.new(0, 8)
+eventButtonCorner.Parent = eventLogButton
+
+local eventButtonStroke = Instance.new("UIStroke")
+eventButtonStroke.Color = Color3.fromRGB(130, 80, 40)
+eventButtonStroke.Thickness = 2
+eventButtonStroke.Parent = eventLogButton
+
 -- Quest Log Frame
 local questLogFrame = Instance.new("Frame")
 questLogFrame.Name = "QuestLogFrame"
@@ -235,6 +253,70 @@ questCloseButton.MouseButton1Click:Connect(function()
     questLogFrame.Visible = false
 end)
 
+local eventLogFrame = Instance.new("Frame")
+eventLogFrame.Name = "EventLogFrame"
+eventLogFrame.Size = UDim2.new(0, 300, 0, 400)
+eventLogFrame.Position = UDim2.new(0.5, -150, 0.5, -200)
+eventLogFrame.Visible = false
+eventLogFrame.BackgroundColor3 = Color3.fromRGB(255, 245, 225)
+eventLogFrame.BorderSizePixel = 0
+eventLogFrame.Parent = gui
+
+local eventLogStroke = Instance.new("UIStroke")
+eventLogStroke.Color = Color3.fromRGB(185, 135, 85)
+eventLogStroke.Thickness = 2
+eventLogStroke.Parent = eventLogFrame
+
+local eventLogCorner = Instance.new("UICorner")
+eventLogCorner.CornerRadius = UDim.new(0, 12)
+eventLogCorner.Parent = eventLogFrame
+
+local eventLogTitle = Instance.new("TextLabel")
+eventLogTitle.Size = UDim2.new(1, 0, 0, 45)
+eventLogTitle.BackgroundColor3 = Color3.fromRGB(185, 125, 65)
+eventLogTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+eventLogTitle.TextSize = 20
+eventLogTitle.Font = Enum.Font.FredokaOne
+eventLogTitle.Text = "🎉 Seasonal Events"
+eventLogTitle.Parent = eventLogFrame
+
+local eventCloseButton = Instance.new("TextButton")
+eventCloseButton.Size = UDim2.new(0, 30, 0, 30)
+eventCloseButton.Position = UDim2.new(1, -35, 0, 7)
+eventCloseButton.BackgroundColor3 = Color3.fromRGB(200, 80, 80)
+eventCloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+eventCloseButton.Text = "X"
+eventCloseButton.TextSize = 18
+eventCloseButton.Font = Enum.Font.GothamBold
+eventCloseButton.Parent = eventLogTitle
+
+local eventNoticeLabel = Instance.new("TextLabel")
+eventNoticeLabel.Size = UDim2.new(1, -20, 0, 24)
+eventNoticeLabel.Position = UDim2.new(0, 10, 0, 48)
+eventNoticeLabel.BackgroundTransparency = 1
+eventNoticeLabel.TextColor3 = Color3.fromRGB(100, 75, 45)
+eventNoticeLabel.TextSize = 12
+eventNoticeLabel.Font = Enum.Font.GothamMedium
+eventNoticeLabel.Text = "Seasonal rewards and limited-time activities"
+eventNoticeLabel.Parent = eventLogFrame
+
+local eventScroll = Instance.new("ScrollingFrame")
+eventScroll.Name = "EventList"
+eventScroll.Size = UDim2.new(1, -20, 1, -82)
+eventScroll.Position = UDim2.new(0, 10, 0, 76)
+eventScroll.BackgroundTransparency = 1
+eventScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+eventScroll.ScrollBarThickness = 6
+eventScroll.Parent = eventLogFrame
+
+local eventLayout = Instance.new("UIListLayout")
+eventLayout.Padding = UDim.new(0, 8)
+eventLayout.SortOrder = Enum.SortOrder.LayoutOrder
+eventLayout.Parent = eventScroll
+eventLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    eventScroll.CanvasSize = UDim2.new(0, 0, 0, eventLayout.AbsoluteContentSize.Y + 8)
+end)
+
 local questScroll = Instance.new("ScrollingFrame")
 questScroll.Size = UDim2.new(1, -20, 1, -60)
 questScroll.Position = UDim2.new(0, 10, 0, 50)
@@ -267,6 +349,182 @@ end
 
 questLogButton.MouseButton1Click:Connect(function()
     questLogFrame.Visible = not questLogFrame.Visible
+    if questLogFrame.Visible then
+        eventLogFrame.Visible = false
+    end
+end)
+
+local refreshEventLog: () -> ()
+
+local function addEventLabel(parent: Instance, text: string, y: number, height: number)
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -12, 0, height)
+    label.Position = UDim2.new(0, 6, 0, y)
+    label.BackgroundTransparency = 1
+    label.TextColor3 = Color3.fromRGB(70, 65, 55)
+    label.TextSize = 12
+    label.Font = Enum.Font.GothamMedium
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.TextWrapped = true
+    label.Text = text
+    label.Parent = parent
+end
+
+local function addEventRewardRow(
+    card: Frame,
+    y: number,
+    labelText: string,
+    claimed: boolean,
+    available: boolean,
+    eventId: string,
+    rewardType: string
+)
+    if claimed then
+        addEventLabel(card, labelText .. " — claimed", y, 24)
+        return
+    end
+    if not available then
+        addEventLabel(card, labelText .. " — not ready", y, 24)
+        return
+    end
+
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -12, 0, 24)
+    button.Position = UDim2.new(0, 6, 0, y)
+    button.BackgroundColor3 = Color3.fromRGB(110, 150, 95)
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.TextSize = 12
+    button.Font = Enum.Font.GothamBold
+    button.Text = labelText
+    button.Parent = card
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 6)
+    corner.Parent = button
+
+    button.MouseButton1Click:Connect(function()
+        local success, result = RemoteEvents.ClaimEventReward:InvokeServer(eventId, rewardType)
+        refreshEventLog()
+        eventNoticeLabel.Text = if success then "Reward claimed!" else tostring(result)
+    end)
+end
+
+refreshEventLog = function()
+    for _, child in ipairs(eventScroll:GetChildren()) do
+        if child ~= eventLayout then
+            child:Destroy()
+        end
+    end
+
+    local events = RemoteEvents.GetActiveEvents:InvokeServer()
+    if type(events) ~= "table" then
+        eventNoticeLabel.Text = "Unable to load seasonal events."
+        return
+    end
+
+    local eventIds = {}
+    for eventId, eventData in pairs(events) do
+        if type(eventId) == "string" and type(eventData) == "table" then
+            table.insert(eventIds, eventId)
+        end
+    end
+    table.sort(eventIds)
+
+    if #eventIds == 0 then
+        addEventLabel(eventScroll, "No seasonal events are active right now.", 0, 32)
+        eventNoticeLabel.Text = "Check back during the next event."
+        return
+    end
+
+    eventNoticeLabel.Text = "Claim each available reward once per event."
+    for index, eventId in ipairs(eventIds) do
+        local eventData = events[eventId]
+        local card = Instance.new("Frame")
+        card.Size = UDim2.new(1, -8, 0, 160)
+        card.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        card.BorderSizePixel = 0
+        card.LayoutOrder = index
+        card.Parent = eventScroll
+
+        local cardCorner = Instance.new("UICorner")
+        cardCorner.CornerRadius = UDim.new(0, 8)
+        cardCorner.Parent = card
+
+        local title = Instance.new("TextLabel")
+        title.Size = UDim2.new(1, -12, 0, 24)
+        title.Position = UDim2.new(0, 6, 0, 3)
+        title.BackgroundTransparency = 1
+        title.TextColor3 = Color3.fromRGB(95, 65, 35)
+        title.TextSize = 15
+        title.Font = Enum.Font.GothamBold
+        title.TextXAlignment = Enum.TextXAlignment.Left
+        title.Text = tostring(eventData.name or eventId)
+        title.Parent = card
+
+        addEventLabel(card, tostring(eventData.description or ""), 27, 30)
+
+        local claimed = eventData.rewardsClaimed
+        if type(claimed) ~= "table" then
+            claimed = {}
+        end
+
+        local questRewards = eventData.questRewards
+        local questBonus = type(questRewards) == "table" and questRewards.extraBells or 0
+        addEventRewardRow(
+            card,
+            59,
+            "Claim quest bonus (+" .. tostring(questBonus) .. " Bells)",
+            claimed.quest_bonus == true,
+            eventData.participated == true
+                and type(questBonus) == "number"
+                and questBonus > 0
+                and eventData.questCompleted == true,
+            eventId,
+            "quest_bonus"
+        )
+        addEventRewardRow(
+            card,
+            88,
+            "Claim creature bonus (+100 Bells)",
+            claimed.creature_bonus == true,
+            eventData.participated == true and eventData.creatureBonusAvailable == true,
+            eventId,
+            "creature_bonus"
+        )
+        addEventRewardRow(
+            card,
+            117,
+            "Claim participation reward (+50 Bells)",
+            claimed.participation == true,
+            eventData.participated == true,
+            eventId,
+            "participation"
+        )
+    end
+end
+
+eventCloseButton.MouseButton1Click:Connect(function()
+    eventLogFrame.Visible = false
+end)
+
+eventLogButton.MouseButton1Click:Connect(function()
+    eventLogFrame.Visible = not eventLogFrame.Visible
+    if eventLogFrame.Visible then
+        questLogFrame.Visible = false
+        refreshEventLog()
+    end
+end)
+
+RemoteEvents.EventStarted.OnClientEvent:Connect(function()
+    if eventLogFrame.Visible then
+        refreshEventLog()
+    end
+end)
+
+RemoteEvents.EventEnded.OnClientEvent:Connect(function()
+    if eventLogFrame.Visible then
+        refreshEventLog()
+    end
 end)
 
 -- Centralized UI visibility handler with consistent animation state
@@ -663,6 +921,10 @@ RemoteEvents.SyncData.OnClientEvent:Connect(function(data: any)
         local listLayout = invList:FindFirstChildOfClass("UIListLayout")
         local contentSizeY = if listLayout then listLayout.AbsoluteContentSize.Y else 0
         invList.CanvasSize = UDim2.new(0, 0, 0, contentSizeY)
+    end
+
+    if eventLogFrame.Visible then
+        refreshEventLog()
     end
 end)
 

@@ -376,6 +376,10 @@ local function normalizeSessionData(
             or not isFiniteNumber(participation.joinedAt)
             or participation.joinedAt < 0
             or participation.joinedAt % 1 ~= 0
+            or (participation.activationId ~= nil and (not isFiniteNumber(
+                participation.activationId
+            ) or participation.activationId < 0 or participation.activationId % 1 ~= 0))
+            or (participation.questCompleted ~= nil and type(participation.questCompleted) ~= "boolean")
             or type(participation.rewardsClaimed) ~= "table"
         then
             return nil, "Malformed event participation entry"
@@ -394,6 +398,7 @@ local function normalizeSessionData(
         end
 
         local normalizedParticipation = table.clone(participation)
+        normalizedParticipation.questCompleted = participation.questCompleted == true
         normalizedParticipation.rewardsClaimed = rewardsClaimed
         normalizedEventParticipation[eventId] = normalizedParticipation
     end

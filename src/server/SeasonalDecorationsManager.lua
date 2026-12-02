@@ -3,6 +3,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataStoreManager = require(script.Parent:WaitForChild("DataStoreManager"))
 local Constants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Constants"))
+local SeasonConstants =
+    require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SeasonConstants"))
 local RemoteEvents = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RemoteEvents"))
 local HabitatManager = require(script.Parent:WaitForChild("HabitatManager"))
 local WorldBuilder = require(script.Parent:WaitForChild("WorldBuilder"))
@@ -80,14 +82,35 @@ local DECOR_REQUEST_INTERVAL = 0.25
 -- Interaction function
 function SeasonalDecorationsManager.handleInteraction(
     player: Player,
-    decorType: string
+    decorType: any,
+    eventId: any?
 ): (boolean, string)
     if typeof(decorType) ~= "string" then
         return false, "Invalid decoration type"
     end
 
+    local event
+    if eventId ~= nil then
+        if typeof(eventId) ~= "string" or #eventId == 0 or #eventId > 64 then
+            return false, "Invalid event"
+        end
+        for _, activeEvent in ipairs(SeasonConstants.getActiveEvents()) do
+            if
+                activeEvent.id == eventId
+                and activeEvent.decorations
+                and activeEvent.decorations[decorType] == true
+            then
+                event = activeEvent
+                break
+            end
+        end
+        if not event then
+            return false, "Event decoration is not active"
+        end
+    end
+
     local decorDef = seasonalDecorTypes[decorType] and Constants.FURNITURE[decorType]
-    if not decorDef then
+    if not event and not decorDef then
         return false, "Invalid decoration"
     end
 
@@ -120,20 +143,35 @@ function SeasonalDecorationsManager.handleInteraction(
         return false, "Decorations folder not found"
     end
 
-    for _, decoration in ipairs(decorFolder:GetChildren()) do
-        if decoration:IsA("Folder") and decoration.Name == "SeasonalDecor_" .. decorType then
-            local decorPart = decoration:FindFirstChild("Seasonal_" .. decorType, true)
-            if decorPart and decorPart:IsA("BasePart") then
-                local distance = playerRoot.Position:Distance(decorPart.Position)
-                if distance <= 12 then
-                    RemoteEvents.Notification:FireClient(
-                        player,
-                        "You interacted with " .. decorDef.name .. "!"
-                    )
-                    return true, "Success"
+    local decorPart
+    if event then
+        local eventFolder = decorFolder:FindFirstChild("Event_" .. event.id)
+        local decoration = eventFolder and eventFolder:FindFirstChild("EventDecor_" .. decorType)
+        local candidate = decoration and decoration:FindFirstChild("Event_" .. decorType, true)
+        if candidate and candidate:IsA("BasePart") then
+            decorPart = candidate
+        end
+    else
+        for _, decoration in ipairs(decorFolder:GetChildren()) do
+            if decoration:IsA("Folder") and decoration.Name == "SeasonalDecor_" .. decorType then
+                local candidate = decoration:FindFirstChild("Seasonal_" .. decorType, true)
+                if candidate and candidate:IsA("BasePart") then
+                    decorPart = candidate
+                    break
                 end
             end
         end
+    end
+
+    if not decorPart then
+        return false, "Decoration not found nearby"
+    end
+
+    local distance = playerRoot.Position:Distance(decorPart.Position)
+    if distance <= 12 then
+        local name = if decorDef then decorDef.name else decorType
+        RemoteEvents.Notification:FireClient(player, "You interacted with " .. name .. "!")
+        return true, "Success"
     end
 
     return false, "Decoration not found nearby"
@@ -148,8 +186,12 @@ function SeasonalDecorationsManager.init()
     RemoteEvents.PurchaseSeasonalDecor.OnServerInvoke = function(player: Player, decorType: string)
         return SeasonalDecorationsManager.handlePurchase(player, decorType)
     end
-    RemoteEvents.InteractSeasonalDecor.OnServerInvoke = function(player: Player, decorType: string)
-        return SeasonalDecorationsManager.handleInteraction(player, decorType)
+    RemoteEvents.InteractSeasonalDecor.OnServerInvoke = function(
+        player: Player,
+        decorType: any,
+        eventId: any?
+    )
+        return SeasonalDecorationsManager.handleInteraction(player, decorType, eventId)
     end
 end
 
