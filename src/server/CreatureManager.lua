@@ -484,9 +484,7 @@ function CreatureManager.checkDiscoveries(player: Player)
 
                 if not skip then
                     data.creaturesDiscovered[creatureId] = true
-                    if
-                        not QuestRules.recordProgress(data.questProgress, "discover", creatureId, 1)
-                    then
+                    if not QuestManager.checkAndNotifyProgress(player, "discover", creatureId) then
                         warn(
                             "Failed to record creature quest progress for user "
                                 .. tostring(player.UserId)
@@ -689,7 +687,7 @@ local function handleCreatureInteraction(
         elseif actionType == "groom" then "groom"
         elseif actionType == "nap" then "nap"
         else "care"
-    if not QuestRules.recordProgress(data.questProgress, questAction, def.id, 1) then
+    if not QuestManager.checkAndNotifyProgress(player, questAction, def.id) then
         warn(
             "Failed to record creature "
                 .. questAction
@@ -701,11 +699,10 @@ local function handleCreatureInteraction(
     -- Small progress towards creature-specific quests if available
     if def.finalReadySpecies and #def.finalReadySpecies > 0 then
         if
-            not QuestRules.recordProgress(
-                data.questProgress,
+            not QuestManager.checkAndNotifyProgress(
+                player,
                 "discover",
-                def.finalReadySpecies[1],
-                1
+                def.finalReadySpecies[1]
             )
         then
             warn("Failed to record final species progress for user " .. tostring(player.UserId))

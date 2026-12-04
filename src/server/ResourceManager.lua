@@ -5,6 +5,7 @@ local Constants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild(
 local ResourceRules =
     require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ResourceRules"))
 local QuestRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("QuestRules"))
+local QuestManager = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("QuestManager"))
 local RemoteEvents = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RemoteEvents"))
 local EconomyManager = require(script.Parent:WaitForChild("EconomyManager"))
 local CreatureManager = require(script.Parent:WaitForChild("CreatureManager"))
@@ -122,17 +123,16 @@ function ResourceManager.init()
         end
 
         if
-            not QuestRules.recordProgress(
-                sessionData.questProgress,
+            not QuestManager.checkAndNotifyProgress(
+                player,
                 "gather",
-                rewardItem,
-                rewardAmount
+                rewardItem
             )
         then
             warn("Failed to record gather quest progress for user " .. tostring(player.UserId))
         end
+
         RemoteEvents.SyncData:FireClient(player, sessionData)
-        CreatureManager.checkDiscoveries(player)
 
         RemoteEvents.GatherEffect:FireClient(player, nodePosition, rewardItem, rewardAmount)
         RemoteEvents.Notification:FireClient(

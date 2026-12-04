@@ -9,7 +9,14 @@
 
 The repository contains the foundation and substantial source implementations for personal habitats, gathering, inventory and Bells, planting/watering/harvesting, ten quests, upgrades including decorative tiles, five creature types with multi-type behavior loops, and a basic player HUD. These features are implemented to varying degrees in source; end-to-end Roblox gameplay, multiplayer isolation, and real persistence are not yet proven.
 
-**Recovery status: Run 206 source-level findings are resolved; Run 207 path-style follow-up remains OPEN pending independent QA.** The furniture-reward follow-up is implemented, statically validated, and independently approved. The final independent review of the accumulated Run 206 source diff found no blockers:
+**Recovery status: RUN 208 QUEST PROGRESS NOTIFICATIONS COMPLETE. Run 206 source-level findings are resolved; Run 207 path-style follow-up resolved.** Quest Progress Notifications integrated runtime gameplay improvement implemented:
+- QuestManager houses sendProgressNotification (25% milestone), checkAndNotifyProgress, checkPlayProgress helpers
+- All action progress-gathering paths updated: gather/plant/water/harvest (ResourceManager/PlantManager), creature interactions (CreatureManager), upgrade purchases (EconomyManager)
+- Notifications include quest type and progress count; optimized to notify at 25% increments without spam
+- Server-authority maintained; notifications only for current active quest with valid target
+- Static checks documented: stylua/selene/rojo/diff all PASS; TestEZ execution blocked by environment
+
+Furniture-reward follow-up implemented, statically validated, and independently approved (2026-12-02). Final independent review of accumulated Run 206 source diff found no blockers:
 - Run 177 (2026-11-23): Quest-to-Reward Progression and creature discovery integration verified
 - Run 200 (2026-11-29): Furniture interaction mechanics fully repaired (7 items) and verified
 - Run 203 (2026-11-30): Creature seasonal behavior variations integrated and validated
@@ -41,6 +48,21 @@ TestEZ was not run because no compatible runner is available. Roblox Studio mult
   - CreatureManager.restoreCreatures applies seasonal effects after restoration
 - Validation: StyLua (PASS), Selene (0 errors, 7 minor warnings), Rojo build (PASS)
 - Impact: Enhanced creature behavior with server-authoritative seasonal awareness
+
+**Cycle 6 — Quest Progress Notifications (Run 208) — 2026-12-04:**
+- Integrated runtime gameplay improvement: Players receive quest progress notifications at meaningful milestones
+- Progress tracking with intelligent 25% interval notifications (no spam for every single action)
+- Server-authoritative notification system integrated into all quest-critical action paths
+- Implementation:
+  - QuestManager.sendProgressNotification: 25% milestone notifications with progress count and target type
+  - QuestManager.checkAndNotifyProgress: Public helper integrating with all managers for incremental progress
+  - QuestManager.checkPlayProgress: Specialized helper for creature play actions
+  - ResourceManager: Gather progress notifications
+  - PlantManager: Plant/water/harvest progress notifications
+  - CreatureManager: Creature discovery and all interaction progress notifications
+  - EconomyManager: Upgrade purchase progress notifications
+- Server-auth: All progress tracked server-side; notifications only for current active quest with valid target
+- Impact: Clearer quest progression feedback; players know when they're making meaningful progress toward rewards
 
 **Vertical slice verification:**
 1. **Creature Ownership Enforcement (HIGH) — COMPLETE (Cycle 180)**

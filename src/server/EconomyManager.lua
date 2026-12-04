@@ -6,6 +6,7 @@ local Constants = require(Shared:WaitForChild("Constants"))
 local EconomyRules = require(Shared:WaitForChild("EconomyRules"))
 local HabitatRules = require(Shared:WaitForChild("HabitatRules"))
 local QuestRules = require(Shared:WaitForChild("QuestRules"))
+local QuestManager = require(Shared:WaitForChild("QuestManager"))
 local RemoteEvents = require(Shared:WaitForChild("RemoteEvents"))
 local CharacterSpawnData = require(Shared:WaitForChild("CharacterSpawnData"))
 local DataStoreManager = require(script.Parent:WaitForChild("DataStoreManager"))
@@ -177,6 +178,10 @@ function EconomyManager.purchaseUpgrade(player: Player, upgradeId: any): (boolea
 
     -- Fire visual effect
     RemoteEvents.UpgradeEffect:FireClient(player, upgradeId, nextLevel)
+
+    -- Send upgrade progress notification for quests
+    data.qmQuestProgressCache = nil
+    QuestManager.checkAndNotifyProgress(player, "upgrade", upgradeId)
 
     RemoteEvents.SyncData:FireClient(player, data)
     RemoteEvents.Notification:FireClient(
