@@ -7,6 +7,18 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
+## Player initialization cancellation — 2026-12-04
+
+- Cleanup sets departure cancellation before waiting for initialization and retains it through timeouts. Late session acquisition is released; late character-spawn success or failure is cleaned up.
+- **Project JSON:** `python -m json.tool default.project.json` — PASS.
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-lifecycle.rbxl` — PASS.
+- **StyLua:** `stylua --check src` — PASS.
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Diff hygiene:** `git diff --check` — PASS.
+- **Independent source review:** APPROVED; no blocking findings.
+- **Independent source QA:** PASS for cleanup timeout, late DataStore load, late character creation, normal removal, and duplicate cleanup.
+- TestEZ was NOT RUN because no compatible runner is available. Roblox lifecycle, multiplayer, DataStore, and save/rejoin behavior remain unverified.
+
 ## Habitat allocation rollback — 2026-12-04
 
 - Habitat allocation now removes partially built instances and returns the reserved slot if world construction fails. `ServerMain` catches the failure, clears the initialization guard, and invokes player-session cleanup.

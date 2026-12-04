@@ -32,6 +32,7 @@ CreatureManager.checkDiscoveries = CreatureManager.checkDiscoveries -- Ensure fu
 
 local initializingPlayers: { [Player]: boolean } = {}
 local cleaningPlayers: { [Player]: boolean } = {}
+local departingPlayers: { [Player]: boolean } = {}
 
 local function stopPlayerSession(player: Player, reason: string)
     warn("Unable to start a safe player session for " .. tostring(player.UserId) .. ": " .. reason)
@@ -47,28 +48,38 @@ local function stopPlayerSession(player: Player, reason: string)
     end
 end
 
+local function finishInitialization(player: Player)
+    initializingPlayers[player] = nil
+    if not cleaningPlayers[player] then
+        departingPlayers[player] = nil
+    end
+end
+
 local function onPlayerAdded(player: Player)
-    if initializingPlayers[player] then
+    if initializingPlayers[player] or departingPlayers[player] then
         return
     end
     initializingPlayers[player] = true
 
     local sessionData, loadError = DataStoreManager.loadPlayerData(player)
     if not sessionData then
-        initializingPlayers[player] = nil
-        stopPlayerSession(player, tostring(loadError or "Data load failed"))
+        local isDeparting = departingPlayers[player] or not player.Parent
+        finishInitialization(player)
+        if not isDeparting then
+            stopPlayerSession(player, tostring(loadError or "Data load failed"))
+        end
         return
     end
-    if not player.Parent then
+    if departingPlayers[player] or not player.Parent then
         DataStoreManager.releaseSession(player)
-        initializingPlayers[player] = nil
+        finishInitialization(player)
         return
     end
 
     local habitatAllocated, allocationError =
         pcall(HabitatManager.allocateHabitat, player, sessionData)
     if not habitatAllocated then
-        initializingPlayers[player] = nil
+        finishInitialization(player)
         stopPlayerSession(player, tostring(allocationError))
         return
     end
@@ -77,21 +88,57 @@ local function onPlayerAdded(player: Player)
         CreatureManager.restoreCreatures(player, habitat, sessionData)
         SeasonalEventManager.applyActiveEventsToPlayer(player)
     end
+    if departingPlayers[player] or not player.Parent then
+        finishInitialization(player)
+        return
+    end
     local spawned, character =
         pcall(CharacterSpawner.spawnOrRestoreCharacter, player, sessionData.characterSpawnData)
     if not spawned or not character then
-        initializingPlayers[player] = nil
-        stopPlayerSession(player, if spawned then "Character spawn failed" else tostring(character))
+        local isDeparting = departingPlayers[player] or not player.Parent
+        if isDeparting then
+            CharacterSpawner.cleanupPlayer(player)
+        end
+        finishInitialization(player)
+        if not isDeparting then
+            stopPlayerSession(
+                player,
+                if spawned then "Character spawn failed" else tostring(character)
+            )
+        end
+        return
+    end
+
+    if departingPlayers[player] or not player.Parent then
+        CharacterSpawner.cleanupPlayer(player)
+        finishInitialization(player)
         return
     end
 
     if player.Parent then
         DataStoreManager.handleClientSessionRequest(player)
     end
-    initializingPlayers[player] = nil
+    finishInitialization(player)
 end
 
 local function cleanupPlayer(player: Player, shutdownDeadline: number?)
+    departingPlayers[player] = true
+    if cleaningPlayers[player] then
+        while cleaningPlayers[player] do
+            local remaining = if shutdownDeadline then shutdownDeadline - os.time() else 0.1
+            if remaining <= 0 then
+                warn("Timed out waiting for player cleanup during server shutdown")
+                return false
+            end
+            task.wait(math.min(0.1, remaining))
+        end
+        if shutdownDeadline then
+            return DataStoreManager.releaseSession(player, nil, shutdownDeadline)
+        end
+        return true
+    end
+    cleaningPlayers[player] = true
+
     -- Check if player is still being initialized
     if initializingPlayers[player] then
         -- Wait for initialization to complete, with shutdown deadline consideration
@@ -120,22 +167,6 @@ local function cleanupPlayer(player: Player, shutdownDeadline: number?)
         end
     end
 
-    if cleaningPlayers[player] then
-        while cleaningPlayers[player] do
-            local remaining = if shutdownDeadline then shutdownDeadline - os.time() else 0.1
-            if remaining <= 0 then
-                warn("Timed out waiting for player cleanup during server shutdown")
-                return false
-            end
-            task.wait(math.min(0.1, remaining))
-        end
-        if shutdownDeadline then
-            return DataStoreManager.releaseSession(player, nil, shutdownDeadline)
-        end
-        return true
-    end
-    cleaningPlayers[player] = true
-
     local sessionReleased = DataStoreManager.releaseSession(player, nil, shutdownDeadline)
     if not sessionReleased then
         warn("Session release failed during cleanup for " .. tostring(player.UserId))
@@ -149,8 +180,10 @@ local function cleanupPlayer(player: Player, shutdownDeadline: number?)
     FurnitureManager.removePlayer(player)
     SeasonalDecorationsManager.removePlayer(player)
     HabitatManager.removeHabitat(player)
-    initializingPlayers[player] = nil
     cleaningPlayers[player] = nil
+    if not initializingPlayers[player] then
+        departingPlayers[player] = nil
+    end
     return sessionReleased
 end
 
