@@ -252,12 +252,17 @@ local function normalizeSessionData(
     if data.currentQuest ~= nextQuest then
         data.currentQuest = nextQuest
     end
+    local shouldMigrateLegacyPlayProgress = false
     if data.legacyPlayQuestCompatibility == nil then
-        data.legacyPlayQuestCompatibility = data.currentQuest == "q14_playtime"
+        shouldMigrateLegacyPlayProgress = data.currentQuest == "q14_playtime"
             or data.currentQuest == "q15_toy_collector"
     elseif type(data.legacyPlayQuestCompatibility) ~= "boolean" then
         return nil, "Malformed legacy quest compatibility state"
+    else
+        shouldMigrateLegacyPlayProgress = data.legacyPlayQuestCompatibility == true
+            and (data.currentQuest == "q14_playtime" or data.currentQuest == "q15_toy_collector")
     end
+    data.legacyPlayQuestCompatibility = false
 
     if data.creaturesDiscovered == nil then
         data.creaturesDiscovered = {}
@@ -301,6 +306,9 @@ local function normalizeSessionData(
         then
             return nil, "Malformed creature friendship values"
         end
+    end
+    if shouldMigrateLegacyPlayProgress and not QuestRules.migrateLegacyPlayProgress(data) then
+        return nil, "Malformed legacy play quest progress"
     end
 
     if data.upgrades == nil then

@@ -11,10 +11,10 @@
 
 - Fixed manager module paths and deferred cyclic manager requires; added amount-aware gather/harvest tracking, furniture progress, aggregate discovery progress, friendship milestones, and favorite-toy-only play/play-multi progress and claims.
 - Planting and watering now refresh creature discovery after their server-authoritative state changes.
-- Existing saves active on q14/q15 without the compatibility marker retain their prior generic play progress and care counts through q15; new profiles still require favorite-toy progress. The server persists this migration state and clears it after q15.
-- **Independent source review:** PASS after repairing the active-quest compatibility finding; no remaining actionable findings.
-- **Independent source QA:** PASS for migration inference, claim behavior, server authority, and compatibility-state persistence. The focused specs do not directly exercise normalization/persistence.
-- **StyLua:** `stylua --check src` — PASS.
+- Legacy saves active on q14/q15 snapshot the greater of saved generic play progress and care play count into `favorite_play` during normalization, then clear compatibility mode. Subsequent claims require favorite-toy progress; new profiles remain favorite-only.
+- **Independent source review:** PASS on the complete accumulated diff after repairing the active-quest compatibility finding; no remaining actionable findings.
+- **Independent source QA:** PASS for migration, generic-play exclusion after migration, favorite-only claims, and normalized-state persistence wiring. The focused specs do not directly exercise normalization/persistence.
+- **StyLua:** `stylua --check src/server/DataStoreManager.lua src/shared/QuestRules.lua src/shared/Tests/QuestRules.spec.lua` — PASS.
 - **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
 - **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-recovery208-repaired.rbxl` — PASS.
 - **Diff hygiene:** accumulated and worktree `git diff --check` — PASS.

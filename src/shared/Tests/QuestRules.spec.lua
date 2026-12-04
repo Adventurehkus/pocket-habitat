@@ -273,25 +273,37 @@ describe("QuestRules — tryClaim logic", function()
         expect(success).to.equal(true)
     end)
 
-    it("preserves legacy play progress for active play quests only", function()
+    it("migrates legacy play progress once and then requires favorite-toy progress", function()
         local data = makePlayerData()
         setCurrentQuest(data, "q14_playtime")
         data.legacyPlayQuestCompatibility = true
         data.creaturesDiscovered.bunny = true
-        data.questProgress["play:bunny"] = 5
+        data.questProgress["play:bunny"] = 4
+        data.creatures.bunny = { care = { playCount = 4 } }
 
+        expect(QuestRules.migrateLegacyPlayProgress(data)).to.equal(true)
+        expect(data.legacyPlayQuestCompatibility).to.equal(false)
+        expect(data.questProgress["favorite_play:bunny"]).to.equal(4)
+
+        data.creatures.bunny.care.playCount = 5
         local success = QuestRules.tryClaim(data, "q14_playtime")
+        expect(success).to.equal(false)
+        data.questProgress["favorite_play:bunny"] = 5
+        success = QuestRules.tryClaim(data, "q14_playtime")
         expect(success).to.equal(true)
-        expect(data.legacyPlayQuestCompatibility).to.equal(true)
 
+        setCurrentQuest(data, "q15_toy_collector")
         data.creaturesDiscovered.sprite = true
         data.creaturesDiscovered.leafling = true
-        data.creatures.bunny = { care = { playCount = 0 } }
         data.creatures.sprite = { care = { playCount = 3 } }
         data.creatures.leafling = { care = { playCount = 3 } }
         success = QuestRules.tryClaim(data, "q15_toy_collector")
+        expect(success).to.equal(false)
+
+        data.questProgress["favorite_play:sprite"] = 3
+        data.questProgress["favorite_play:leafling"] = 3
+        success = QuestRules.tryClaim(data, "q15_toy_collector")
         expect(success).to.equal(true)
-        expect(data.legacyPlayQuestCompatibility).to.equal(false)
     end)
 
     it("records and claims furniture quest progress", function()

@@ -184,41 +184,54 @@ function QuestRules.getCreatureCountAtProgress(
     return count
 end
 
-local function getLegacyPlayCreatureCount(data: any, targetCount: number): number?
+function QuestRules.migrateLegacyPlayProgress(data: any): boolean
     if
         type(data) ~= "table"
         or type(data.creatures) ~= "table"
         or type(data.creaturesDiscovered) ~= "table"
         or not QuestRules.isValidProgress(data.questProgress)
-        or not isInteger(targetCount, false)
     then
-        return nil
+        return false
     end
 
-    local count = 0
+    local migratedProgress = table.clone(data.questProgress)
     for creatureId in pairs(Constants.CREATURES) do
         if data.creaturesDiscovered[creatureId] == true then
-            local progress = QuestRules.getProgress(data.questProgress, "play", creatureId)
+            local progress = QuestRules.getProgress(migratedProgress, "play", creatureId)
             local creature = data.creatures[creatureId]
             local playCount = 0
             if type(creature) == "table" and type(creature.care) == "table" then
                 local savedPlayCount = creature.care.playCount
                 if savedPlayCount ~= nil then
                     if not isInteger(savedPlayCount, true) then
-                        return nil
+                        return false
                     end
                     playCount = savedPlayCount
                 end
             end
-            if progress == nil then
-                return nil
+            local favoritePlayProgress =
+                QuestRules.getProgress(migratedProgress, "favorite_play", creatureId)
+            if progress == nil or favoritePlayProgress == nil then
+                return false
             end
-            if progress >= targetCount or playCount >= targetCount then
-                count += 1
+            local legacyProgress = math.min(math.max(progress, playCount), 100)
+            if legacyProgress > favoritePlayProgress then
+                local recorded = QuestRules.setProgress(
+                    migratedProgress,
+                    "favorite_play",
+                    creatureId,
+                    legacyProgress
+                )
+                if not recorded then
+                    return false
+                end
             end
         end
     end
-    return count
+
+    data.questProgress = migratedProgress
+    data.legacyPlayQuestCompatibility = false
+    return true
 end
 
 function QuestRules.hasCrossedProgressMilestone(
@@ -354,18 +367,14 @@ function QuestRules.tryClaim(data: any, questId: any): (boolean, string?)
         completed = count >= questDef.targetCount
     elseif questDef.targetType == "play" then
         local targetCount = questDef.targetCount
-        local count = if data.legacyPlayQuestCompatibility == true
-            then getLegacyPlayCreatureCount(data, targetCount)
-            else QuestRules.getCreatureCountAtProgress(data, "favorite_play", targetCount)
+        local count = QuestRules.getCreatureCountAtProgress(data, "favorite_play", targetCount)
         if count == nil then
             return false, "Invalid play progress"
         end
         completed = count >= 1
     elseif questDef.targetType == "play_multi" then
         local targetCount = questDef.targetCount
-        local count = if data.legacyPlayQuestCompatibility == true
-            then getLegacyPlayCreatureCount(data, targetCount)
-            else QuestRules.getCreatureCountAtProgress(data, "favorite_play", targetCount)
+        local count = QuestRules.getCreatureCountAtProgress(data, "favorite_play", targetCount)
         if count == nil then
             return false, "Invalid play progress"
         end
@@ -403,9 +412,6 @@ function QuestRules.tryClaim(data: any, questId: any): (boolean, string?)
     data.bells += rewardBells
     data.questsCompleted[questId] = true
     data.currentQuest = QuestRules.nextQuest(data.questsCompleted)
-    if questId == "q15_toy_collector" then
-        data.legacyPlayQuestCompatibility = false
-    end
     return true, nil
 end
 
