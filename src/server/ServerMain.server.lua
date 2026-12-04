@@ -33,6 +33,8 @@ CreatureManager.checkDiscoveries = CreatureManager.checkDiscoveries -- Ensure fu
 local initializingPlayers: { [Player]: boolean } = {}
 local cleaningPlayers: { [Player]: boolean } = {}
 local departingPlayers: { [Player]: boolean } = {}
+local cleanupRequestedPlayers: { [Player]: boolean } = {}
+local cleanupPlayer: (Player, number?) -> boolean
 
 local function stopPlayerSession(player: Player, reason: string)
     warn("Unable to start a safe player session for " .. tostring(player.UserId) .. ": " .. reason)
@@ -79,8 +81,13 @@ local function onPlayerAdded(player: Player)
     local habitatAllocated, allocationError =
         pcall(HabitatManager.allocateHabitat, player, sessionData)
     if not habitatAllocated then
+        local isDeparting = departingPlayers[player] or not player.Parent
         finishInitialization(player)
-        stopPlayerSession(player, tostring(allocationError))
+        if isDeparting then
+            cleanupPlayer(player)
+        else
+            stopPlayerSession(player, tostring(allocationError))
+        end
         return
     end
     local habitat = HabitatManager.getHabitat(player)
@@ -90,17 +97,17 @@ local function onPlayerAdded(player: Player)
     end
     if departingPlayers[player] or not player.Parent then
         finishInitialization(player)
+        cleanupPlayer(player)
         return
     end
     local spawned, character =
         pcall(CharacterSpawner.spawnOrRestoreCharacter, player, sessionData.characterSpawnData)
     if not spawned or not character then
         local isDeparting = departingPlayers[player] or not player.Parent
-        if isDeparting then
-            CharacterSpawner.cleanupPlayer(player)
-        end
         finishInitialization(player)
-        if not isDeparting then
+        if isDeparting then
+            cleanupPlayer(player)
+        else
             stopPlayerSession(
                 player,
                 if spawned then "Character spawn failed" else tostring(character)
@@ -110,8 +117,8 @@ local function onPlayerAdded(player: Player)
     end
 
     if departingPlayers[player] or not player.Parent then
-        CharacterSpawner.cleanupPlayer(player)
         finishInitialization(player)
+        cleanupPlayer(player)
         return
     end
 
@@ -121,9 +128,10 @@ local function onPlayerAdded(player: Player)
     finishInitialization(player)
 end
 
-local function cleanupPlayer(player: Player, shutdownDeadline: number?)
+cleanupPlayer = function(player: Player, shutdownDeadline: number?): boolean
     departingPlayers[player] = true
     if cleaningPlayers[player] then
+        cleanupRequestedPlayers[player] = true
         while cleaningPlayers[player] do
             local remaining = if shutdownDeadline then shutdownDeadline - os.time() else 0.1
             if remaining <= 0 then
@@ -172,15 +180,20 @@ local function cleanupPlayer(player: Player, shutdownDeadline: number?)
         warn("Session release failed during cleanup for " .. tostring(player.UserId))
     end
 
-    CreatureManager.cleanupPlayer(player)
-    SeasonalEventManager.cleanupPlayer(player)
-    CharacterSpawner.cleanupPlayer(player)
-    ResourceManager.removePlayer(player)
-    PlantManager.removePlayer(player)
-    FurnitureManager.removePlayer(player)
-    SeasonalDecorationsManager.removePlayer(player)
-    HabitatManager.removeHabitat(player)
+    repeat
+        cleanupRequestedPlayers[player] = nil
+        CreatureManager.cleanupPlayer(player)
+        SeasonalEventManager.cleanupPlayer(player)
+        CharacterSpawner.cleanupPlayer(player)
+        ResourceManager.removePlayer(player)
+        PlantManager.removePlayer(player)
+        FurnitureManager.removePlayer(player)
+        SeasonalDecorationsManager.removePlayer(player)
+        HabitatManager.removeHabitat(player)
+    until not cleanupRequestedPlayers[player]
+
     cleaningPlayers[player] = nil
+    cleanupRequestedPlayers[player] = nil
     if not initializingPlayers[player] then
         departingPlayers[player] = nil
     end

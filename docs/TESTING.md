@@ -7,6 +7,18 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
+## Late initialization cleanup recovery — 2026-12-04
+
+- If departure cleanup times out while initialization is in progress, late habitat allocation/restoration or character-spawn completion now invokes full player cleanup. Requests overlapping an active cleanup schedule another resource-cleanup pass.
+- **Project JSON:** `python -m json.tool default.project.json` — PASS.
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-recovery-final.rbxl` — PASS.
+- **StyLua:** `stylua --check src` — PASS.
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Diff hygiene:** `git diff --check HEAD^` — PASS.
+- **Independent source review:** APPROVED the cleanup repair.
+- **Source QA:** PASS for departure during load, allocation/restoration, and character spawning, including cleanup overlap. Manager cleanup methods were checked for repeat-safe behavior.
+- TestEZ was NOT RUN; `run-in-roblox`, `luau`, `lune`, and `lua` are unavailable. Roblox lifecycle, multiplayer, DataStore, and save/rejoin behavior remain unverified.
+
 ## Player initialization cancellation — 2026-12-04
 
 - Cleanup sets departure cancellation before waiting for initialization and retains it through timeouts. Late session acquisition is released; late character-spawn success or failure is cleaned up.

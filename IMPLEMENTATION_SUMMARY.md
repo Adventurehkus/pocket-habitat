@@ -4,7 +4,8 @@
 
 - Integrated player-session lifecycle safeguard: cleanup marks departure before awaiting initialization and preserves cancellation across timeouts.
 - A late DataStore load releases its session; late character creation is removed on both success and failure paths.
-- Independent source review and QA approved; JSON validation, Rojo, StyLua, Selene, and diff checks passed.
+- If initialization continues after cleanup times out, later habitat/creature/event or character work now triggers full player teardown; overlapping cleanup requests schedule a repeat resource-cleanup pass.
+- Independent source review approved and source QA passed; JSON validation, Rojo, StyLua, Selene, and diff checks passed.
 - TestEZ, Roblox Studio, multiplayer, DataStore, and save/rejoin behavior remain unverified.
 - Next task: run focused lifecycle and habitat-allocation specs with a compatible TestEZ runner, then validate join/leave and shutdown behavior in Roblox Studio.
 

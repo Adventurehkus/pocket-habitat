@@ -12,7 +12,7 @@ Status labels:
 ## Current snapshot — 2026-12-04
 
 **Estimated overall readiness: approximately 37% (directional).**
-**Recovery status: RESOLVED** for Run #208 findings and the 2026-12-04 initialization-cancellation follow-up after independent review, source QA, and deterministic checks. TestEZ and Roblox runtime QA remain unverified.
+**Recovery status: RESOLVED** for Run #208 findings and the Run #209 late-initialization cleanup issue after independent review, source QA, and deterministic checks. TestEZ and Roblox runtime QA remain unverified.
 **Vertical slice validation: Task QSA-101 passed source-level checks (Run #153). Seed-to-Plant-to-Creature lifecycle vertical slice verified at source level. Decorative Tile implementation vertical slice completed (Cycle 164). Creature Interaction Mechanics vertical slice completed (Cycle 195). Creature seasonal behavior variations integrated (Run 203).**
 Prior vertical slices remain at their recorded source-level status. The seasonal-event integration and Run 206 recovery findings received source repairs, final independent review and source QA, and passing deterministic checks on 2026-12-02. TestEZ, Roblox Studio, multiplayer, DataStore, and save/rejoin behavior remain unverified.
 
@@ -23,6 +23,8 @@ Prior vertical slices remain at their recorded source-level status. The seasonal
 **Quest-log objective progress (2026-12-04):** The client quest log displays status and objective progress from synchronized data through shared quest rules. Independent review, source QA, and deterministic checks pass; TestEZ and Roblox UI/runtime behavior remain unverified.
 
 **Habitat allocation rollback (2026-12-04):** A failed `WorldBuilder.buildHabitat` now destroys partial instances and returns the grid slot; `ServerMain` catches the failure and enters player-session cleanup instead of leaving initialization stuck. Independent review, source QA, and deterministic checks pass. TestEZ and Roblox lifecycle, multiplayer, and persistence behavior remain unverified.
+
+**Late initialization cleanup (2026-12-04):** When player cleanup times out while initialization continues, late allocation/restoration and character-spawn completion now re-enter complete player cleanup; overlapping cleanup requests cause a second resource-cleanup pass. Source review and source QA pass; TestEZ and Roblox lifecycle, multiplayer, and persistence behavior remain unverified.
 
 ## Milestone 0 — Foundation
 **Status: COMPLETE.**
@@ -65,7 +67,7 @@ Acceptance:
 
 ## Current priority
 
-1. **Recovery status**: RESOLVED for Run 208 findings and the 2026-12-04 player-initialization cancellation repair; independent review, source QA, and deterministic checks pass. Habitat-allocation rollback also passed source review, QA, and deterministic checks. Roblox runtime and TestEZ remain unavailable. Task QSA-101 vertical slice achieved source-level pass in Run #153.
+1. **Recovery status**: RESOLVED for Run 208 findings, the 2026-12-04 player-initialization cancellation repair, habitat-allocation rollback, and Run 209 late-initialization cleanup; independent review, source QA, and deterministic checks pass. Roblox runtime and TestEZ remain unavailable. Task QSA-101 vertical slice achieved source-level pass in Run #153.
 2. **Quest feature integration**: COMPLETE at source level — QUEST_MANAGER_CLAIM_QUEST handler implements all server-authority checks (ownership, interval, resource prerequisites, economy validation, creature discovery state, DataStore persistence). Quest→Creature discovery integration gap fixed (QuestManager now calls CreatureManager.checkDiscoveries after reward grant). Unit tests added for `QuestRules.tryClaim`.
 3. **Seed-to-Plant-to-Creature lifecycle vertical slice**: COMPLETE at source level — Full gameplay loop integration verified with server-authority checks across all managers.
 4. **Decorative Tile upgrade**: COMPLETE at source level.
