@@ -312,6 +312,40 @@ return function()
             end
         )
 
+        it("matures fully watered plants at the exact growth-time boundary", function()
+            local plot = {
+                seedId = BERRY_SEED,
+                plantedTime = NOW,
+                waterCount = Constants.PLANTS.berry.waterNeeded,
+            }
+
+            expect(PlantRules.isMature(plot, NOW + Constants.PLANTS.berry.growthTime - 1)).to.equal(
+                false
+            )
+            expect(PlantRules.isMature(plot, NOW + Constants.PLANTS.berry.growthTime)).to.equal(
+                true
+            )
+
+            plot.waterCount -= 1
+            expect(PlantRules.isMature(plot, NOW + Constants.PLANTS.berry.growthTime)).to.equal(
+                false
+            )
+        end)
+
+        it("rejects malformed or unknown plant maturity state", function()
+            expect(PlantRules.isMature(nil, NOW)).to.equal(false)
+            expect(PlantRules.isMature({
+                seedId = "unknown_seed",
+                plantedTime = NOW - 100,
+                waterCount = 100,
+            }, NOW)).to.equal(false)
+            expect(PlantRules.isMature({
+                seedId = BERRY_SEED,
+                plantedTime = NOW - 100,
+                waterCount = 1.5,
+            }, NOW)).to.equal(false)
+        end)
+
         it(
             "allows harvest only when crop timing, watering, and reward configuration are valid",
             function()

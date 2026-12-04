@@ -276,8 +276,7 @@ local function restorePlotState(folder: Folder, plotData: any, plotIndex: number
     local plantDef = PlantRules.getPlantDef(plotData.seedId)
     if plantDef and plotData.plantedTime > 0 then
         local waterCount = plotData.waterCount or 0
-        local elapsed = os.time() - plotData.plantedTime
-        local isMature = elapsed >= plantDef.growthTime and waterCount >= plantDef.waterNeeded
+        local isMature = PlantRules.isMature(plotData, os.time())
         local stage = isMature and 2 or 1
 
         local plant = Instance.new("Part")

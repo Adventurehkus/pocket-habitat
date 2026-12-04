@@ -7,6 +7,19 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
+## Timed plant maturation — 2026-12-04
+
+- Fully watered plants advance to mature stage when growth time elapses; watering after the deadline matures immediately. Saved plots schedule a remaining transition after habitat construction. Callbacks require the same active session and registered habitat, and per-plot generations plus cleanup cancellation prevent stale callbacks from changing a harvested/replanted crop or a departing player's state.
+- Added focused TestEZ cases for the exact maturity boundary, insufficient water, and malformed/unknown plant state. TestEZ was NOT RUN because `run-in-roblox`, `luau`, `lune`, and `lua` are unavailable.
+- **Project JSON:** `python -m json.tool default.project.json` — PASS.
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-plant-maturity.rbxl` — PASS.
+- **StyLua:** `stylua --check src` — PASS.
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Diff hygiene:** `git diff --check ea5f66e` — PASS.
+- **Independent source review:** APPROVED.
+- **Independent source QA:** PASS for deadline maturation, late watering, under-watered crops, rejoin scheduling, same-second replant protection, cleanup cancellation, session/habitat ownership, and restored visual consistency.
+- Roblox Studio lifecycle, multiplayer, DataStore, and save/rejoin behavior remain unverified.
+
 ## Late initialization cleanup recovery — 2026-12-04
 
 - If departure cleanup times out while initialization is in progress, late habitat allocation/restoration or character-spawn completion now invokes full player cleanup. Requests overlapping an active cleanup schedule another resource-cleanup pass.

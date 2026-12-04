@@ -118,6 +118,8 @@ Resource node identity and availability are scoped to an owning habitat/session.
 
 Each plot belongs to one habitat. Keep shared validation in PlantRules and extend it rather than duplicating rules in managers. Validate plot membership and ownership using the server registry. Persistent data stores serializable plot state only; runtime Instances and ProximityPrompts are reconstructed from validated data.
 
+`PlantManager` schedules server-side maturity transitions for newly planted and restored plots. `PlantRules.isMature` is shared by the delayed transition, watering, and habitat restoration; callbacks verify the active session and exact registered habitat, and are invalidated during cleanup or harvest/replant. TestEZ and Roblox runtime behavior remain unverified.
+
 ### Creature subsystem
 
 Creature discovery progress is stored per player. Runtime instances and behavior loops are parented/scoped to that player's habitat. Registry keys include ownership and creature identity. Movement boundaries derive from the owning habitat rather than fixed global coordinates. Cleanup disconnects loops and destroys only the leaving player's runtime objects.

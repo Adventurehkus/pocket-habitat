@@ -38,6 +38,7 @@ local cleanupPlayer: (Player, number?) -> boolean
 
 local function stopPlayerSession(player: Player, reason: string)
     warn("Unable to start a safe player session for " .. tostring(player.UserId) .. ": " .. reason)
+    PlantManager.cancelMaturityForPlayer(player)
     DataStoreManager.releaseSession(player)
     CharacterSpawner.cleanupPlayer(player)
     ResourceManager.removePlayer(player)
@@ -100,6 +101,11 @@ local function onPlayerAdded(player: Player)
         cleanupPlayer(player)
         return
     end
+
+    if habitat then
+        PlantManager.schedulePlantMaturityForPlayer(player, sessionData, habitat)
+    end
+
     local spawned, character =
         pcall(CharacterSpawner.spawnOrRestoreCharacter, player, sessionData.characterSpawnData)
     if not spawned or not character then
@@ -130,6 +136,7 @@ end
 
 cleanupPlayer = function(player: Player, shutdownDeadline: number?): boolean
     departingPlayers[player] = true
+    PlantManager.cancelMaturityForPlayer(player)
     if cleaningPlayers[player] then
         cleanupRequestedPlayers[player] = true
         while cleaningPlayers[player] do

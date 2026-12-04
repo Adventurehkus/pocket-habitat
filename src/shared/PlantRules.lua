@@ -66,6 +66,26 @@ function PlantRules.getPlantDef(seedId: any): any?
     return Constants.PLANTS[plantKey]
 end
 
+function PlantRules.isMature(plot: any, now: any): boolean
+    if type(plot) ~= "table" or type(plot.seedId) ~= "string" or not isFiniteNumber(now) then
+        return false
+    end
+
+    local plantDef = PlantRules.getPlantDef(plot.seedId)
+    if
+        not plantDef
+        or not isFiniteNumber(plot.plantedTime)
+        or plot.plantedTime < 0
+        or now < plot.plantedTime
+        or not isIntegerAtLeast(plot.waterCount, plantDef.waterNeeded)
+        or not isIntegerAtLeast(plantDef.growthTime, 1)
+    then
+        return false
+    end
+
+    return now - plot.plantedTime >= plantDef.growthTime
+end
+
 local function resolveSeed(
     data: any,
     requestedSeedId: any,

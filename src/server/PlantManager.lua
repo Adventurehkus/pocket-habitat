@@ -11,12 +11,16 @@ local RemoteEvents = require(Shared:WaitForChild("RemoteEvents"))
 local DataStoreManager = require(script.Parent:WaitForChild("DataStoreManager"))
 local EconomyManager = require(script.Parent:WaitForChild("EconomyManager"))
 local CreatureManager = require(script.Parent:WaitForChild("CreatureManager"))
+local HabitatManager = require(script.Parent:WaitForChild("HabitatManager"))
 local WorldBuilder = require(script.Parent:WaitForChild("WorldBuilder"))
 
 local PlantManager = {}
 
 local PLANT_REQUEST_INTERVAL = 0.25
 local lastPlantRequestAt: { [number]: number } = {}
+local maturityGenerations: { [Player]: { [number]: number } } = {}
+local maturityCancelledPlayers: { [Player]: boolean } = {}
+local nextMaturityGeneration = 0
 
 -- These positions mirror WorldBuilder's initial garden plot positions.
 -- Keep this declaration above the handler so every reference resolves to
@@ -35,6 +39,76 @@ end
 local function syncAndNotify(player: Player, data: any, message: string)
     RemoteEvents.SyncData:FireClient(player, data)
     RemoteEvents.Notification:FireClient(player, message)
+end
+
+local function cancelMaturity(player: Player, plotIndex: number)
+    local generations = maturityGenerations[player]
+    if generations then
+        generations[plotIndex] = nil
+    end
+end
+
+local function scheduleMaturity(
+    player: Player,
+    data: any,
+    plot: any,
+    plotIndex: number,
+    habitat: Folder?
+)
+    if
+        maturityCancelledPlayers[player]
+        or not habitat
+        or type(plot) ~= "table"
+        or type(plot.seedId) ~= "string"
+        or type(plot.plantedTime) ~= "number"
+        or plot.plantedTime ~= plot.plantedTime
+        or plot.plantedTime < 0
+        or plot.plantedTime == math.huge
+        or type(plot.waterCount) ~= "number"
+        or plot.waterCount % 1 ~= 0
+        or plot.waterCount < 0
+    then
+        return
+    end
+
+    local plantDef = PlantRules.getPlantDef(plot.seedId)
+    if not plantDef then
+        return
+    end
+
+    local seedId = plot.seedId
+    local plantedTime = plot.plantedTime
+    nextMaturityGeneration += 1
+    local generation = nextMaturityGeneration
+    local generations = maturityGenerations[player]
+    if not generations then
+        generations = {}
+        maturityGenerations[player] = generations
+    end
+    generations[plotIndex] = generation
+
+    task.delay(math.max(0, plantedTime + plantDef.growthTime - os.time()), function()
+        if
+            not player.Parent
+            or maturityCancelledPlayers[player]
+            or DataStoreManager.getSession(player) ~= data
+            or not habitat.Parent
+            or HabitatManager.getHabitat(player) ~= habitat
+            or maturityGenerations[player] ~= generations
+            or generations[plotIndex] ~= generation
+            or plot.seedId ~= seedId
+            or plot.plantedTime ~= plantedTime
+            or not PlantRules.isMature(plot, os.time())
+        then
+            return
+        end
+
+        if plot.stage ~= 2 then
+            plot.stage = 2
+            WorldBuilder.updatePlotVisual(habitat, plot, plotIndex)
+            syncAndNotify(player, data, "Your " .. plantDef.name .. " is ready to harvest!")
+        end
+    end)
 end
 
 local function plantSeed(player: Player, data: any, plan: any): (boolean, string)
@@ -56,6 +130,7 @@ local function plantSeed(player: Player, data: any, plan: any): (boolean, string
     if plan.habitat then
         WorldBuilder.updatePlotVisual(plan.habitat, plot, plan.plotIndex)
     end
+    scheduleMaturity(player, data, plot, plan.plotIndex, plan.habitat)
 
     if not QuestManager.checkAndNotifyProgress(player, "plant", seedId) then
         warn("Failed to record planting quest progress for user " .. tostring(player.UserId))
@@ -98,8 +173,7 @@ local function waterPlant(player: Player, data: any, plan: any): (boolean, strin
     local plot = plan.plot
     plot.waterCount += 1
 
-    local elapsed = os.time() - plot.plantedTime
-    if elapsed >= plantDef.growthTime and plot.waterCount >= plantDef.waterNeeded then
+    if PlantRules.isMature(plot, os.time()) then
         plot.stage = 2
     end
 
@@ -151,6 +225,7 @@ local function harvestPlant(player: Player, data: any, plan: any): (boolean, str
     plot.plantedTime = 0
     plot.waterCount = 0
     plot.stage = 0
+    cancelMaturity(player, plan.plotIndex)
 
     if plan.habitat then
         WorldBuilder.updatePlotVisual(plan.habitat, plot, plan.plotIndex)
@@ -228,7 +303,6 @@ local function handleInteraction(
     end
 
     -- Server-side validation: Verify actual plot Instance ownership and distance
-    local HabitatManager = require(script.Parent:WaitForChild("HabitatManager"))
     local habitat = HabitatManager.getHabitat(player)
 
     if not habitat then
@@ -296,8 +370,31 @@ function PlantManager.init()
     end
 end
 
+function PlantManager.cancelMaturityForPlayer(player: Player)
+    maturityCancelledPlayers[player] = true
+    maturityGenerations[player] = nil
+end
+
+function PlantManager.schedulePlantMaturityForPlayer(player: Player, data: any, habitat: Folder)
+    if
+        maturityCancelledPlayers[player]
+        or DataStoreManager.getSession(player) ~= data
+        or type(data.plots) ~= "table"
+    then
+        return
+    end
+
+    for plotIndex, plot in pairs(data.plots) do
+        if type(plotIndex) == "number" and plotIndex % 1 == 0 and plotIndex > 0 then
+            scheduleMaturity(player, data, plot, plotIndex, habitat)
+        end
+    end
+end
+
 function PlantManager.removePlayer(player: Player)
     lastPlantRequestAt[player.UserId] = nil
+    maturityGenerations[player] = nil
+    maturityCancelledPlayers[player] = nil
 end
 
 return PlantManager

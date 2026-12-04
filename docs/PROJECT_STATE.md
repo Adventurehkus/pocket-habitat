@@ -9,6 +9,8 @@
 
 The repository contains the foundation and substantial source implementations for personal habitats, gathering, inventory and Bells, planting/watering/harvesting, sixteen quests, upgrades including decorative tiles, five creature types with multi-type behavior loops, and a player HUD with a live quest log. These features are implemented to varying degrees in source; end-to-end Roblox gameplay, multiplayer isolation, and real persistence are not yet proven.
 
+**Timed plant maturation (2026-12-04):** Fully watered plants now transition to mature visuals at their server-authoritative growth deadline, with a harvest-ready notification and data sync. Watering after the deadline matures a plant immediately; saved plots schedule the remaining maturity transition after habitat restoration. Delayed callbacks are bound to the active player session and registered habitat, cancelled at cleanup, and invalidated on harvest/replant. Independent review and source QA passed, as did JSON validation, Rojo, StyLua, Selene, and diff checks. Focused TestEZ specs were added but not run; Roblox lifecycle, multiplayer, and persistence behavior remain unverified.
+
 **Recovery status: RESOLVED for Run 208 source-level findings and the Run 209 late-initialization cleanup issue after independent review, source QA, and deterministic checks.** Quest progress notifications now cover amount-aware gathering/harvesting, planting/watering discovery refresh, upgrades, furniture purchases, discovery totals, friendship levels, and favorite-toy play quests. Successful gathering also refreshes creature discovery, and friendship quest progress/claims count only discovered creatures. Notifications cross discrete quarter milestones without repeat spam; item-specific quests require the exact target. Server-authoritative validation remains in the gameplay managers.
 
 **Habitat build failure recovery (2026-12-04):** Failed habitat construction now destroys partial world instances and returns its reserved grid slot. Server startup catches the failure, clears the initialization guard, releases the player session through the existing cleanup path, and safely stops that session. Independent review, source QA, and deterministic checks passed. The focused TestEZ spec was not run; Roblox lifecycle, multiplayer, and DataStore behavior remain unverified.
@@ -181,7 +183,7 @@ Workflow fix committed to `main`: `95deaf2c4cb4117cd885342a5e49bc9a301369ad`. A 
 ## Next task
 
 **Milestone 3 — Progression Integrity and Content (Source-Level):**
-- Run the focused QuestRules and PathStyleRules TestEZ specs when a compatible runner is available
+- Run the focused QuestRules, PathStyleRules, and plant-maturity TestEZ specs when a compatible runner is available
 - Run the HabitatAllocation TestEZ spec and verify new-player habitat build failure handling, quest-log sync, and path rendering in Roblox Studio; multiplayer, DataStore, and save/rejoin behavior remain unverified
 - Maintain server-authority validation and player-data safety
 - Extend TestEZ specifications for new gameplay rules
