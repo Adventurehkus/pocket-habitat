@@ -1,20 +1,17 @@
 # Pocket Habitat — Current Implementation Status
 
-**Snapshot:** 2026-12-02
+**Snapshot:** 2026-12-04
 **Gameplay branch:** ai/game-build
 **Workflow branch:** main
 **Directional overall estimate:** approximately 35%; this is a readiness estimate, not a measured metric.
 
 ## Current status
 
-The repository contains the foundation and substantial source implementations for personal habitats, gathering, inventory and Bells, planting/watering/harvesting, ten quests, upgrades including decorative tiles, five creature types with multi-type behavior loops, and a basic player HUD. These features are implemented to varying degrees in source; end-to-end Roblox gameplay, multiplayer isolation, and real persistence are not yet proven.
+The repository contains the foundation and substantial source implementations for personal habitats, gathering, inventory and Bells, planting/watering/harvesting, sixteen quests, upgrades including decorative tiles, five creature types with multi-type behavior loops, and a basic player HUD. These features are implemented to varying degrees in source; end-to-end Roblox gameplay, multiplayer isolation, and real persistence are not yet proven.
 
-**Recovery status: RUN 208 QUEST PROGRESS NOTIFICATIONS COMPLETE. Run 206 source-level findings are resolved; Run 207 path-style follow-up resolved.** Quest Progress Notifications integrated runtime gameplay improvement implemented:
-- QuestManager houses sendProgressNotification (25% milestone), checkAndNotifyProgress, checkPlayProgress helpers
-- All action progress-gathering paths updated: gather/plant/water/harvest (ResourceManager/PlantManager), creature interactions (CreatureManager), upgrade purchases (EconomyManager)
-- Notifications include quest type and progress count; optimized to notify at 25% increments without spam
-- Server-authority maintained; notifications only for current active quest with valid target
-- Static checks documented: stylua/selene/rojo/diff all PASS; TestEZ execution blocked by environment
+**Recovery status: RESOLVED for Run 208 source-level findings after independent review, source QA, and deterministic checks.** Quest progress notifications now cover amount-aware gathering/harvesting, planting/watering discovery refresh, upgrades, furniture purchases, discovery totals, friendship levels, and favorite-toy play quests. Notifications cross discrete quarter milestones without repeat spam; item-specific quests require the exact target. Server-authoritative validation remains in the gameplay managers.
+
+Favorite-toy progress uses additive `favorite_play` quest-progress entries and only counts discovered creatures. Existing generic `care.playCount` and `play:` data are preserved but are not credited toward favorite-toy quests because they cannot establish which toy was used. Focused TestEZ specs were added but not run. Roblox Studio, multiplayer, DataStore, and save/rejoin behavior remain unverified.
 
 Furniture-reward follow-up implemented, statically validated, and independently approved (2026-12-02). Final independent review of accumulated Run 206 source diff found no blockers:
 - Run 177 (2026-11-23): Quest-to-Reward Progression and creature discovery integration verified
@@ -51,18 +48,18 @@ TestEZ was not run because no compatible runner is available. Roblox Studio mult
 
 **Cycle 6 — Quest Progress Notifications (Run 208) — 2026-12-04:**
 - Integrated runtime gameplay improvement: Players receive quest progress notifications at meaningful milestones
-- Progress tracking with intelligent 25% interval notifications (no spam for every single action)
+- Progress tracking with discrete quarter milestones (one notification per action even when multiple thresholds are crossed)
 - Server-authoritative notification system integrated into all quest-critical action paths
 - Implementation:
   - QuestManager.sendProgressNotification: 25% milestone notifications with progress count and target type
-  - QuestManager.checkAndNotifyProgress: Public helper integrating with all managers for incremental progress
-  - QuestManager.checkPlayProgress: Specialized helper for creature play actions
-  - ResourceManager: Gather progress notifications
-  - PlantManager: Plant/water/harvest progress notifications
-  - CreatureManager: Creature discovery and all interaction progress notifications
-  - EconomyManager: Upgrade purchase progress notifications
+  - QuestManager.checkAndNotifyProgress: Amount-aware server progress recording and notifications
+  - QuestManager.checkPlayProgress: Favorite-toy-only play progress for play and play-multi quests
+  - ResourceManager/PlantManager: Gather, plant, water, and quantity-aware harvest notifications
+  - CreatureManager: Discovery totals and friendship milestones, with prompt checks after planting/watering
+  - EconomyManager: Upgrade and furniture purchase notifications
 - Server-auth: All progress tracked server-side; notifications only for current active quest with valid target
-- Impact: Clearer quest progression feedback; players know when they're making meaningful progress toward rewards
+- Validation: Independent source review and QA PASS; StyLua, Selene, Rojo, and diff checks PASS
+- Runtime boundaries: TestEZ not run; Roblox Studio, multiplayer, and DataStore behavior remain unverified
 
 **Vertical slice verification:**
 1. **Creature Ownership Enforcement (HIGH) — COMPLETE (Cycle 180)**

@@ -4,11 +4,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Constants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Constants"))
 local ResourceRules =
     require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ResourceRules"))
-local QuestRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("QuestRules"))
-local QuestManager = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("QuestManager"))
+local QuestManager = require(script.Parent:WaitForChild("QuestManager"))
 local RemoteEvents = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RemoteEvents"))
 local EconomyManager = require(script.Parent:WaitForChild("EconomyManager"))
-local CreatureManager = require(script.Parent:WaitForChild("CreatureManager"))
 local DataStoreManager = require(script.Parent:WaitForChild("DataStoreManager"))
 
 local ResourceManager = {}
@@ -122,13 +120,7 @@ function ResourceManager.init()
             return false, grantError or "Gather failed"
         end
 
-        if
-            not QuestManager.checkAndNotifyProgress(
-                player,
-                "gather",
-                rewardItem
-            )
-        then
+        if not QuestManager.checkAndNotifyProgress(player, "gather", rewardItem, rewardAmount) then
             warn("Failed to record gather quest progress for user " .. tostring(player.UserId))
         end
 

@@ -7,6 +7,18 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
+## Run 208 quest-progress recovery follow-up — 2026-12-04
+
+- Fixed manager module paths and deferred cyclic manager requires; added amount-aware gather/harvest tracking, furniture progress, aggregate discovery progress, friendship milestones, and favorite-toy-only play/play-multi progress and claims.
+- Planting and watering now refresh creature discovery after their server-authoritative state changes.
+- **Independent source review:** PASS; no remaining blockers.
+- **Independent source QA:** PASS; legacy generic play counters remain preserved but are not credited toward favorite-toy quests because the old counters cannot prove toy preference.
+- **StyLua:** `stylua --check src` — PASS.
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-run208-final.rbxl` — PASS.
+- **Diff hygiene:** `git diff --check` — PASS.
+- Focused QuestRules TestEZ specifications were added but NOT RUN because no compatible runner is available. Roblox Studio, multiplayer, and DataStore/save-rejoin behavior remain unverified.
+
 ## Habitat path-style progression — 2026-12-02
 
 - Added four server-defined path styles, an existing-upgrade-flow purchase, saved-level restoration, and inheritance for newly expanded plots; added focused `PathStyleRules` TestEZ specifications.

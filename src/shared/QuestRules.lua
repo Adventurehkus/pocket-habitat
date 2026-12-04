@@ -19,6 +19,8 @@ local validTargets = table.freeze({
     friendship_multi = true,
     play = true,
     play_multi = true,
+    favorite_play = true,
+    furniture = true,
 })
 QuestRules.validTargets = validTargets
 
@@ -56,7 +58,7 @@ local function isValidProgressValue(targetType: string, targetId: string?, value
     if targetType == "friendship" or targetType == "friendship_multi" then
         return value <= Constants.CREATURE_FRIENDSHIP.MAX_LEVEL
     end
-    if targetType == "play" or targetType == "play_multi" then
+    if targetType == "play" or targetType == "play_multi" or targetType == "favorite_play" then
         return value <= 100 -- Reasonable cap for play actions
     end
     return true
@@ -149,6 +151,61 @@ function QuestRules.getProgress(progress: any, targetType: any, targetId: any?):
         end
     end
     return total
+end
+
+function QuestRules.getCreatureCountAtProgress(
+    data: any,
+    targetType: any,
+    targetCount: any
+): number?
+    if
+        type(data) ~= "table"
+        or type(data.creaturesDiscovered) ~= "table"
+        or not QuestRules.isValidProgress(data.questProgress)
+        or type(targetType) ~= "string"
+        or targetType ~= "favorite_play"
+        or not isInteger(targetCount, false)
+    then
+        return nil
+    end
+
+    local count = 0
+    for creatureId, discovered in pairs(data.creaturesDiscovered) do
+        if discovered == true and Constants.CREATURES[creatureId] ~= nil then
+            local progress = QuestRules.getProgress(data.questProgress, targetType, creatureId)
+            if progress == nil then
+                return nil
+            end
+            if progress >= targetCount then
+                count += 1
+            end
+        end
+    end
+    return count
+end
+
+function QuestRules.hasCrossedProgressMilestone(
+    previousProgress: number,
+    currentProgress: number,
+    targetCount: number
+): boolean
+    if
+        not isInteger(previousProgress, true)
+        or not isInteger(currentProgress, true)
+        or not isInteger(targetCount, false)
+        or currentProgress <= previousProgress
+    then
+        return false
+    end
+
+    for milestone = 1, 3 do
+        local threshold = math.ceil(targetCount * milestone / 4)
+        if previousProgress < threshold and currentProgress >= threshold then
+            return true
+        end
+    end
+
+    return previousProgress < targetCount and currentProgress >= targetCount
 end
 
 function QuestRules.isComplete(progress: any, questDef: any): boolean
@@ -259,19 +316,19 @@ function QuestRules.tryClaim(data: any, questId: any): (boolean, string?)
         end
         completed = count >= questDef.targetCount
     elseif questDef.targetType == "play" then
-        -- Check if any creature has been played with targetCount times (using favorite toy)
+        -- Favorite-toy progress is recorded separately from all valid play actions.
         local targetCount = questDef.targetCount
-        local count, err = CreatureRules.getCreaturesWithPlayCount(data, targetCount)
-        if not count or err then
-            return false, err or "Invalid play data"
+        local count = QuestRules.getCreatureCountAtProgress(data, "favorite_play", targetCount)
+        if count == nil then
+            return false, "Invalid favorite-toy play progress"
         end
         completed = count >= 1
     elseif questDef.targetType == "play_multi" then
-        -- Check if targetCount different creatures have been played with targetCount times each
+        -- Check favorite-toy progress for targetCount different creatures.
         local targetCount = questDef.targetCount
-        local count, err = CreatureRules.getCreaturesWithPlayCount(data, targetCount)
-        if not count or err then
-            return false, err or "Invalid play data"
+        local count = QuestRules.getCreatureCountAtProgress(data, "favorite_play", targetCount)
+        if count == nil then
+            return false, "Invalid favorite-toy play progress"
         end
         completed = count >= questDef.targetCount
     else

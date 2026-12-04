@@ -3,17 +3,83 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Constants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Constants"))
 local QuestRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("QuestRules"))
+local CreatureRules =
+    require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CreatureRules"))
 local RemoteEvents = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RemoteEvents"))
 local DataStoreManager = require(script.Parent:WaitForChild("DataStoreManager"))
-local CreatureManager = require(script.Parent:WaitForChild("CreatureManager"))
 local SeasonalManager = require(script.Parent:WaitForChild("SeasonalManager"))
-local SeasonalEventManager = require(script.Parent:WaitForChild("SeasonalEventManager"))
 
 local QuestManager = {}
 
--- Sends a quest progress notification when meaningful progress is made toward completing the current quest
--- Notifies every 25% of the progress target, or when reaching the target
-local function sendProgressNotification(player: Player, data: any, targetType: string, targetId: string?)
+local function getCreatureManager()
+    return require(script.Parent:WaitForChild("CreatureManager"))
+end
+
+local function getSeasonalEventManager()
+    return require(script.Parent:WaitForChild("SeasonalEventManager"))
+end
+
+local function getNotificationProgress(
+    data: any,
+    questDef: any,
+    targetType: string,
+    targetId: string?
+): number?
+    if
+        questDef.targetType ~= targetType
+        or (questDef.targetItemId ~= nil and questDef.targetItemId ~= targetId)
+    then
+        return nil
+    end
+
+    if targetType == "friendship" then
+        local highestLevel = 0
+        for creatureId in pairs(data.creatures) do
+            local level, _, reason = CreatureRules.getFriendshipProgress(data, creatureId)
+            if level == nil then
+                warn("Unable to read friendship progress: " .. tostring(reason))
+                return nil
+            end
+            highestLevel = math.max(highestLevel, level)
+        end
+        return highestLevel
+    elseif targetType == "friendship_multi" then
+        local count, reason =
+            CreatureRules.getCreaturesAtFriendshipLevel(data, questDef.targetCount)
+        if count == nil then
+            warn("Unable to read multi-creature friendship progress: " .. tostring(reason))
+        end
+        return count
+    elseif targetType == "play" then
+        return QuestRules.getProgress(data.questProgress, "favorite_play", targetId)
+    elseif targetType == "play_multi" then
+        return QuestRules.getCreatureCountAtProgress(data, "favorite_play", questDef.targetCount)
+    end
+
+    local progressTargetId = targetId
+    if not questDef.targetItemId and (targetType == "discover" or targetType == "furniture") then
+        progressTargetId = nil
+    end
+    return QuestRules.getProgress(data.questProgress, targetType, progressTargetId)
+end
+
+local function getCurrentQuestProgress(data: any, targetType: string, targetId: string?): number?
+    local currentQuest = data.currentQuest
+    local questDef = if currentQuest then Constants.QUESTS[currentQuest] else nil
+    if not questDef then
+        return nil
+    end
+    return getNotificationProgress(data, questDef, targetType, targetId)
+end
+
+-- Notifies when an action crosses a quarter milestone or completes the quest.
+local function sendProgressNotification(
+    player: Player,
+    data: any,
+    targetType: string,
+    targetId: string?,
+    previousProgress: number?
+)
     local currentQuest = data.currentQuest
     if not currentQuest then
         return
@@ -24,44 +90,34 @@ local function sendProgressNotification(player: Player, data: any, targetType: s
         return
     end
 
-    -- Only notify for the correct quest and target
+    local totalProgress = getNotificationProgress(data, questDef, targetType, targetId)
+    local target = questDef.targetCount
     if
-        questDef.targetType ~= targetType
-        or (targetId and questDef.targetItemId and questDef.targetItemId ~= targetId)
+        type(totalProgress) ~= "number"
+        or type(previousProgress) ~= "number"
+        or type(target) ~= "number"
+        or target < 1
+        or totalProgress <= previousProgress
     then
         return
     end
 
-    local totalProgress = QuestRules.getProgress(data.questProgress, targetType, targetId) or 0
-    local target = questDef.targetCount
-    if type(totalProgress) ~= "number" or type(target) ~= "number" or totalProgress >= target then
+    local completed = previousProgress < target and totalProgress >= target
+    if not QuestRules.hasCrossedProgressMilestone(previousProgress, totalProgress, target) then
         return
     end
 
-    -- Calculate progress percentage
-    local progressPercent = totalProgress / target
+    local targetName = questDef.itemName
+        or table.concat({
+            targetType:sub(1, 1):upper(),
+            targetType:sub(2),
+        }, "")
 
-    -- Notify at 25%, 50%, 75%, and 100% milestones
-    -- Skip notification if already notified at this percentage
-    local previousProgress = math.floor((progressPercent - 0.25) * 4)
-    local currentProgress = math.floor(progressPercent * 4)
+    local progressText = if completed
+        then "Complete!"
+        else string.format("Quest progress: %d/%d %s", totalProgress, target, targetName)
 
-    local targetName = questDef.itemName or table.concat({
-        targetType:sub(1, 1):upper(),
-        targetType:sub(2),
-    }, "")
-
-    if currentProgress > previousProgress then
-        -- Show progress percent or "Complete!"
-        local progressText = if totalProgress >= target
-            then "Complete!"
-            else string.format("Quest progress: %d/%d %s", totalProgress, target, targetName)
-
-        RemoteEvents.Notification:FireClient(
-            player,
-            progressText
-        )
-    end
+    RemoteEvents.Notification:FireClient(player, progressText)
 end
 
 function QuestManager.init()
@@ -88,7 +144,7 @@ function QuestManager.init()
             return false, claimError or "Quest claim failed"
         end
 
-        SeasonalEventManager.recordQuestCompletion(player)
+        getSeasonalEventManager().recordQuestCompletion(player)
 
         -- Apply seasonal event bonus to quest rewards
         local baseRewardBells = questDef.rewardBells
@@ -108,7 +164,7 @@ function QuestManager.init()
         -- Quest rewards (especially seeds) may satisfy creature discovery requirements.
         -- Trigger discovery check so new creatures spawn immediately rather than waiting
         -- for the player's next gameplay action.
-        CreatureManager.checkDiscoveries(player)
+        getCreatureManager().checkDiscoveries(player)
 
         -- Clear quest progress cache after claim
         data.qmQuestProgressCache = nil
@@ -116,10 +172,11 @@ function QuestManager.init()
         RemoteEvents.SyncData:FireClient(player, data)
 
         -- Send completion notification
-        local targetName = questDef.itemName or table.concat({
-            questDef.targetType:sub(1, 1):upper(),
-            questDef.targetType:sub(2),
-        }, "")
+        local targetName = questDef.itemName
+            or table.concat({
+                questDef.targetType:sub(1, 1):upper(),
+                questDef.targetType:sub(2),
+            }, "")
         RemoteEvents.Notification:FireClient(
             player,
             "Completed quest: "
@@ -128,7 +185,8 @@ function QuestManager.init()
                 .. tostring(finalRewardBells)
                 .. " Bells)! "
                 .. "(Goal: "
-                .. targetName .. " x"
+                .. targetName
+                .. " x"
                 .. tostring(questDef.targetCount)
                 .. ")"
         )
@@ -137,24 +195,26 @@ function QuestManager.init()
 end
 
 -- Public helper to check if an action progress applies to the current quest and notify appropriately
-function QuestManager.checkAndNotifyProgress(player: Player, targetType: string, targetId: string?): boolean
+function QuestManager.checkAndNotifyProgress(
+    player: Player,
+    targetType: string,
+    targetId: string?,
+    amount: number?
+): boolean
     local data = DataStoreManager.getSession(player)
     if not data then
         return false
     end
 
-    local success, err = QuestRules.recordProgress(data.questProgress, targetType, targetId, 1)
-    if not success then
+    local previousProgress = getCurrentQuestProgress(data, targetType, targetId)
+    local recorded =
+        QuestRules.recordProgress(data.questProgress, targetType, targetId, amount or 1)
+    if not recorded then
         return false
     end
 
     -- Notify player of quest progress milestone
-    sendProgressNotification(player, data, targetType, targetId)
-
-    -- If this action qualified for creature discovery or created new discoveries, trigger them
-    if targetType == "discover" then
-        CreatureManager.checkDiscoveries(player)
-    end
+    sendProgressNotification(player, data, targetType, targetId, previousProgress)
 
     -- Send updated data to client
     RemoteEvents.SyncData:FireClient(player, data)
@@ -162,26 +222,73 @@ function QuestManager.checkAndNotifyProgress(player: Player, targetType: string,
     return true
 end
 
--- Public helper to check friendship play progress for quests and notify appropriately
-function QuestManager.checkPlayProgress(player: Player, creatureId: string, success: boolean): boolean
+function QuestManager.getCurrentProgress(
+    player: Player,
+    targetType: string,
+    targetId: string?
+): number?
+    local data = DataStoreManager.getSession(player)
+    if not data then
+        return nil
+    end
+    return getCurrentQuestProgress(data, targetType, targetId)
+end
+
+function QuestManager.notifyProgress(
+    player: Player,
+    targetType: string,
+    targetId: string?,
+    previousProgress: number?
+): boolean
     local data = DataStoreManager.getSession(player)
     if not data then
         return false
     end
 
-    if success then
-        local success, err = QuestRules.recordProgress(data.questProgress, "play", creatureId, 1)
-        if not success then
+    sendProgressNotification(player, data, targetType, targetId, previousProgress)
+    return true
+end
+
+-- Records favorite-toy play progress separately from all valid play actions.
+function QuestManager.checkPlayProgress(
+    player: Player,
+    creatureId: string,
+    isFavoriteToy: boolean
+): boolean
+    local data = DataStoreManager.getSession(player)
+    if not data then
+        return false
+    end
+
+    if not isFavoriteToy then
+        return true
+    end
+
+    local currentQuest = data.currentQuest
+    local questDef = if currentQuest then Constants.QUESTS[currentQuest] else nil
+    local currentTargetType = if questDef
+            and (questDef.targetType == "play" or questDef.targetType == "play_multi")
+        then questDef.targetType
+        else nil
+    local previousProgress = if currentTargetType
+        then getCurrentQuestProgress(data, currentTargetType, creatureId)
+        else nil
+
+    local favoritePlayProgress =
+        QuestRules.getProgress(data.questProgress, "favorite_play", creatureId)
+    if favoritePlayProgress == nil then
+        return false
+    end
+    if favoritePlayProgress < 100 then
+        local recorded =
+            QuestRules.recordProgress(data.questProgress, "favorite_play", creatureId, 1)
+        if not recorded then
             return false
         end
+    end
 
-        -- Notify player of quest progress milestone (play progresses 100% at 100 plays per creature with favorite toy)
-        sendProgressNotification(player, data, "play", creatureId)
-
-        -- Trigger discovery check if new creature discovered
-        CreatureManager.checkDiscoveries(player)
-    else
-        -- Only notify on success; failures won't count for quests and can't trigger discovery
+    if currentTargetType then
+        sendProgressNotification(player, data, currentTargetType, creatureId, previousProgress)
     end
 
     RemoteEvents.SyncData:FireClient(player, data)

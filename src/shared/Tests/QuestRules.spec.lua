@@ -16,6 +16,16 @@ describe("QuestRules — tryClaim logic", function()
         }
     end
 
+    local function setCurrentQuest(data: any, questId: string)
+        for _, previousQuestId in ipairs(Constants.QUEST_ORDER) do
+            if previousQuestId == questId then
+                break
+            end
+            data.questsCompleted[previousQuestId] = true
+        end
+        data.currentQuest = questId
+    end
+
     it("prevents claiming non-current quest", function()
         local data = makePlayerData()
         local success, reason = QuestRules.tryClaim(data, "q2_plant")
@@ -221,5 +231,64 @@ describe("QuestRules — tryClaim logic", function()
         expect(q13.targetType).to.equal("friendship_multi")
         expect(q13.targetCount).to.equal(3)
         expect(q13.rewardItems[Constants.RESOURCES.SEED_GLOWCAP]).to.equal(1)
+    end)
+
+    it("requires favorite-toy play progress for the playtime quest", function()
+        local data = makePlayerData()
+        setCurrentQuest(data, "q14_playtime")
+        data.creaturesDiscovered.bunny = true
+        data.creatures.bunny = {
+            friendshipLevel = 1,
+            friendshipXP = 0,
+            totalInteractions = 5,
+            lastInteractionTime = os.time() * 1000,
+            care = { fedCount = 0, totalFeedings = 0, playCount = 5 },
+        }
+
+        local success = QuestRules.tryClaim(data, "q14_playtime")
+        expect(success).to.equal(false)
+
+        data.questProgress["favorite_play:bunny"] = 5
+        success = QuestRules.tryClaim(data, "q14_playtime")
+        expect(success).to.equal(true)
+    end)
+
+    it("requires favorite-toy progress from three creatures for the toy collector quest", function()
+        local data = makePlayerData()
+        setCurrentQuest(data, "q15_toy_collector")
+        data.creaturesDiscovered.bunny = true
+        data.creaturesDiscovered.sprite = true
+        data.creaturesDiscovered.leafling = true
+        data.questProgress["favorite_play:bunny"] = 3
+        data.questProgress["favorite_play:sprite"] = 3
+        data.questProgress["favorite_play:leafling"] = 2
+        data.questProgress["favorite_play:unknown"] = 100
+
+        local success = QuestRules.tryClaim(data, "q15_toy_collector")
+        expect(success).to.equal(false)
+
+        data.questProgress["favorite_play:leafling"] = 3
+        success = QuestRules.tryClaim(data, "q15_toy_collector")
+        expect(success).to.equal(true)
+    end)
+
+    it("records and claims furniture quest progress", function()
+        local data = makePlayerData()
+        setCurrentQuest(data, "q16_furniture")
+
+        local recorded = QuestRules.recordProgress(data.questProgress, "furniture", "bench", 1)
+        expect(recorded).to.equal(true)
+
+        local success = QuestRules.tryClaim(data, "q16_furniture")
+        expect(success).to.equal(true)
+    end)
+
+    it("crosses discrete quarter milestones without repeat notifications", function()
+        expect(QuestRules.hasCrossedProgressMilestone(0, 1, 5)).to.equal(false)
+        expect(QuestRules.hasCrossedProgressMilestone(0, 2, 5)).to.equal(true)
+        expect(QuestRules.hasCrossedProgressMilestone(2, 3, 5)).to.equal(true)
+        expect(QuestRules.hasCrossedProgressMilestone(3, 4, 5)).to.equal(true)
+        expect(QuestRules.hasCrossedProgressMilestone(4, 5, 5)).to.equal(true)
+        expect(QuestRules.hasCrossedProgressMilestone(5, 6, 5)).to.equal(false)
     end)
 end)

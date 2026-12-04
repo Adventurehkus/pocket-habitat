@@ -6,7 +6,7 @@ local Constants = require(Shared:WaitForChild("Constants"))
 local EconomyRules = require(Shared:WaitForChild("EconomyRules"))
 local HabitatRules = require(Shared:WaitForChild("HabitatRules"))
 local QuestRules = require(Shared:WaitForChild("QuestRules"))
-local QuestManager = require(Shared:WaitForChild("QuestManager"))
+local QuestManager = require(script.Parent:WaitForChild("QuestManager"))
 local RemoteEvents = require(Shared:WaitForChild("RemoteEvents"))
 local CharacterSpawnData = require(Shared:WaitForChild("CharacterSpawnData"))
 local DataStoreManager = require(script.Parent:WaitForChild("DataStoreManager"))
@@ -122,6 +122,11 @@ function EconomyManager.purchaseUpgrade(player: Player, upgradeId: any): (boolea
 
     local nextLevel = currentLevel + 1
     local updatedQuestProgress = table.clone(data.questProgress)
+    local previousUpgradeProgress = QuestRules.getProgress(
+        updatedQuestProgress,
+        "upgrade",
+        upgradeId
+    ) or 0
     if not QuestRules.setProgress(updatedQuestProgress, "upgrade", upgradeId, nextLevel) then
         return false, "Unable to record upgrade progress"
     end
@@ -181,7 +186,7 @@ function EconomyManager.purchaseUpgrade(player: Player, upgradeId: any): (boolea
 
     -- Send upgrade progress notification for quests
     data.qmQuestProgressCache = nil
-    QuestManager.checkAndNotifyProgress(player, "upgrade", upgradeId)
+    QuestManager.notifyProgress(player, "upgrade", upgradeId, previousUpgradeProgress)
 
     RemoteEvents.SyncData:FireClient(player, data)
     RemoteEvents.Notification:FireClient(
@@ -225,6 +230,9 @@ function EconomyManager.purchaseFurniture(player: Player, furnitureId: string): 
     table.insert(savedPositions, CharacterSpawnData.encodeVector3(pos))
 
     data.bells -= furnitureDef.cost
+    if not QuestManager.checkAndNotifyProgress(player, "furniture", furnitureId) then
+        warn("Failed to record furniture quest progress for user " .. tostring(player.UserId))
+    end
     RemoteEvents.SyncData:FireClient(player, data)
     RemoteEvents.Notification:FireClient(player, "Purchased " .. furnitureDef.name .. "!")
     return true, "Success"

@@ -2,7 +2,6 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Constants = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Constants"))
-local QuestRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("QuestRules"))
 local RemoteEvents = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RemoteEvents"))
 local DataStoreManager = require(script.Parent:WaitForChild("DataStoreManager"))
 local EconomyManager = require(script.Parent:WaitForChild("EconomyManager"))
@@ -10,6 +9,10 @@ local HabitatManager = require(script.Parent:WaitForChild("HabitatManager"))
 local SeasonalManager = require(script.Parent:WaitForChild("SeasonalManager"))
 
 local CreatureManager = {}
+
+local function getQuestManager()
+    return require(script.Parent:WaitForChild("QuestManager"))
+end
 
 -- Per-player creature registry: [UserId] -> { [creatureId] -> Model }
 local playerCreatures: { [number]: { [string]: Model } } = {}
@@ -484,7 +487,9 @@ function CreatureManager.checkDiscoveries(player: Player)
 
                 if not skip then
                     data.creaturesDiscovered[creatureId] = true
-                    if not QuestManager.checkAndNotifyProgress(player, "discover", creatureId) then
+                    if
+                        not getQuestManager().checkAndNotifyProgress(player, "discover", creatureId)
+                    then
                         warn(
                             "Failed to record creature quest progress for user "
                                 .. tostring(player.UserId)
@@ -645,6 +650,11 @@ local function handleCreatureInteraction(
         return false, "Invalid creature type"
     end
 
+    local questManager = getQuestManager()
+    local previousFriendshipProgress = questManager.getCurrentProgress(player, "friendship", def.id)
+    local previousMultiFriendshipProgress =
+        questManager.getCurrentProgress(player, "friendship_multi", def.id)
+
     local now = os.time() * 1000
 
     -- Execute interaction with server-authority validation via CreatureRules
@@ -680,33 +690,31 @@ local function handleCreatureInteraction(
         return false, reason or "Interaction failed"
     end
 
-    -- Record quest progress for interaction type
-    local questAction = if actionType == "feed"
-        then "feed"
-        elseif actionType == "play" then "play"
-        elseif actionType == "groom" then "groom"
-        elseif actionType == "nap" then "nap"
-        else "care"
-    if not QuestManager.checkAndNotifyProgress(player, questAction, def.id) then
-        warn(
-            "Failed to record creature "
-                .. questAction
-                .. " progress for user "
-                .. tostring(player.UserId)
-        )
+    if actionType == "play" then
+        if not questManager.checkPlayProgress(player, def.id, itemId == def.favoriteToy) then
+            warn(
+                "Failed to record favorite-toy quest progress for user " .. tostring(player.UserId)
+            )
+        end
     end
 
-    -- Small progress towards creature-specific quests if available
-    if def.finalReadySpecies and #def.finalReadySpecies > 0 then
-        if
-            not QuestManager.checkAndNotifyProgress(
-                player,
-                "discover",
-                def.finalReadySpecies[1]
-            )
-        then
-            warn("Failed to record final species progress for user " .. tostring(player.UserId))
-        end
+    if
+        not questManager.notifyProgress(player, "friendship", def.id, previousFriendshipProgress)
+    then
+        warn("Failed to notify friendship progress for user " .. tostring(player.UserId))
+    end
+    if
+        not questManager.notifyProgress(
+            player,
+            "friendship_multi",
+            def.id,
+            previousMultiFriendshipProgress
+        )
+    then
+        warn(
+            "Failed to notify multi-creature friendship progress for user "
+                .. tostring(player.UserId)
+        )
     end
 
     -- Update mood based on interaction

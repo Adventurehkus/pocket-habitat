@@ -5,8 +5,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 
 local Constants = require(Shared:WaitForChild("Constants"))
 local PlantRules = require(Shared:WaitForChild("PlantRules"))
-local QuestRules = require(Shared:WaitForChild("QuestRules"))
-local QuestManager = require(Shared:WaitForChild("QuestManager"))
+local QuestManager = require(script.Parent:WaitForChild("QuestManager"))
 local RemoteEvents = require(Shared:WaitForChild("RemoteEvents"))
 
 local DataStoreManager = require(script.Parent:WaitForChild("DataStoreManager"))
@@ -62,6 +61,8 @@ local function plantSeed(player: Player, data: any, plan: any): (boolean, string
         warn("Failed to record planting quest progress for user " .. tostring(player.UserId))
     end
 
+    CreatureManager.checkDiscoveries(player)
+
     -- Use actual plot Instance position for effects
     local plotPosition = plan.plotInstance and plan.plotInstance.Position
         or getPlotPosition(plan.plotIndex)
@@ -110,6 +111,8 @@ local function waterPlant(player: Player, data: any, plan: any): (boolean, strin
         warn("Failed to record watering quest progress for user " .. tostring(player.UserId))
     end
 
+    CreatureManager.checkDiscoveries(player)
+
     -- Use actual plot Instance position for effects
     local plotPosition = plan.plotInstance and plan.plotInstance.Position
         or getPlotPosition(plan.plotIndex)
@@ -153,7 +156,7 @@ local function harvestPlant(player: Player, data: any, plan: any): (boolean, str
         WorldBuilder.updatePlotVisual(plan.habitat, plot, plan.plotIndex)
     end
 
-    if not QuestManager.checkAndNotifyProgress(player, "harvest", reward.itemId) then
+    if not QuestManager.checkAndNotifyProgress(player, "harvest", reward.itemId, rewardQty) then
         warn("Failed to record harvest quest progress for user " .. tostring(player.UserId))
     end
 
