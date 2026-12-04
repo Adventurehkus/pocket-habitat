@@ -3,16 +3,16 @@
 RECOVERY_STATUS: OPEN
 
 - Last updated by workflow run: 208
-- Cycle: 8
+- Cycle: 10
 
 ## Current required action
 
-No trustworthy independent review decision was available in cycle 8 after trying the review and fallback routes. The current diff is preserved below but is NOT approved. Obtain a valid independent review of the complete accumulated diff before normal validated checkpointing or unrelated feature work.
+The implementation stage made no runtime gameplay-source change for 2 consecutive cycles. Documentation-only, test-only, and recovery-note edits are preserved as context but are not validated gameplay progress. Resume with one integrated change to a project-owned runtime Luau module or project mapping, then obtain independent review, deterministic validation, and QA.
 
 ## Evidence
 
 Full review logs, validation output, model transcripts, and diffs are retained in the workflow artifact for run 208; do not paste them into this active note.
-- pocket-habitat-implementation.diff (15481 bytes)
+- pocket-habitat-implementation.diff (0 bytes)
 
 Do not start unrelated feature work until the active source-level issue is fixed and independently checked. Never weaken checks or claim unrun tests passed.
 
