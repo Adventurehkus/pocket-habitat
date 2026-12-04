@@ -329,6 +329,22 @@ describe("CreatureRules — friendship progression system", function()
         expect(count).to.equal(0)
     end)
 
+    it("does not count undiscovered creatures at friendship level", function()
+        local data = makePlayerData()
+        data.creaturesDiscovered.bunny = false
+        data.creatures.bunny = {
+            friendshipLevel = 5,
+            friendshipXP = 500,
+            totalInteractions = 20,
+            lastInteractionTime = os.time() * 1000,
+            care = { fedCount = 5, totalFeedings = 5 },
+        }
+
+        local count, err = CreatureRules.getCreaturesAtFriendshipLevel(data, 1)
+        expect(err).to.equal(nil)
+        expect(count).to.equal(0)
+    end)
+
     it("rejects invalid target level for getCreaturesAtFriendshipLevel", function()
         local data = makePlayerData()
 

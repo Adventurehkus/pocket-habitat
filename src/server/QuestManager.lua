@@ -35,12 +35,14 @@ local function getNotificationProgress(
     if targetType == "friendship" then
         local highestLevel = 0
         for creatureId in pairs(data.creatures) do
-            local level, _, reason = CreatureRules.getFriendshipProgress(data, creatureId)
-            if level == nil then
-                warn("Unable to read friendship progress: " .. tostring(reason))
-                return nil
+            if data.creaturesDiscovered[creatureId] == true then
+                local level, _, reason = CreatureRules.getFriendshipProgress(data, creatureId)
+                if level == nil then
+                    warn("Unable to read friendship progress: " .. tostring(reason))
+                    return nil
+                end
+                highestLevel = math.max(highestLevel, level)
             end
-            highestLevel = math.max(highestLevel, level)
         end
         return highestLevel
     elseif targetType == "friendship_multi" then

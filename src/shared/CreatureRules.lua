@@ -765,7 +765,11 @@ function CreatureRules.getCreaturesAtFriendshipLevel(
     playerData: any,
     targetLevel: number
 ): (number?, string?)
-    if type(playerData) ~= "table" or type(playerData.creatures) ~= "table" then
+    if
+        type(playerData) ~= "table"
+        or type(playerData.creatures) ~= "table"
+        or type(playerData.creaturesDiscovered) ~= "table"
+    then
         return nil, "Invalid player data"
     end
 
@@ -774,9 +778,10 @@ function CreatureRules.getCreaturesAtFriendshipLevel(
     end
 
     local count = 0
-    for _, creature in pairs(playerData.creatures) do
+    for creatureId, creature in pairs(playerData.creatures) do
         if
-            type(creature) == "table"
+            playerData.creaturesDiscovered[creatureId] == true
+            and type(creature) == "table"
             and isNonNegativeInteger(creature.friendshipLevel)
             and creature.friendshipLevel >= targetLevel
         then

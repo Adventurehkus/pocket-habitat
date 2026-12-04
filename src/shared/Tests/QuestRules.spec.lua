@@ -115,6 +115,42 @@ describe("QuestRules — tryClaim logic", function()
         expect(reason).to.equal("Quest objectives not met")
     end)
 
+    it("prevents claiming friendship quests with undiscovered creatures", function()
+        local friendshipData = makePlayerData()
+        friendshipData.currentQuest = "q11_friendship"
+        friendshipData.creaturesDiscovered.bunny = false
+        friendshipData.creatures.bunny = {
+            friendshipLevel = 5,
+            friendshipXP = 500,
+            totalInteractions = 20,
+            lastInteractionTime = os.time() * 1000,
+            care = { fedCount = 5, totalFeedings = 5 },
+        }
+
+        local success, reason = QuestRules.tryClaim(friendshipData, "q11_friendship")
+        expect(success).to.equal(false)
+        expect(reason).to.equal("Quest objectives not met")
+
+        local multiData = makePlayerData()
+        multiData.currentQuest = "q13_creature_caretaker"
+        multiData.creaturesDiscovered.bunny = true
+        multiData.creaturesDiscovered.sprite = true
+        multiData.creaturesDiscovered.leafling = false
+        for _, creatureId in ipairs({ "bunny", "sprite", "leafling" }) do
+            multiData.creatures[creatureId] = {
+                friendshipLevel = 3,
+                friendshipXP = 300,
+                totalInteractions = 10,
+                lastInteractionTime = os.time() * 1000,
+                care = { fedCount = 0, totalFeedings = 0 },
+            }
+        end
+
+        success, reason = QuestRules.tryClaim(multiData, "q13_creature_caretaker")
+        expect(success).to.equal(false)
+        expect(reason).to.equal("Quest objectives not met")
+    end)
+
     it("allows claiming deep bond quest (q12_deep_bond)", function()
         local data = makePlayerData()
         data.currentQuest = "q12_deep_bond"

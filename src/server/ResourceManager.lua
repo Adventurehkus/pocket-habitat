@@ -16,6 +16,10 @@ local lastGatherRequestAt: { [number]: number } = {}
 
 local staticNodes = Constants.RESOURCE_NODES
 
+local function getCreatureManager()
+    return require(script.Parent:WaitForChild("CreatureManager"))
+end
+
 function ResourceManager.init()
     RemoteEvents.GatherResource.OnServerInvoke = function(
         player: Player,
@@ -119,6 +123,8 @@ function ResourceManager.init()
             end
             return false, grantError or "Gather failed"
         end
+
+        getCreatureManager().checkDiscoveries(player)
 
         if not QuestManager.checkAndNotifyProgress(player, "gather", rewardItem, rewardAmount) then
             warn("Failed to record gather quest progress for user " .. tostring(player.UserId))
