@@ -7,11 +7,13 @@
 
 ## Current status
 
-The repository contains the foundation and substantial source implementations for personal habitats, gathering, inventory and Bells, planting/watering/harvesting, sixteen quests, upgrades including decorative tiles, five creature types with multi-type behavior loops, and a basic player HUD. These features are implemented to varying degrees in source; end-to-end Roblox gameplay, multiplayer isolation, and real persistence are not yet proven.
+The repository contains the foundation and substantial source implementations for personal habitats, gathering, inventory and Bells, planting/watering/harvesting, sixteen quests, upgrades including decorative tiles, five creature types with multi-type behavior loops, and a player HUD with a live quest log. These features are implemented to varying degrees in source; end-to-end Roblox gameplay, multiplayer isolation, and real persistence are not yet proven.
 
 **Recovery status: RESOLVED for Run 208 source-level findings after independent review, source QA, and deterministic checks.** Quest progress notifications now cover amount-aware gathering/harvesting, planting/watering discovery refresh, upgrades, furniture purchases, discovery totals, friendship levels, and favorite-toy play quests. Successful gathering also refreshes creature discovery, and friendship quest progress/claims count only discovered creatures. Notifications cross discrete quarter milestones without repeat spam; item-specific quests require the exact target. Server-authoritative validation remains in the gameplay managers.
 
 Favorite-toy progress uses additive `favorite_play` quest-progress entries and only counts discovered creatures; both feed/play validators now match the persisted boolean discovery schema. New profiles do not credit generic `care.playCount` or `play:` data toward favorite-toy quests because those counters cannot establish toy preference. Legacy profiles retain compatibility before q14, migrate the greater of saved generic play progress and care play count once during q14/q15 normalization or claim, then clear compatibility; later generic play cannot advance either quest. The accumulated Run 208 diff passed independent review and source QA, plus deterministic checks. Focused TestEZ specs were added but not run. Roblox Studio, multiplayer, DataStore, and save/rejoin behavior remain unverified.
+
+The quest log now displays each quest's status and objective progress from server-synchronized player data using shared `QuestRules.getQuestProgress`; it remains informational and claims remain server-authoritative. The change passed independent review, independent source QA, and deterministic checks. Focused TestEZ specs were added but not run; Roblox UI behavior remains unverified.
 
 Furniture-reward follow-up implemented, statically validated, and independently approved (2026-12-02). Final independent review of accumulated Run 206 source diff found no blockers:
 - Run 177 (2026-11-23): Quest-to-Reward Progression and creature discovery integration verified
@@ -168,12 +170,13 @@ Workflow fix committed to `main`: `95deaf2c4cb4117cd885342a5e49bc9a301369ad`. A 
 - **Source-level validation**: Task QSA-101, Seed-to-Plant-to-Creature, and Decorative Tile verified at source
 - **Seasonal decoration source repair**: 2026-12-02 syntax, persistence, placement, and purchase-type checks repaired and statically verified
 - **Runtime/environment constraints**: TestEZ, Roblox Studio, multiplayer, DataStore, and save/rejoin are not executable in current Linux runner
-- **Independent review/QA**: Run 206 accumulated source diff and the path-style feature received independent review approval. A separate path-style QA decision was not obtained; the follow-up QA task could not start because its requested model was unsupported. See `docs/TESTING.md`.
+- **Independent review/QA**: Run 206 and Run 208 source changes, habitat path-style progression, and the quest-log progress change received independent source review and QA. See `docs/TESTING.md` for scope and remaining runtime gaps.
 
 ## Next task
 
 **Milestone 3 — Progression Integrity and Content (Source-Level):**
-- Obtain an independent QA decision for path-style progression and run its focused TestEZ spec when a compatible runner is available before starting more gameplay work
+- Run the focused QuestRules and PathStyleRules TestEZ specs when a compatible runner is available
+- Verify quest-log sync and path rendering in Roblox Studio; multiplayer, DataStore, and save/rejoin behavior remain unverified
 - Maintain server-authority validation and player-data safety
 - Extend TestEZ specifications for new gameplay rules
 - Runtime verification remains blocked by environment; focus on source-level implementation and test coverage

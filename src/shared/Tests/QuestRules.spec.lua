@@ -12,7 +12,7 @@ describe("QuestRules — tryClaim logic", function()
             creatures = {},
             questProgress = {},
             questsCompleted = {},
-            currentQuest = "q1_gather",
+            currentQuest = "q1_wood",
             legacyPlayQuestCompatibility = false,
         }
     end
@@ -36,14 +36,14 @@ describe("QuestRules — tryClaim logic", function()
 
     it("prevents claiming incomplete quest", function()
         local data = makePlayerData()
-        local success, reason = QuestRules.tryClaim(data, "q1_gather")
+        local success, reason = QuestRules.tryClaim(data, "q1_wood")
         expect(success).to.equal(false)
         expect(reason).to.equal("Quest objectives not met")
     end)
 
     it("allows claiming completed quest", function()
         local data = makePlayerData()
-        local questId = "q1_gather"
+        local questId = "q1_wood"
         local questDef = Constants.QUESTS[questId]
 
         data.questProgress[questDef.targetType .. ":" .. questDef.targetItemId] =
@@ -429,5 +429,96 @@ describe("QuestRules — tryClaim logic", function()
         expect(QuestRules.hasCrossedProgressMilestone(3, 4, 5)).to.equal(true)
         expect(QuestRules.hasCrossedProgressMilestone(4, 5, 5)).to.equal(true)
         expect(QuestRules.hasCrossedProgressMilestone(5, 6, 5)).to.equal(false)
+    end)
+
+    it("reports item-specific and discovery objective progress", function()
+        local data = makePlayerData()
+        data.questProgress = {
+            ["gather:wood"] = 2,
+            ["gather:stone"] = 1,
+        }
+        data.creaturesDiscovered = {
+            bunny = true,
+            leafling = true,
+            unknown_creature = true,
+        }
+
+        expect(QuestRules.getQuestProgress(data, "q1_wood")).to.equal(2)
+        expect(QuestRules.getQuestProgress(data, "q9_leafling")).to.equal(1)
+        expect(QuestRules.getQuestProgress(data, "q10_discovery")).to.equal(2)
+        expect(QuestRules.getQuestProgress(data, "unknown_quest")).to.equal(nil)
+
+        local claimData = makePlayerData()
+        setCurrentQuest(claimData, "q10_discovery")
+        claimData.creaturesDiscovered = { unknown_creature = true }
+        local claimed = QuestRules.tryClaim(claimData, "q10_discovery")
+        expect(claimed).to.equal(false)
+    end)
+
+    it("reports friendship and favorite-play progress for discovered creatures only", function()
+        local data = makePlayerData()
+        data.creaturesDiscovered = {
+            bunny = true,
+            leafling = true,
+            tortoise = false,
+            unknown_creature = true,
+        }
+        data.creatures = {
+            bunny = { friendshipLevel = 4, friendshipXP = 0 },
+            leafling = { friendshipLevel = 2, friendshipXP = 0 },
+            tortoise = { friendshipLevel = 5, friendshipXP = 0 },
+            unknown_creature = { friendshipLevel = 5, friendshipXP = 0 },
+        }
+        data.questProgress = {
+            ["favorite_play:bunny"] = 5,
+            ["favorite_play:leafling"] = 2,
+            ["favorite_play:tortoise"] = 5,
+        }
+
+        expect(QuestRules.getQuestProgress(data, "q11_friendship")).to.equal(2)
+        expect(QuestRules.getQuestProgress(data, "q13_creature_caretaker")).to.equal(1)
+        expect(QuestRules.getQuestProgress(data, "q14_playtime")).to.equal(5)
+        expect(QuestRules.getQuestProgress(data, "q15_toy_collector")).to.equal(1)
+    end)
+
+    it("includes pending legacy play data without mutating it", function()
+        local data = makePlayerData()
+        data.legacyPlayQuestCompatibility = true
+        data.creaturesDiscovered = { bunny = true }
+        data.creatures = { bunny = { care = { playCount = 3 } } }
+        data.questProgress = {
+            ["play:bunny"] = 4,
+            ["favorite_play:bunny"] = 1,
+        }
+
+        expect(QuestRules.getQuestProgress(data, "q14_playtime")).to.equal(4)
+        expect(QuestRules.getQuestProgress(data, "q15_toy_collector")).to.equal(1)
+        expect(data.questProgress["favorite_play:bunny"]).to.equal(1)
+    end)
+
+    it("validates upgrade objective levels before display or claim", function()
+        local data = makePlayerData()
+        data.upgrades.plot_expansion = 2
+        expect(QuestRules.getQuestProgress(data, "q8_owned_plots")).to.equal(2)
+
+        data.upgrades.plot_expansion = "3"
+        expect(QuestRules.getQuestProgress(data, "q8_owned_plots")).to.equal(nil)
+        setCurrentQuest(data, "q8_owned_plots")
+        local claimed, reason = QuestRules.tryClaim(data, "q8_owned_plots")
+        expect(claimed).to.equal(false)
+        expect(reason).to.equal("Invalid upgrade data")
+    end)
+
+    it("matches friendship progress display to claim eligibility", function()
+        local data = makePlayerData()
+        data.creaturesDiscovered = { bunny = true }
+        data.creatures = {
+            bunny = { friendshipLevel = 2, friendshipXP = "invalid" },
+        }
+        setCurrentQuest(data, "q11_friendship")
+
+        expect(QuestRules.getQuestProgress(data, "q11_friendship")).to.equal(2)
+        local claimed = QuestRules.tryClaim(data, "q11_friendship")
+        expect(claimed).to.equal(true)
     end)
 end)

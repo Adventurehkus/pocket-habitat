@@ -16,7 +16,9 @@ Status labels:
 **Vertical slice validation: Task QSA-101 passed source-level checks (Run #153). Seed-to-Plant-to-Creature lifecycle vertical slice verified at source level. Decorative Tile implementation vertical slice completed (Cycle 164). Creature Interaction Mechanics vertical slice completed (Cycle 195). Creature seasonal behavior variations integrated (Run 203).**
 Prior vertical slices remain at their recorded source-level status. The seasonal-event integration and Run 206 recovery findings received source repairs, final independent review and source QA, and passing deterministic checks on 2026-12-02. TestEZ, Roblox Studio, multiplayer, DataStore, and save/rejoin behavior remain unverified.
 
-**Habitat path-style progression (2026-12-02):** Four path looks are integrated with the server-authoritative Bells upgrade flow and persisted upgrade levels. Independent source review and deterministic static checks pass; the focused TestEZ spec was not executed, a separate QA decision was not obtained, and Roblox runtime behavior remains unverified.
+**Habitat path-style progression (2026-12-02):** Four path looks are integrated with the server-authoritative Bells upgrade flow and persisted upgrade levels. Independent source review and source QA pass; the focused TestEZ spec was not executed, and Roblox runtime behavior remains unverified.
+
+**Quest-log objective progress (2026-12-04):** The client quest log displays status and objective progress from synchronized data through shared quest rules. Independent review, source QA, and deterministic checks pass; TestEZ and Roblox UI/runtime behavior remain unverified.
 
 ## Milestone 0 — Foundation
 **Status: COMPLETE.**

@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Constants = require(Shared:WaitForChild("Constants"))
+local QuestRules = require(Shared:WaitForChild("QuestRules"))
 local RemoteEvents = require(Shared:WaitForChild("RemoteEvents"))
 
 local player = Players.LocalPlayer
@@ -329,23 +330,69 @@ local questLayout = Instance.new("UIListLayout")
 questLayout.Padding = UDim.new(0, 8)
 questLayout.Parent = questScroll
 
+local questLabels: { [string]: TextLabel } = {}
+
 for _, questId in ipairs(Constants.QUEST_ORDER) do
     local quest = Constants.QUESTS[questId]
     local qLabel = Instance.new("TextLabel")
-    qLabel.Size = UDim2.new(1, -10, 0, 60)
+    qLabel.Size = UDim2.new(1, -10, 0, 90)
     qLabel.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     qLabel.TextColor3 = Color3.fromRGB(50, 50, 50)
-    qLabel.TextSize = 14
+    qLabel.TextSize = 12
     qLabel.Font = Enum.Font.Gotham
     qLabel.TextXAlignment = Enum.TextXAlignment.Left
+    qLabel.TextYAlignment = Enum.TextYAlignment.Top
     qLabel.TextWrapped = true
     qLabel.Text = quest.title .. "\n" .. quest.description
     qLabel.Parent = questScroll
+    questLabels[questId] = qLabel
 
     local qCorner = Instance.new("UICorner")
     qCorner.CornerRadius = UDim.new(0, 8)
     qCorner.Parent = qLabel
 end
+
+local function refreshQuestLog(playerData: any)
+    for questId, label in pairs(questLabels) do
+        local quest = Constants.QUESTS[questId]
+        local progress = QuestRules.getQuestProgress(playerData, questId)
+        local status = "Upcoming"
+
+        if
+            type(playerData.questsCompleted) == "table"
+            and playerData.questsCompleted[questId] == true
+        then
+            status = "Complete"
+        elseif playerData.currentQuest == questId then
+            if type(progress) == "number" and progress >= quest.targetCount then
+                status = "Ready to claim"
+            else
+                status = "In progress"
+            end
+        end
+
+        local progressText = if type(progress) == "number"
+            then string.format(
+                "Progress: %d/%d",
+                math.min(progress, quest.targetCount),
+                quest.targetCount
+            )
+            else "Progress unavailable"
+        label.Text = quest.title
+            .. " ["
+            .. status
+            .. "]\n"
+            .. quest.description
+            .. "\n"
+            .. progressText
+    end
+end
+
+questLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    questScroll.CanvasSize = UDim2.new(0, 0, 0, questLayout.AbsoluteContentSize.Y + 8)
+end)
+
+questScroll.CanvasSize = UDim2.new(0, 0, 0, questLayout.AbsoluteContentSize.Y + 8)
 
 questLogButton.MouseButton1Click:Connect(function()
     questLogFrame.Visible = not questLogFrame.Visible
@@ -905,6 +952,7 @@ RemoteEvents.SyncData.OnClientEvent:Connect(function(data: any)
             questLabel.Text = "Quest: All Complete! 🎉"
             claimQuestButton.Text = "⭐ All Quests Complete!"
         end
+        refreshQuestLog(playerData)
 
         local invList = inventoryFrame
 

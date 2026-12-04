@@ -33,6 +33,26 @@ local function isInteger(value: any, allowZero: boolean): boolean
         and (if allowZero then value >= 0 else value > 0)
 end
 
+local function getUpgradeLevel(data: any, upgradeId: any): number?
+    if type(data) ~= "table" or type(data.upgrades) ~= "table" or type(upgradeId) ~= "string" then
+        return nil
+    end
+
+    local upgradeDef = Constants.UPGRADES[upgradeId]
+    if not upgradeDef then
+        return nil
+    end
+
+    local level = data.upgrades[upgradeId]
+    if level == nil then
+        level = 1
+    end
+    if not isInteger(level, false) or level > upgradeDef.maxLevel then
+        return nil
+    end
+    return level
+end
+
 local function progressKey(targetType: any, targetId: any?): string?
     if type(targetType) ~= "string" or not validTargets[targetType] then
         return nil
@@ -203,6 +223,150 @@ function QuestRules.getCreatureCountAtProgress(
         end
     end
     return count
+end
+
+local function getFavoritePlayProgress(
+    data: any,
+    creatureId: string,
+    includeLegacy: boolean
+): number?
+    local favoriteProgress = QuestRules.getProgress(data.questProgress, "favorite_play", creatureId)
+    if favoriteProgress == nil or not includeLegacy then
+        return favoriteProgress
+    end
+    if type(data.creatures) ~= "table" then
+        return nil
+    end
+
+    local legacyProgress = QuestRules.getProgress(data.questProgress, "play", creatureId)
+    if legacyProgress == nil then
+        return nil
+    end
+
+    local playCount = 0
+    local creature = data.creatures[creatureId]
+    if type(creature) == "table" and type(creature.care) == "table" then
+        local savedPlayCount = creature.care.playCount
+        if savedPlayCount ~= nil then
+            if not isInteger(savedPlayCount, true) then
+                return nil
+            end
+            playCount = savedPlayCount
+        end
+    end
+
+    local migratedProgress = math.min(math.max(legacyProgress, playCount), 100)
+    return math.max(favoriteProgress, migratedProgress)
+end
+
+function QuestRules.getQuestProgress(data: any, questId: any): number?
+    if
+        type(data) ~= "table"
+        or type(questId) ~= "string"
+        or not QuestRules.isValidProgress(data.questProgress)
+    then
+        return nil
+    end
+
+    local questDef = Constants.QUESTS[questId]
+    if not questDef then
+        return nil
+    end
+
+    local targetType = questDef.targetType
+    if targetType == "discover" then
+        local discovered = data.creaturesDiscovered
+        if type(discovered) ~= "table" then
+            return nil
+        end
+        if questDef.targetItemId then
+            return if discovered[questDef.targetItemId] == true then 1 else 0
+        end
+
+        local count = 0
+        for creatureId, isDiscovered in pairs(discovered) do
+            if isDiscovered == true and Constants.CREATURES[creatureId] ~= nil then
+                count += 1
+            end
+        end
+        return count
+    elseif targetType == "upgrade" then
+        local level = getUpgradeLevel(data, questDef.targetItemId)
+        if level == nil or not isInteger(questDef.targetCount, false) then
+            return nil
+        end
+        return math.min(level, questDef.targetCount)
+    elseif targetType == "friendship" then
+        if type(data.creatures) ~= "table" or type(data.creaturesDiscovered) ~= "table" then
+            return nil
+        end
+
+        local highestLevel = 0
+        for creatureId, isDiscovered in pairs(data.creaturesDiscovered) do
+            if isDiscovered == true and Constants.CREATURES[creatureId] ~= nil then
+                local creature = data.creatures[creatureId]
+                if type(creature) == "table" and isInteger(creature.friendshipLevel, true) then
+                    highestLevel = math.max(highestLevel, creature.friendshipLevel)
+                end
+            end
+        end
+        if not isInteger(questDef.targetCount, false) then
+            return nil
+        end
+        return math.min(highestLevel, questDef.targetCount)
+    elseif targetType == "friendship_multi" then
+        local count = CreatureRules.getCreaturesAtFriendshipLevel(data, questDef.targetCount)
+        if count == nil or not isInteger(questDef.targetCount, false) then
+            return nil
+        end
+        return math.min(count, questDef.targetCount)
+    elseif targetType == "play" then
+        if
+            type(data.creaturesDiscovered) ~= "table"
+            or not isInteger(questDef.targetCount, false)
+        then
+            return nil
+        end
+
+        local includeLegacy = data.legacyPlayQuestCompatibility == true
+            and (questId == "q14_playtime" or questId == "q15_toy_collector")
+        local highestProgress = 0
+        for creatureId, isDiscovered in pairs(data.creaturesDiscovered) do
+            if isDiscovered == true and Constants.CREATURES[creatureId] ~= nil then
+                local progress = getFavoritePlayProgress(data, creatureId, includeLegacy)
+                if progress == nil then
+                    return nil
+                end
+                highestProgress = math.max(highestProgress, progress)
+            end
+        end
+        return math.min(highestProgress, questDef.targetCount)
+    elseif targetType == "play_multi" then
+        if
+            type(data.creaturesDiscovered) ~= "table"
+            or not isInteger(questDef.targetCount, false)
+        then
+            return nil
+        end
+
+        local includeLegacy = data.legacyPlayQuestCompatibility == true
+            and (questId == "q14_playtime" or questId == "q15_toy_collector")
+        local count = 0
+        for creatureId, isDiscovered in pairs(data.creaturesDiscovered) do
+            if isDiscovered == true and Constants.CREATURES[creatureId] ~= nil then
+                local progress = getFavoritePlayProgress(data, creatureId, includeLegacy)
+                if progress == nil then
+                    return nil
+                end
+                if progress >= questDef.targetCount then
+                    count += 1
+                end
+            end
+        end
+        return math.min(count, questDef.targetCount)
+    end
+
+    return QuestRules.getProgress(data.questProgress, targetType, questDef.targetItemId)
 end
 
 function QuestRules.resolveLegacyPlayProgressCompatibility(
@@ -389,8 +553,8 @@ function QuestRules.tryClaim(data: any, questId: any): (boolean, string?)
             completed = data.creaturesDiscovered[questDef.targetItemId] == true
         else
             local discoveredCount = 0
-            for _, discovered in pairs(data.creaturesDiscovered) do
-                if discovered == true then
+            for creatureId, discovered in pairs(data.creaturesDiscovered) do
+                if discovered == true and Constants.CREATURES[creatureId] ~= nil then
                     discoveredCount += 1
                 end
             end
@@ -398,8 +562,11 @@ function QuestRules.tryClaim(data: any, questId: any): (boolean, string?)
         end
     elseif questDef.targetType == "upgrade" then
         local upgradeId = questDef.targetItemId
-        completed = type(upgradeId) == "string"
-            and (data.upgrades[upgradeId] or 1) >= questDef.targetCount
+        local level = getUpgradeLevel(data, upgradeId)
+        if level == nil then
+            return false, "Invalid upgrade data"
+        end
+        completed = level >= questDef.targetCount
     elseif questDef.targetType == "friendship" then
         -- Check if any creature has reached the target friendship level
         local targetLevel = questDef.targetCount

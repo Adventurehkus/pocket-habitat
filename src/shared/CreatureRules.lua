@@ -781,6 +781,7 @@ function CreatureRules.getCreaturesAtFriendshipLevel(
     for creatureId, creature in pairs(playerData.creatures) do
         if
             playerData.creaturesDiscovered[creatureId] == true
+            and Constants.CREATURES[creatureId] ~= nil
             and type(creature) == "table"
             and isNonNegativeInteger(creature.friendshipLevel)
             and creature.friendshipLevel >= targetLevel

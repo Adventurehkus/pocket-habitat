@@ -7,6 +7,19 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
+## Quest log objective progress — 2026-12-04
+
+- The quest log now refreshes quest status and objective progress from server-synchronized player data. Shared `QuestRules.getQuestProgress` aligns item, discovery, upgrade, friendship, and favorite-play displays with their claim objectives.
+- Added focused TestEZ specifications for item-specific/aggregate discovery progress, discovered-only friendship/favorite-play progress, legacy q14/q15 display, malformed-upgrade rejection, and friendship display/claim parity.
+- **Project JSON:** `python -m json.tool default.project.json` — PASS.
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-quest-tracker.rbxl` — PASS.
+- **StyLua:** `stylua --check src` — PASS.
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Diff hygiene:** `git diff --check` — PASS.
+- **Independent source review:** APPROVED; no remaining blockers.
+- **Independent source QA:** PASS for quest/claim parity, legacy progress, invalid data handling, and SyncData refresh paths.
+- TestEZ specifications were NOT RUN because no compatible runner is available. Roblox client/UI behavior, multiplayer, DataStore, and save/rejoin behavior remain unverified.
+
 ## Run 208 quest-progress recovery follow-up — 2026-12-04
 
 - Fixed manager module paths and deferred cyclic manager requires; added amount-aware gather/harvest tracking, furniture progress, aggregate discovery progress, friendship milestones, and favorite-toy-only play/play-multi progress and claims.
@@ -31,7 +44,8 @@
 - **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
 - **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-path-styles.rbxl` — PASS.
 - **Diff hygiene:** `git diff --check` — PASS.
-- The new TestEZ spec was NOT RUN because no compatible runner is installed. A separate independent QA decision was not obtained; a follow-up QA task could not start because its requested model was unsupported. Roblox Studio rendering, multiplayer isolation, and DataStore save/rejoin behavior remain unverified.
+- **Independent source QA (2026-12-04):** PASS for server-authoritative purchase validation, persisted restoration, expanded-plot inheritance, style bounds, and habitat isolation.
+- The new TestEZ spec was NOT RUN because no compatible runner is available. Roblox Studio rendering, multiplayer isolation, and DataStore save/rejoin behavior remain unverified.
 
 ## Run 207 path-style follow-up — 2026-12-02
 
