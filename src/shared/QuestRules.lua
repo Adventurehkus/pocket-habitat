@@ -153,6 +153,27 @@ function QuestRules.getProgress(progress: any, targetType: any, targetId: any?):
     return total
 end
 
+function QuestRules.recordFavoritePlayProgress(data: any, creatureId: any): boolean
+    if
+        type(data) ~= "table"
+        or type(data.creaturesDiscovered) ~= "table"
+        or type(creatureId) ~= "string"
+        or Constants.CREATURES[creatureId] == nil
+        or data.creaturesDiscovered[creatureId] ~= true
+    then
+        return false
+    end
+
+    local progress = QuestRules.getProgress(data.questProgress, "favorite_play", creatureId)
+    if progress == nil then
+        return false
+    end
+    if progress >= 100 then
+        return true
+    end
+    return QuestRules.recordProgress(data.questProgress, "favorite_play", creatureId, 1)
+end
+
 function QuestRules.getCreatureCountAtProgress(
     data: any,
     targetType: any,
@@ -182,6 +203,29 @@ function QuestRules.getCreatureCountAtProgress(
         end
     end
     return count
+end
+
+function QuestRules.resolveLegacyPlayProgressCompatibility(
+    currentQuest: string?,
+    compatibility: boolean?
+): (boolean, boolean)
+    local currentQuestIndex = if currentQuest
+        then table.find(Constants.QUEST_ORDER, currentQuest)
+        else nil
+    local playtimeQuestIndex = table.find(Constants.QUEST_ORDER, "q14_playtime")
+    local toyCollectorQuestIndex = table.find(Constants.QUEST_ORDER, "q15_toy_collector")
+
+    if not currentQuestIndex or not playtimeQuestIndex or not toyCollectorQuestIndex then
+        return false, false
+    end
+
+    local eligibleForCompatibility = if compatibility == nil
+        then currentQuestIndex <= toyCollectorQuestIndex
+        else compatibility and currentQuestIndex <= toyCollectorQuestIndex
+    local isLegacyPlayQuest = currentQuest == "q14_playtime" or currentQuest == "q15_toy_collector"
+    local shouldMigrate = eligibleForCompatibility and isLegacyPlayQuest
+    local compatibilityPending = eligibleForCompatibility and currentQuestIndex < playtimeQuestIndex
+    return shouldMigrate, compatibilityPending
 end
 
 function QuestRules.migrateLegacyPlayProgress(data: any): boolean
@@ -330,6 +374,13 @@ function QuestRules.tryClaim(data: any, questId: any): (boolean, string?)
     local questDef = Constants.QUESTS[questId]
     if not questDef then
         return false, "Invalid quest"
+    end
+    if
+        data.legacyPlayQuestCompatibility == true
+        and (questId == "q14_playtime" or questId == "q15_toy_collector")
+        and not QuestRules.migrateLegacyPlayProgress(data)
+    then
+        return false, "Invalid legacy play progress"
     end
 
     local completed = false

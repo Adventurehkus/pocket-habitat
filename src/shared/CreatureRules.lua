@@ -262,7 +262,7 @@ local function validateFeeding(
 
     -- Validate creature ownership/validity
     local discovered = playerData.creaturesDiscovered[creatureId]
-    if not isFiniteNumber(discovered) or discovered <= 0 then
+    if discovered ~= true then
         return nil, "Creature not discovered"
     end
 
@@ -380,7 +380,7 @@ local function validatePlaying(
 
     -- Validate creature ownership/validity
     local discovered = playerData.creaturesDiscovered[creatureId]
-    if not isFiniteNumber(discovered) or discovered <= 0 then
+    if discovered ~= true then
         return nil, "Creature not discovered"
     end
 

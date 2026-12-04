@@ -263,6 +263,9 @@ function QuestManager.checkPlayProgress(
     if not isFavoriteToy then
         return true
     end
+    if data.creaturesDiscovered[creatureId] ~= true then
+        return true
+    end
 
     local currentQuest = data.currentQuest
     local questDef = if currentQuest then Constants.QUESTS[currentQuest] else nil
@@ -274,17 +277,8 @@ function QuestManager.checkPlayProgress(
         then getCurrentQuestProgress(data, currentTargetType, creatureId)
         else nil
 
-    local favoritePlayProgress =
-        QuestRules.getProgress(data.questProgress, "favorite_play", creatureId)
-    if favoritePlayProgress == nil then
+    if not QuestRules.recordFavoritePlayProgress(data, creatureId) then
         return false
-    end
-    if favoritePlayProgress < 100 then
-        local recorded =
-            QuestRules.recordProgress(data.questProgress, "favorite_play", creatureId, 1)
-        if not recorded then
-            return false
-        end
     end
 
     if currentTargetType then

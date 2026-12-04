@@ -55,6 +55,17 @@ describe("QuestRules — tryClaim logic", function()
         expect(data.questsCompleted[questId]).to.equal(true)
     end)
 
+    it("records favorite-toy progress only for discovered creatures", function()
+        local data = makePlayerData()
+
+        expect(QuestRules.recordFavoritePlayProgress(data, "bunny")).to.equal(false)
+        expect(data.questProgress["favorite_play:bunny"]).to.equal(nil)
+
+        data.creaturesDiscovered.bunny = true
+        expect(QuestRules.recordFavoritePlayProgress(data, "bunny")).to.equal(true)
+        expect(data.questProgress["favorite_play:bunny"]).to.equal(1)
+    end)
+
     it("allows claiming discover quest", function()
         local data = makePlayerData()
         data.currentQuest = "q6_creature"
@@ -159,7 +170,7 @@ describe("QuestRules — tryClaim logic", function()
         expect(success).to.equal(true)
         expect(reason).to.equal(nil)
         expect(data.questsCompleted.q13_creature_caretaker).to.equal(true)
-        expect(data.currentQuest).to.equal(nil) -- Final quest
+        expect(data.currentQuest).to.equal("q14_playtime")
         expect(data.bells).to.equal(400) -- 100 + 300 reward
         expect(data.inventory.seed_glowcap).to.equal(1)
     end)
@@ -304,6 +315,64 @@ describe("QuestRules — tryClaim logic", function()
         data.questProgress["favorite_play:leafling"] = 3
         success = QuestRules.tryClaim(data, "q15_toy_collector")
         expect(success).to.equal(true)
+    end)
+
+    it("migrates pending legacy play progress after q13 advances to q14", function()
+        local data = makePlayerData()
+        setCurrentQuest(data, "q13_creature_caretaker")
+        data.legacyPlayQuestCompatibility = true
+        data.creaturesDiscovered.bunny = true
+        data.creaturesDiscovered.sprite = true
+        data.creaturesDiscovered.leafling = true
+        data.creatures.bunny = {
+            friendshipLevel = 3,
+            friendshipXP = 300,
+            totalInteractions = 10,
+            lastInteractionTime = os.time() * 1000,
+            care = { fedCount = 0, totalFeedings = 0, playCount = 5 },
+        }
+        data.creatures.sprite = {
+            friendshipLevel = 3,
+            friendshipXP = 300,
+            totalInteractions = 10,
+            lastInteractionTime = os.time() * 1000,
+            care = { fedCount = 0, totalFeedings = 0 },
+        }
+        data.creatures.leafling = {
+            friendshipLevel = 3,
+            friendshipXP = 300,
+            totalInteractions = 10,
+            lastInteractionTime = os.time() * 1000,
+            care = { fedCount = 0, totalFeedings = 0 },
+        }
+        data.questProgress["play:bunny"] = 5
+
+        local success = QuestRules.tryClaim(data, "q13_creature_caretaker")
+        expect(success).to.equal(true)
+        expect(data.currentQuest).to.equal("q14_playtime")
+        expect(data.legacyPlayQuestCompatibility).to.equal(true)
+
+        success = QuestRules.tryClaim(data, "q14_playtime")
+        expect(success).to.equal(true)
+        expect(data.legacyPlayQuestCompatibility).to.equal(false)
+        expect(data.questProgress["favorite_play:bunny"]).to.equal(5)
+    end)
+
+    it("keeps legacy play compatibility pending until q14 and clears it after migration", function()
+        local shouldMigrate, compatibilityPending =
+            QuestRules.resolveLegacyPlayProgressCompatibility("q13_creature_caretaker", nil)
+        expect(shouldMigrate).to.equal(false)
+        expect(compatibilityPending).to.equal(true)
+
+        shouldMigrate, compatibilityPending =
+            QuestRules.resolveLegacyPlayProgressCompatibility("q14_playtime", true)
+        expect(shouldMigrate).to.equal(true)
+        expect(compatibilityPending).to.equal(false)
+
+        shouldMigrate, compatibilityPending =
+            QuestRules.resolveLegacyPlayProgressCompatibility("q16_furniture", true)
+        expect(shouldMigrate).to.equal(false)
+        expect(compatibilityPending).to.equal(false)
     end)
 
     it("records and claims furniture quest progress", function()

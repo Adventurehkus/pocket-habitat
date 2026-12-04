@@ -252,17 +252,18 @@ local function normalizeSessionData(
     if data.currentQuest ~= nextQuest then
         data.currentQuest = nextQuest
     end
-    local shouldMigrateLegacyPlayProgress = false
-    if data.legacyPlayQuestCompatibility == nil then
-        shouldMigrateLegacyPlayProgress = data.currentQuest == "q14_playtime"
-            or data.currentQuest == "q15_toy_collector"
-    elseif type(data.legacyPlayQuestCompatibility) ~= "boolean" then
+    if
+        data.legacyPlayQuestCompatibility ~= nil
+        and type(data.legacyPlayQuestCompatibility) ~= "boolean"
+    then
         return nil, "Malformed legacy quest compatibility state"
-    else
-        shouldMigrateLegacyPlayProgress = data.legacyPlayQuestCompatibility == true
-            and (data.currentQuest == "q14_playtime" or data.currentQuest == "q15_toy_collector")
     end
-    data.legacyPlayQuestCompatibility = false
+    local shouldMigrateLegacyPlayProgress, compatibilityPending =
+        QuestRules.resolveLegacyPlayProgressCompatibility(
+            data.currentQuest,
+            data.legacyPlayQuestCompatibility
+        )
+    data.legacyPlayQuestCompatibility = compatibilityPending
 
     if data.creaturesDiscovered == nil then
         data.creaturesDiscovered = {}

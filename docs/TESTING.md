@@ -11,14 +11,16 @@
 
 - Fixed manager module paths and deferred cyclic manager requires; added amount-aware gather/harvest tracking, furniture progress, aggregate discovery progress, friendship milestones, and favorite-toy-only play/play-multi progress and claims.
 - Planting and watering now refresh creature discovery after their server-authoritative state changes.
-- Legacy saves active on q14/q15 snapshot the greater of saved generic play progress and care play count into `favorite_play` during normalization, then clear compatibility mode. Subsequent claims require favorite-toy progress; new profiles remain favorite-only.
-- **Independent source review:** PASS on the complete accumulated diff after repairing the active-quest compatibility finding; no remaining actionable findings.
-- **Independent source QA:** PASS for migration, generic-play exclusion after migration, favorite-only claims, and normalized-state persistence wiring. The focused specs do not directly exercise normalization/persistence.
-- **StyLua:** `stylua --check src/server/DataStoreManager.lua src/shared/QuestRules.lua src/shared/Tests/QuestRules.spec.lua` — PASS.
+- Favorite-toy progress rejects unknown or undiscovered creatures; feeding and playing validate discovery using the persisted boolean schema.
+- Legacy profiles retain compatibility before q14, then snapshot the greater of saved generic play progress and care play count into `favorite_play` during q14/q15 normalization or claim. Compatibility clears after migration; subsequent generic play cannot advance either quest, and new profiles remain favorite-only.
+- Added focused specs for undiscovered favorite-play credit and same-session q13-to-q14 migration; corrected the q13 claim expectation to q14.
+- **Independent source review:** PASS on the complete accumulated diff after repairs; no remaining actionable findings.
+- **Independent source QA:** PASS for boolean discovery validation, favorite-only claims, deferred legacy migration, and same-session q13-to-q14 transition.
+- **StyLua:** `stylua --check src/server/QuestManager.lua src/server/DataStoreManager.lua src/shared/QuestRules.lua src/shared/CreatureRules.lua src/shared/Tests/QuestRules.spec.lua src/shared/Tests/CreatureRules.spec.lua` — PASS.
 - **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
-- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-recovery208-repaired.rbxl` — PASS.
-- **Diff hygiene:** accumulated and worktree `git diff --check` — PASS.
-- Focused QuestRules TestEZ specifications, including legacy q14/q15 compatibility, were added but NOT RUN because no compatible runner is available. Roblox Studio, multiplayer, and DataStore/save-rejoin behavior remain unverified.
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-recovery208-finalqa.rbxl` — PASS.
+- **Diff hygiene:** `git diff --check` and `git diff --check 64c8bcf..HEAD` — PASS.
+- Focused TestEZ specifications were added but NOT RUN because no compatible runner is available. Roblox Studio, multiplayer, and DataStore/save-rejoin behavior remain unverified.
 
 ## Habitat path-style progression — 2026-12-02
 
