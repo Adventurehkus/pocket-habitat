@@ -11,13 +11,14 @@
 
 - Fixed manager module paths and deferred cyclic manager requires; added amount-aware gather/harvest tracking, furniture progress, aggregate discovery progress, friendship milestones, and favorite-toy-only play/play-multi progress and claims.
 - Planting and watering now refresh creature discovery after their server-authoritative state changes.
-- **Independent source review:** PASS; no remaining blockers.
-- **Independent source QA:** PASS; legacy generic play counters remain preserved but are not credited toward favorite-toy quests because the old counters cannot prove toy preference.
+- Existing saves active on q14/q15 without the compatibility marker retain their prior generic play progress and care counts through q15; new profiles still require favorite-toy progress. The server persists this migration state and clears it after q15.
+- **Independent source review:** PASS after repairing the active-quest compatibility finding; no remaining actionable findings.
+- **Independent source QA:** PASS for migration inference, claim behavior, server authority, and compatibility-state persistence. The focused specs do not directly exercise normalization/persistence.
 - **StyLua:** `stylua --check src` — PASS.
 - **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
-- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-run208-final.rbxl` — PASS.
-- **Diff hygiene:** `git diff --check` — PASS.
-- Focused QuestRules TestEZ specifications were added but NOT RUN because no compatible runner is available. Roblox Studio, multiplayer, and DataStore/save-rejoin behavior remain unverified.
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-recovery208-repaired.rbxl` — PASS.
+- **Diff hygiene:** accumulated and worktree `git diff --check` — PASS.
+- Focused QuestRules TestEZ specifications, including legacy q14/q15 compatibility, were added but NOT RUN because no compatible runner is available. Roblox Studio, multiplayer, and DataStore/save-rejoin behavior remain unverified.
 
 ## Habitat path-style progression — 2026-12-02
 

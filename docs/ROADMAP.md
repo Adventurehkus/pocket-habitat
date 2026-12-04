@@ -12,7 +12,7 @@ Status labels:
 ## Current snapshot — 2026-12-04
 
 **Estimated overall readiness: approximately 37% (directional).**
-**Recovery status: RESOLVED for Run #208 source-level findings after independent review, source QA, and deterministic checks; TestEZ and Roblox runtime QA remain unverified.**
+**Recovery status: RESOLVED for Run #208 source-level findings after independent review, source QA, and deterministic checks. Active q14/q15 saves retain legacy claim progress through q15; new profiles remain favorite-toy-only. TestEZ and Roblox runtime QA remain unverified.**
 **Vertical slice validation: Task QSA-101 passed source-level checks (Run #153). Seed-to-Plant-to-Creature lifecycle vertical slice verified at source level. Decorative Tile implementation vertical slice completed (Cycle 164). Creature Interaction Mechanics vertical slice completed (Cycle 195). Creature seasonal behavior variations integrated (Run 203).**
 Prior vertical slices remain at their recorded source-level status. The seasonal-event integration and Run 206 recovery findings received source repairs, final independent review and source QA, and passing deterministic checks on 2026-12-02. TestEZ, Roblox Studio, multiplayer, DataStore, and save/rejoin behavior remain unverified.
 
@@ -59,7 +59,7 @@ Acceptance:
 
 ## Current priority
 
-1. **Recovery status**: RESOLVED for source-level findings — Run 208 quest-progress notifications and their module wiring, amount accounting, special quest targets, and discovery refresh paths passed independent review, source QA, and deterministic checks. TestEZ and Roblox runtime QA remain unavailable. Task QSA-101 vertical slice achieved source-level pass in Run #153.
+1. **Recovery status**: RESOLVED for source-level findings — Run 208 quest-progress notifications and their module wiring, amount accounting, special quest targets, discovery refresh paths, and active q14/q15 compatibility passed independent review, source QA, and deterministic checks. TestEZ and Roblox runtime QA remain unavailable. Task QSA-101 vertical slice achieved source-level pass in Run #153.
 2. **Quest feature integration**: COMPLETE at source level — QUEST_MANAGER_CLAIM_QUEST handler implements all server-authority checks (ownership, interval, resource prerequisites, economy validation, creature discovery state, DataStore persistence). Quest→Creature discovery integration gap fixed (QuestManager now calls CreatureManager.checkDiscoveries after reward grant). Unit tests added for `QuestRules.tryClaim`.
 3. **Seed-to-Plant-to-Creature lifecycle vertical slice**: COMPLETE at source level — Full gameplay loop integration verified with server-authority checks across all managers.
 4. **Decorative Tile upgrade**: COMPLETE at source level.

@@ -72,6 +72,7 @@ local function makeDefaultSessionData(userId: number)
         questsCompleted = {},
         currentQuest = Constants.QUEST_ORDER[1],
         questProgress = {},
+        legacyPlayQuestCompatibility = false,
         creaturesDiscovered = {},
         creatures = {},
         furniture = {},
@@ -250,6 +251,12 @@ local function normalizeSessionData(
     local nextQuest = QuestRules.nextQuest(data.questsCompleted)
     if data.currentQuest ~= nextQuest then
         data.currentQuest = nextQuest
+    end
+    if data.legacyPlayQuestCompatibility == nil then
+        data.legacyPlayQuestCompatibility = data.currentQuest == "q14_playtime"
+            or data.currentQuest == "q15_toy_collector"
+    elseif type(data.legacyPlayQuestCompatibility) ~= "boolean" then
+        return nil, "Malformed legacy quest compatibility state"
     end
 
     if data.creaturesDiscovered == nil then
