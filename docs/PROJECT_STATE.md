@@ -11,6 +11,8 @@ The repository contains the foundation and substantial source implementations fo
 
 **Recovery status: RESOLVED for Run 208 source-level findings after independent review, source QA, and deterministic checks.** Quest progress notifications now cover amount-aware gathering/harvesting, planting/watering discovery refresh, upgrades, furniture purchases, discovery totals, friendship levels, and favorite-toy play quests. Successful gathering also refreshes creature discovery, and friendship quest progress/claims count only discovered creatures. Notifications cross discrete quarter milestones without repeat spam; item-specific quests require the exact target. Server-authoritative validation remains in the gameplay managers.
 
+**Habitat build failure recovery (2026-12-04):** Failed habitat construction now destroys partial world instances and returns its reserved grid slot. Server startup catches the failure, clears the initialization guard, releases the player session through the existing cleanup path, and safely stops that session. Independent review, source QA, and deterministic checks passed. The focused TestEZ spec was not run; Roblox lifecycle, multiplayer, and DataStore behavior remain unverified.
+
 Favorite-toy progress uses additive `favorite_play` quest-progress entries and only counts discovered creatures; both feed/play validators now match the persisted boolean discovery schema. New profiles do not credit generic `care.playCount` or `play:` data toward favorite-toy quests because those counters cannot establish toy preference. Legacy profiles retain compatibility before q14, migrate the greater of saved generic play progress and care play count once during q14/q15 normalization or claim, then clear compatibility; later generic play cannot advance either quest. The accumulated Run 208 diff passed independent review and source QA, plus deterministic checks. Focused TestEZ specs were added but not run. Roblox Studio, multiplayer, DataStore, and save/rejoin behavior remain unverified.
 
 The quest log now displays each quest's status and objective progress from server-synchronized player data using shared `QuestRules.getQuestProgress`; it remains informational and claims remain server-authoritative. The change passed independent review, independent source QA, and deterministic checks. Focused TestEZ specs were added but not run; Roblox UI behavior remains unverified.
@@ -176,7 +178,7 @@ Workflow fix committed to `main`: `95deaf2c4cb4117cd885342a5e49bc9a301369ad`. A 
 
 **Milestone 3 — Progression Integrity and Content (Source-Level):**
 - Run the focused QuestRules and PathStyleRules TestEZ specs when a compatible runner is available
-- Verify quest-log sync and path rendering in Roblox Studio; multiplayer, DataStore, and save/rejoin behavior remain unverified
+- Run the HabitatAllocation TestEZ spec and verify new-player habitat build failure handling, quest-log sync, and path rendering in Roblox Studio; multiplayer, DataStore, and save/rejoin behavior remain unverified
 - Maintain server-authority validation and player-data safety
 - Extend TestEZ specifications for new gameplay rules
 - Runtime verification remains blocked by environment; focus on source-level implementation and test coverage

@@ -7,6 +7,19 @@
 - A test file is not a passed test.
 - A workflow handoff or recovery checkpoint is not a validated development cycle.
 
+## Habitat allocation rollback — 2026-12-04
+
+- Habitat allocation now removes partially built instances and returns the reserved slot if world construction fails. `ServerMain` catches the failure, clears the initialization guard, and invokes player-session cleanup.
+- Added a TestEZ spec that injects a builder failure after creating a partial child, then checks cleanup and slot reuse.
+- **Project JSON:** `python -m json.tool default.project.json` — PASS.
+- **Rojo:** `rojo build default.project.json -o /tmp/pocket-habitat-habitat-rollback-final.rbxl` — PASS.
+- **StyLua:** `stylua --check src` — PASS.
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Diff hygiene:** `git diff --check` — PASS.
+- **Independent source review:** APPROVED; no significant issues found.
+- **Independent source QA:** PASS for rollback, slot reuse, and source-traced startup/session cleanup. The focused spec does not execute `ServerMain` or test session retries/player isolation.
+- TestEZ was NOT RUN because no compatible runner is available. Roblox Studio, multiplayer, DataStore, and save/rejoin behavior remain unverified.
+
 ## Quest log objective progress — 2026-12-04
 
 - The quest log now refreshes quest status and objective progress from server-synchronized player data. Shared `QuestRules.getQuestProgress` aligns item, discovery, upgrade, friendship, and favorite-play displays with their claim objectives.

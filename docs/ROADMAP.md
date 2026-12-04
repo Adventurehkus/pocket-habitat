@@ -20,6 +20,8 @@ Prior vertical slices remain at their recorded source-level status. The seasonal
 
 **Quest-log objective progress (2026-12-04):** The client quest log displays status and objective progress from synchronized data through shared quest rules. Independent review, source QA, and deterministic checks pass; TestEZ and Roblox UI/runtime behavior remain unverified.
 
+**Habitat allocation rollback (2026-12-04):** A failed `WorldBuilder.buildHabitat` now destroys partial instances and returns the grid slot; `ServerMain` catches the failure and enters player-session cleanup instead of leaving initialization stuck. Independent review, source QA, and deterministic checks pass. TestEZ and Roblox lifecycle, multiplayer, and persistence behavior remain unverified.
+
 ## Milestone 0 — Foundation
 **Status: COMPLETE.**
 
@@ -61,7 +63,7 @@ Acceptance:
 
 ## Current priority
 
-1. **Recovery status**: RESOLVED for source-level findings — Run 208 quest-progress notifications and module wiring, amount accounting, special quest targets, discovery refresh paths (including successful gathering), discovered-only friendship claims/progress, boolean creature discovery validation, and deferred q14/q15 legacy migration passed independent review, source QA, and deterministic checks. TestEZ and Roblox runtime QA remain unavailable. Task QSA-101 vertical slice achieved source-level pass in Run #153.
+1. **Recovery status**: RESOLVED for source-level findings — Run 208 quest-progress notifications and module wiring, amount accounting, special quest targets, discovery refresh paths (including successful gathering), discovered-only friendship claims/progress, boolean creature discovery validation, and deferred q14/q15 legacy migration passed independent review, source QA, and deterministic checks. The habitat-allocation failure rollback also passed independent source review, source QA, and deterministic checks; Roblox runtime and TestEZ remain unavailable. Task QSA-101 vertical slice achieved source-level pass in Run #153.
 2. **Quest feature integration**: COMPLETE at source level — QUEST_MANAGER_CLAIM_QUEST handler implements all server-authority checks (ownership, interval, resource prerequisites, economy validation, creature discovery state, DataStore persistence). Quest→Creature discovery integration gap fixed (QuestManager now calls CreatureManager.checkDiscoveries after reward grant). Unit tests added for `QuestRules.tryClaim`.
 3. **Seed-to-Plant-to-Creature lifecycle vertical slice**: COMPLETE at source level — Full gameplay loop integration verified with server-authority checks across all managers.
 4. **Decorative Tile upgrade**: COMPLETE at source level.

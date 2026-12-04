@@ -14,7 +14,7 @@ The project uses a compact Rojo mapping rather than the older proposed Systems/D
 
 - src/server/ServerMain.server.lua — server startup and player lifecycle orchestration.
 - src/server/CharacterSpawner.lua — post-load character spawn/restore and validated respawn requests.
-- src/server/HabitatManager.lua — per-server UserId-to-habitat-folder registry and allocation/removal helpers (not yet a complete spawn/restore lifecycle).
+- src/server/HabitatManager.lua — per-server UserId-to-habitat-folder registry and allocation/removal helpers; failed habitat builds roll back partial instances and return their reserved slot (not yet a complete spawn/restore lifecycle).
 - src/server/WorldBuilder.lua — provides `init()` for the ServerMain startup path and creates world instances beneath each supplied habitat folder.
 - src/server/ResourceManager.lua — resource node interactions and rewards.
 - src/server/PlantManager.lua — plot interactions, planting, watering, and harvesting.

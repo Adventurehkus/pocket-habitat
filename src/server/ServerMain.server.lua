@@ -65,7 +65,13 @@ local function onPlayerAdded(player: Player)
         return
     end
 
-    HabitatManager.allocateHabitat(player, sessionData)
+    local habitatAllocated, allocationError =
+        pcall(HabitatManager.allocateHabitat, player, sessionData)
+    if not habitatAllocated then
+        initializingPlayers[player] = nil
+        stopPlayerSession(player, tostring(allocationError))
+        return
+    end
     local habitat = HabitatManager.getHabitat(player)
     if habitat then
         CreatureManager.restoreCreatures(player, habitat, sessionData)

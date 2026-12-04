@@ -54,13 +54,20 @@ function HabitatManager.allocateHabitat(player: Player, sessionData: any?): Fold
     local offsetZ = gridZ * (slotSize + spacing)
 
     local habitat = Instance.new("Folder")
-    habitat.Name = "Habitat_" .. tostring(userId)
-    habitat:SetAttribute("BaseOffset", Vector3.new(offsetX, 0, offsetZ))
-    habitat:SetAttribute("SpawnPosition", Vector3.new(offsetX, 5, offsetZ))
-    habitat:SetAttribute("OwnerUserId", userId)
-    habitat.Parent = habitatsFolder
+    local built, buildError = pcall(function()
+        habitat.Name = "Habitat_" .. tostring(userId)
+        habitat:SetAttribute("BaseOffset", Vector3.new(offsetX, 0, offsetZ))
+        habitat:SetAttribute("SpawnPosition", Vector3.new(offsetX, 5, offsetZ))
+        habitat:SetAttribute("OwnerUserId", userId)
+        habitat.Parent = habitatsFolder
 
-    WorldBuilder.buildHabitat(habitat, player, sessionData)
+        WorldBuilder.buildHabitat(habitat, player, sessionData)
+    end)
+    if not built then
+        habitat:Destroy()
+        table.insert(availableSlots, slot)
+        error("Failed to build habitat for " .. tostring(userId) .. ": " .. tostring(buildError), 0)
+    end
 
     playerHabitats[userId] = habitat
     habitatSlots[userId] = slot
