@@ -476,7 +476,42 @@ function CreatureManager.checkDiscoveries(player: Player)
         local skip = false
 
         if not data.creaturesDiscovered[creatureId] then
-            if floraCount >= def.requiredFlora and waterTotal >= def.requiredWater then
+            -- Check for proximity-based discovery notifications
+            -- Only show when we've made meaningful progress toward the requirements
+            if
+                floraCount > 0
+                and waterTotal > 0
+                and (floraCount < def.requiredFlora or waterTotal < def.requiredWater)
+            then
+                local plantsNeeded = math.max(0, def.requiredFlora - floraCount)
+                local waterNeeded = math.max(0, def.requiredWater - waterTotal)
+
+                -- Build contextual notification with actionable guidance
+                local actions = {}
+                if plantsNeeded > 0 then
+                    table.insert(
+                        actions,
+                        plantsNeeded == 1 and "Plant one" or ("Plant " .. plantsNeeded)
+                    )
+                end
+                if waterNeeded > 0 then
+                    table.insert(
+                        actions,
+                        waterNeeded == 1 and "Water it" or ("Water " .. waterNeeded .. "x")
+                    )
+                end
+
+                -- Fire discovery-proximity notification to guide player
+                RemoteEvents.Notification:FireClient(
+                    player,
+                    "You're close to discovering! The "
+                        .. def.name
+                        .. " wants: "
+                        .. table.concat(actions, " and ")
+                )
+            end
+
+            if not skip and floraCount >= def.requiredFlora and waterTotal >= def.requiredWater then
                 if not validateCreature(creatureId) then
                     warn(
                         "Skipping creature discovery for malformed definition: "
