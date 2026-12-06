@@ -14,6 +14,19 @@ local function getQuestManager()
     return require(script.Parent:WaitForChild("QuestManager"))
 end
 
+-- Helper functions for creature management
+local function isFiniteNumber(value: any): boolean
+    return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function getItemName(resouceNodeId: string): string?
+    local def = Constants.RESOURCE_NODES[resouceNodeId]
+    if def then
+        return def.name
+    end
+    return resouceNodeId
+end
+
 -- Per-player creature registry: [UserId] -> { [creatureId] -> Model }
 local playerCreatures: { [number]: { [string]: Model } } = {}
 
@@ -991,6 +1004,133 @@ function CreatureManager.init()
     )
         return handleCreatureRemoval(player, creatureId, creatureModel)
     end
+end
+
+-- Register resource for nearby creature attraction (reserved for future enhancements)
+function CreatureManager.registerResourceAttract(nodeId: string, cooldownSeconds: number)
+    -- Placeholder for future resource clustering and attraction behavior
+    _ = nodeId
+    _ = cooldownSeconds
+end
+
+-- Handle resource-attracted feeding behavior
+function CreatureManager.handleResourceFeed(habitat: Folder, nodeId: string, readyAt: number): boolean
+    if not habitat or not habitat:IsDescendantOf(workspace) then
+        return false
+    end
+
+    if type(nodeId) ~= "string" or nodeId == "" then
+        return false
+    end
+
+    if not isFiniteNumber(readyAt) or readyAt < 0 or readyAt ~= readyAt or readyAt % 1 ~= 0 then
+        return false
+    end
+
+    -- Get resource position with this nodeId
+    local ResourceManager = require(script.Parent.Parent:WaitForChild("ResourceManager"))
+    local nodePosition = ResourceManager.getResourcePosition(nodeId)
+    if not nodePosition or type(nodePosition) ~= "Vector3" then
+        return false
+    end
+
+    -- Find creatures gathered within 6 studs of the resource
+    local foundCreatures = 0
+
+    for creatureId, model in pairs(playerCreatures or {}) do
+        if
+            model
+            and model:IsDescendantOf(habitat)
+            and model.PrimaryPart
+            and model:GetAttribute("CreatureId") == creatureId
+        then
+            local rootPart = model.PrimaryPart
+            local distance = (rootPart.Position - nodePosition).Magnitude
+
+            if distance <= 6 then
+                foundCreatures += 1
+
+                -- Try to feed this creature
+                local success, reason = pcall(function()
+                    return handleCreatureInteraction(
+                        nil, -- Resource-driven, not direct player interaction
+                        creatureId,
+                        model,
+                        "feed",
+                        nodeId
+                    )
+                end)
+
+                if success and not reason then
+                    -- Success visual feedback
+                    createFeedingEffect(rootPart, "item")
+
+                    local itemName = getItemName(nodeId)
+                    if itemName and itemName ~= nodeId then
+                        RemoteEvents.Notification:FireClient(
+                            nil, -- Can't determine player here
+                            "A nearby creature ate some " .. itemName .. "!"
+                        )
+                    end
+
+                    return true -- Only one creature feeds once per resource cycle
+                end
+            end
+        end
+    end
+
+    return foundCreatures > 0
+end
+
+-- Create feeding effect visualization
+function createFeedingEffect(target: BasePart, itemName: string)
+    local effect = Instance.new("ParticleEmitter")
+    effect.Color = ColorSequence.new(Color3.new(0.5, 1, 0.5))
+    effect.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.2),
+        NumberSequenceKeypoint.new(0.5, 0.8),
+        NumberSequenceKeypoint.new(1, 0),
+    })
+    effect.Lifetime = NumberRange.new(0.5)
+    effect.Rate = 20
+    effect.Speed = NumberRange.new(5, 10)
+    effect.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0),
+        NumberSequenceKeypoint.new(0.5, 0.5),
+        NumberSequenceKeypoint.new(1, 1),
+    })
+    effect.Parent = target
+
+    for _ = 1, 5 do
+        local part = Instance.new("Part")
+        part.Name = "FeedingEffect"
+        part.Size = Vector3.new(0.3, 0.3, 0.3)
+        part.Shape = Enum.PartType.Ball
+        part.Material = Enum.Material.SmoothPlastic
+        part.Color = Color3.new(0.5, 1, 0.5)
+        part.Anchored = true
+        part.CanCollide = false
+        part.Position = target.Position
+            + Vector3.new(math.random(-2, 2), math.random(-1, 2), math.random(-2, 2))
+        part.Parent = target
+
+        task.delay(0.5, function()
+            if part and part.Parent then
+                part.Anchored = false
+                part.Velocity =
+                    Vector3.new((math.random() - 0.5) * 10, 8, (math.random() - 0.5) * 10)
+                part.Parent = workspace
+
+                game:GetService("Debris"):AddItem(part, 0.5)
+            end
+        end)
+    end
+
+    task.delay(0.5, function()
+        if effect and effect.Parent then
+            effect.Parent = nil
+        end
+    end)
 end
 
 return CreatureManager

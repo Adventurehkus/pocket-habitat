@@ -126,6 +126,12 @@ function ResourceManager.init()
 
         getCreatureManager().checkDiscoveries(player)
 
+        -- Register resource for nearby creature attraction
+        getCreatureManager().registerResourceAttract(
+            nodeId,
+            Constants.RESOURCE_NODES[nodeId].cooldownSeconds
+        )
+
         if not QuestManager.checkAndNotifyProgress(player, "gather", rewardItem, rewardAmount) then
             warn("Failed to record gather quest progress for user " .. tostring(player.UserId))
         end
@@ -144,6 +150,31 @@ end
 
 function ResourceManager.removePlayer(player: Player)
     lastGatherRequestAt[player.UserId] = nil
+end
+
+-- Track resource positions for creature attraction: { nodeId -> position: Vector3 }
+local resourcePositions: { [string]: Vector3 } = {}
+
+function ResourceManager.trackResourcePosition(nodeId: string, position: Vector3)
+    if type(nodeId) ~= "string" or nodeId == "" then
+        warn("Invalid resource ID for position tracking: " .. tostring(nodeId))
+        return
+    end
+
+    if type(position) ~= "Vector3" then
+        warn("Invalid position for resource tracking: " .. tostring(position))
+        return
+    end
+
+    resourcePositions[nodeId] = position
+end
+
+function ResourceManager.getResourcePosition(nodeId: string): Vector3?
+    return resourcePositions[nodeId]
+end
+
+function ResourceManager.clearResourceTrackers()
+    clearTable(resourcePositions)
 end
 
 return ResourceManager

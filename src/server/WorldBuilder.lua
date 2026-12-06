@@ -609,6 +609,12 @@ function WorldBuilder.buildHabitat(folder: Folder, _owner: Player, sessionData: 
         )
     end
 
+    -- Register resource positions with ResourceManager for creature attraction
+    local ResourceManager = require(scriptParent:WaitForChild("ResourceManager"))
+    for _, node in ipairs(Constants.RESOURCE_NODES) do
+        ResourceManager.trackResourcePosition(node.name:lower(), node.position + baseOffset)
+    end
+
     -- Garden Plots with ProximityPrompts
     local plotsFolder = Instance.new("Folder")
     plotsFolder.Name = "GardenPlots"
