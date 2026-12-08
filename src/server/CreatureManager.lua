@@ -27,6 +27,30 @@ local function getItemName(resouceNodeId: string): string?
     return resouceNodeId
 end
 
+-- Helper function to immediately apply seasonal effects to a creature
+local function creatureManager_applySeasonalEffects(model: Model, humanoid: Humanoid)
+    local currentSeasonKey = SeasonalManager.getCurrentSeason()
+    local seasonalEffects = SeasonalManager.getCreatureSeasonalEffects(model.Parent)
+
+    -- Apply seasonal mood bonus
+    local currentMood = model:GetAttribute("BaseMood") or 0
+    local appliedMoodBonus = seasonalEffects.moodBonus
+    model:SetAttribute("Mood", math.clamp(currentMood + appliedMoodBonus, -100, 100))
+
+    -- Apply seasonal speed multiplier and jump intensity from creature's base stats
+    -- Retrieve base stats that were already stored in attributes
+    local baseSpeed = model:GetAttribute("BaseWalkSpeed")
+    local baseJumpPower = model:GetAttribute("BaseJumpPower")
+
+    if baseSpeed ~= nil and baseJumpPower ~= nil then
+        humanoid.WalkSpeed = math.clamp(baseSpeed * seasonalEffects.speedMultiplier, 0, 30)
+        humanoid.JumpPower = baseJumpPower * seasonalEffects.jumpMultiplier
+    end
+
+    -- Store base mood for future seasonal reapplication
+    model:SetAttribute("BaseMood", currentMood)
+end
+
 -- Per-player creature registry: [UserId] -> { [creatureId] -> Model }
 local playerCreatures: { [number]: { [string]: Model } } = {}
 
@@ -247,7 +271,7 @@ local function createCreatureModel(
     model:SetAttribute("CreatureId", creatureId)
     model:SetAttribute("OwnerUserId", ownerUserId)
     model:SetAttribute("Behavior", def.behavior.mode)
-    model:SetAttribute("Mood", 0) -- Initialize mood
+    model:SetAttribute("BaseMood", 0)
 
     local root = Instance.new("Part")
     root.Name = "HumanoidRootPart"
@@ -272,9 +296,22 @@ local function createCreatureModel(
     humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
     humanoid.Health = 100
     humanoid.MaxHealth = 100
-    humanoid.WalkSpeed = def.id == "bunny" and 8 or 6
-    humanoid.JumpPower = def.id == "bunny" and 25 or 15
     humanoid.Parent = model
+
+    -- Set base stats for each creature type
+    local baseSpeed, baseJumpPower
+    if creatureId == "bunny" then
+        baseSpeed = 8
+        baseJumpPower = 25
+    else
+        baseSpeed = 6
+        baseJumpPower = 15
+    end
+    humanoid.WalkSpeed = baseSpeed
+    humanoid.JumpPower = baseJumpPower
+    model:SetAttribute("BaseWalkSpeed", baseSpeed)
+    model:SetAttribute("BaseJumpPower", baseJumpPower)
+    model:SetAttribute("BaseMood", 0)
 
     if creatureId == "bunny" then
         -- Bunny: round body with ears
@@ -351,6 +388,7 @@ local function createCreatureModel(
         light.Parent = body
 
         humanoid.WalkSpeed = 6
+        model:SetAttribute("BaseWalkSpeed", 6)
     elseif creatureId == "leafling" then
         -- Leafling: small leafy creature
         body.Size = Vector3.new(1, 1.8, 1)
@@ -377,6 +415,8 @@ local function createCreatureModel(
 
         humanoid.WalkSpeed = 5
         humanoid.JumpPower = 12
+        model:SetAttribute("BaseWalkSpeed", 5)
+        model:SetAttribute("BaseJumpPower", 12)
     elseif creatureId == "tortoise" then
         -- Pebble Tortoise: slow, rocky shell
         body.Size = Vector3.new(2.5, 1.2, 2.5)
@@ -404,6 +444,8 @@ local function createCreatureModel(
 
         humanoid.WalkSpeed = 3
         humanoid.JumpPower = 8
+        model:SetAttribute("BaseWalkSpeed", 3)
+        model:SetAttribute("BaseJumpPower", 8)
     elseif creatureId == "finch" then
         -- Cloud Finch: small bird
         body.Size = Vector3.new(1, 0.8, 1)
@@ -432,6 +474,8 @@ local function createCreatureModel(
 
         humanoid.WalkSpeed = 4
         humanoid.JumpPower = 30
+        model:SetAttribute("BaseWalkSpeed", 4)
+        model:SetAttribute("BaseJumpPower", 30)
     end
 
     -- Add ProximityPrompt for interaction
@@ -455,6 +499,10 @@ local function createCreatureModel(
         creaturesFolder.Parent = habitat
     end
     model.Parent = creaturesFolder
+
+    -- Start idle behavior scoped to habitat
+    -- Immediately apply seasonal effects to ensure correct performance at spawn
+    creatureManager_applySeasonalEffects(model, humanoid)
 
     -- Start idle behavior scoped to habitat
     task.spawn(function()
@@ -601,6 +649,11 @@ function CreatureManager.restoreCreatures(player: Player, habitat: Folder, data:
             local spawnPos = baseOffset + Vector3.new(math.random(-10, 10), 3, math.random(-10, 10))
             local model = createCreatureModel(creatureId, spawnPos, habitat, player.UserId)
             if model then
+                -- Immediately apply seasonal effects to restored creatures
+                local humanoid = model:FindFirstChildOfClass("Humanoid")
+                if humanoid then
+                    creatureManager_applySeasonalEffects(model, humanoid)
+                end
                 playerCreatures[player.UserId][creatureId] = model
             end
         end
@@ -1014,7 +1067,11 @@ function CreatureManager.registerResourceAttract(nodeId: string, cooldownSeconds
 end
 
 -- Handle resource-attracted feeding behavior
-function CreatureManager.handleResourceFeed(habitat: Folder, nodeId: string, readyAt: number): boolean
+function CreatureManager.handleResourceFeed(
+    habitat: Folder,
+    nodeId: string,
+    readyAt: number
+): boolean
     if not habitat or not habitat:IsDescendantOf(workspace) then
         return false
     end
