@@ -140,6 +140,14 @@
 - **Independent QA at that checkpoint:** An initial source QA pass found stale cooldown assertions and those expectations were corrected; final source QA for the accumulated Run 206 diff is recorded above.
 - **TestEZ/Roblox runtime:** NOT RUN; no compatible TestEZ runner, Luau runtime, or Roblox Studio is available. Multiplayer and DataStore save/rejoin behavior remain unverified.
 
+## Table furniture interaction rewards (2026-12-09)
+
+- **Rojo:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS.
+- **StyLua:** `stylua --check src/shared/Constants.lua` — PASS.
+- **Selene:** `selene src/shared/Constants.lua` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Diff hygiene:** `git diff --check` — PASS.
+- **Gameplay improvement:** Added `interactionReward = { bells = 1, cooldownSeconds = 600 }` to the `table` furniture entry, completing the server-authoritative furniture reward system across all five basic furniture types. Seasonal decorations remain decorative-only, using `SeasonalDecorationsManager.handleInteraction` for event-based notification-style interactions without bells rewards. Server-authoritative checks include session validation, habitat ownership, proximate distance (12 studs), and player-specific 0.25-second request throttling. TestEZ and Roblox engine behavior remain unverified.
+
 ## Latest validation — Seasonal-event source follow-up (2026-12-02)
 
 - **Rojo:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS.

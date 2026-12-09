@@ -529,7 +529,12 @@ Constants.FURNITURE = {
         cost = 150,
         interactionReward = { bells = 1, cooldownSeconds = 600 },
     },
-    table = { id = "table", name = "Side Table", cost = 80 },
+    table = {
+        id = "table",
+        name = "Side Table",
+        cost = 80,
+        interactionReward = { bells = 1, cooldownSeconds = 600 },
+    },
     birdbath = {
         id = "birdbath",
         name = "Bird Bath",
