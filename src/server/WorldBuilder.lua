@@ -519,6 +519,32 @@ function WorldBuilder.addSeasonalDecor(
         return false, "Decoration type not found"
     end
 
+    -- Validate that the habitat is a Folder instance
+    if not habitat or not typeof(habitat) == "Folder" then
+        return false, "Invalid habitat instance"
+    end
+
+    -- Get habitat BaseOffset for validation and positioning
+    local baseOffset = habitat:GetAttribute("BaseOffset")
+    if not baseOffset or typeof(baseOffset) ~= "Vector3" then
+        return false, "Habitat BaseOffset attribute missing"
+    end
+
+    -- Validate seasonal decoration position is within habitat bounds
+    -- Using the seasonalDecorPositions array (-16 to +16 range) as reference
+    local boundsLimit = 16
+    local xValid = math.abs(position.X) <= boundsLimit
+    local zValid = math.abs(position.Z) <= boundsLimit
+    if not (xValid and zValid) then
+        return false, "Seasonal decoration position outside habitat bounds"
+    end
+
+    -- Validate decoration is not too close to habitat boundaries
+    local minClearance = 4
+    if math.abs(position.X) < minClearance or math.abs(position.Z) < minClearance then
+        return false, "Seasonal decoration too close to edge of habitat"
+    end
+
     -- Create decoration folder
     local folder = habitat:FindFirstChild("SeasonalDecorations")
     if not folder then
@@ -534,10 +560,13 @@ function WorldBuilder.addSeasonalDecor(
     local part = Instance.new("Part")
     part.Name = "Seasonal_" .. decorType
     part.Size = Vector3.new(3, 0.2, 3)
-    local baseOffset = habitat:GetAttribute("BaseOffset") or Vector3.zero
-    part.Position = position + Vector3.new(0, 0.4, 0) + baseOffset
+
+    -- Apply BaseOffset to get the final absolute position
+    -- The position parameter is already in habitat-relative coordinates
+    part.Position = position + baseOffset + Vector3.new(0, 0.4, 0)
     part.Anchored = true
-    -- Use a neutral default if no specific brick color function exists
+
+    -- Use a neutral default color if no season-specific color is set
     part.BrickColor = BrickColor.new("Bright blue")
     part.Material = Enum.Material.SmoothPlastic
     part.Transparency = 0

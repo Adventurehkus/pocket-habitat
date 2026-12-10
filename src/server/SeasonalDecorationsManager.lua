@@ -47,16 +47,28 @@ function SeasonalDecorationsManager.handlePurchase(
         return false, "Not enough Bells"
     end
 
-    -- Get player habitat
+    -- Get and verify player habitat owner-scoping
     local habitat = HabitatManager.getHabitat(player)
     if not habitat then
         return false, "Player habitat not found"
     end
 
-    -- Generate unique position (random offset within habitat bounds)
+    -- Verify habitat ownership
+    local habitatOwner = habitat:GetAttribute("OwnerUserId")
+    if not habitatOwner or typeof(habitatOwner) ~= "number" or habitatOwner ~= player.UserId then
+        return false, "Habitat ownership mismatch"
+    end
+
+    -- Verify habitat has required BaseOffset for valid positioning
+    local baseOffset = habitat:GetAttribute("BaseOffset")
+    if not baseOffset or typeof(baseOffset) ~= "Vector3" then
+        return false, "Invalid habitat configuration"
+    end
+
+    -- Generate valid placement position within habitat bounds
     local position = WorldBuilder.generateSeasonalDecorPosition(habitat, decorType)
     if not position then
-        return false, "Unable to find placement location"
+        return false, "Unable to find valid placement location within bounds"
     end
 
     -- Create decoration instance
@@ -128,7 +140,13 @@ function SeasonalDecorationsManager.handleInteraction(
 
     local habitat = HabitatManager.getHabitat(player)
     if not habitat then
-        return false, "Habitat not found"
+        return false, "Habitat ownership mismatch"
+    end
+
+    -- Validate habitat ownership for interaction
+    local habitatOwner = habitat:GetAttribute("OwnerUserId")
+    if not habitatOwner or typeof(habitatOwner) ~= "number" or habitatOwner ~= player.UserId then
+        return false, "Habitat ownership mismatch"
     end
 
     local playerCharacter = player.Character

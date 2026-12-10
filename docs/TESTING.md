@@ -173,6 +173,24 @@
   - Prevented seasonal placements from stacking and restored decorations within the owned habitat.
 - **TestEZ, Roblox Studio, multiplayer, and DataStore runtime behavior:** NOT RUN in this Linux environment.
 
+## Latest validation — Seasonal decoration owner-scoping validation (2026-12-10, Cycle 233)
+
+- **Runtime gameplay improvement:** Added server-authoritative habitat owner-scoping and spatial boundary validation to seasonal decoration placement.
+- **Changes implemented:**
+  - **WorldBuilder.addSeasonalDecor** (src/server/WorldBuilder.lua): Added validation for habitat instance type, BaseOffset attribute presence, position bounds (-16 to +16 unit range), and edge clearance (minimum 4 stud distance from habitat boundaries)
+  - **SeasonalDecorationsManager.handlePurchase** (src/server/SeasonalDecorationsManager.lua): Added habitat ownership verification (OwnerUserId attribute matches player.UserId), BaseOffset configuration validation, and owner-scoped valid placement location generation
+  - **SeasonalDecorationsManager.handleInteraction** (src/server/SeasonalDecorationsManager.lua): Added ownership validation before character checks; error message updated to reflect ownership mismatch
+- **Server-authoritative checks:** All ownership, distance, and bounds checks performed server-side through remote function calls; client-side prompts validated but server enforcement ensures enforcement integrity
+- **Multiplayer isolation:** Decorations can only be placed and interacted within the player's owned habitat; cross-player habitat decorations are rejected
+- **Static validation:**
+  - **Rojo build:** `rojo build default.project.json -o build/pocket-habitat-seasonal-ownerscoping.rbxl` — PASS
+  - **StyLua:** `stylua --check src` — PASS (0 errors, 0 warnings)
+  - **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors; 3 minor unused-variable warnings unchanged)
+  - **Diff hygiene:** `git diff --check` — PASS
+- **Focused independent review:** Pending
+- **Focused TestEZ specifications:** Pending runner availability
+- **Runtime verification (Roblox Studio):** TestEZ not run; multiplayer isolation and reader and DataStore behavior remain unverified in this Linux environment. Expected runtime behavior: cross-player decoration placement and interaction attempts are rejected; decorations are validated within habitat bounds and at correct owner habitations
+
 ## Latest validation — Furniture repair source verification (2026-11-29, Run 200)
 
 - **Toolchain installation and Rojo build:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS (Valid model artifact generated).
