@@ -322,7 +322,7 @@ local function handleInteraction(
     end
 
     local distance = (rootPart.Position - plotInstance.Position).Magnitude
-    if distance > 25 then
+    if distance > 12 then
         return false, "Too far away from plot"
     end
 
