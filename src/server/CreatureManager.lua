@@ -818,6 +818,11 @@ local function handleCreatureInteraction(
         )
     end
 
+    -- Record creature vitality progress for vitality-themed quests
+    if not questManager.checkVitalityProgress(player, def.id) then
+        warn("Failed to record creature vitality progress for user " .. tostring(player.UserId))
+    end
+
     -- Update mood based on interaction
     local currentMood = creatureModel:GetAttribute("Mood") or 0
     local moodChange = 0

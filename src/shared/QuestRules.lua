@@ -21,6 +21,8 @@ local validTargets = table.freeze({
     play_multi = true,
     favorite_play = true,
     furniture = true,
+    vitality = true,
+    vitality_multi = true,
 })
 QuestRules.validTargets = validTargets
 
@@ -80,6 +82,9 @@ local function isValidProgressValue(targetType: string, targetId: string?, value
     end
     if targetType == "play" or targetType == "play_multi" or targetType == "favorite_play" then
         return value <= 100 -- Reasonable cap for play actions
+    end
+    if targetType == "vitality" or targetType == "vitality_multi" then
+        return value <= 100 -- Vitality is tracked in percentages
     end
     return true
 end
@@ -341,6 +346,52 @@ function QuestRules.getQuestProgress(data: any, questId: any): number?
             end
         end
         return math.min(highestProgress, questDef.targetCount)
+    elseif targetType == "vitality" then
+        if type(data.creatures) ~= "table" or type(data.creaturesDiscovered) ~= "table" then
+            return nil
+        end
+
+        local maxVitality = 0
+        for creatureId, isDiscovered in pairs(data.creaturesDiscovered) do
+            if isDiscovered == true and Constants.CREATURES[creatureId] ~= nil then
+                local creature = data.creatures[creatureId]
+                if type(creature) == "table" and creature.vitality then
+                    local wellbeing = creature.vitality.wellbeing or 0
+                    local hydration = creature.vitality.hydration or 0
+                    local health = creature.vitality.healthPercent or 0
+
+                    local maxCritterVitality = math.max(wellbeing, health, hydration)
+                    maxVitality = math.max(maxVitality, maxCritterVitality)
+                end
+            end
+        end
+        if not isInteger(questDef.targetCount, false) then
+            return nil
+        end
+        return math.min(math.floor(maxVitality), questDef.targetCount)
+    elseif targetType == "vitality_multi" then
+        if type(data.creatures) ~= "table" or type(data.creaturesDiscovered) ~= "table" then
+            return nil
+        end
+
+        local healthyCreatures = 0
+        for creatureId, isDiscovered in pairs(data.creaturesDiscovered) do
+            if isDiscovered == true and Constants.CREATURES[creatureId] ~= nil then
+                local creature = data.creatures[creatureId]
+                if type(creature) == "table" and creature.vitality then
+                    local wellbeing = creature.vitality.wellbeing or 0
+                    local health = creature.vitality.healthPercent or 0
+
+                    if health >= 50 and wellbeing >= 40 then
+                        healthyCreatures += 1
+                    end
+                end
+            end
+        end
+        if not isInteger(questDef.targetCount, false) then
+            return nil
+        end
+        return math.min(healthyCreatures, questDef.targetCount)
     elseif targetType == "play_multi" then
         if
             type(data.creaturesDiscovered) ~= "table"
@@ -493,6 +544,11 @@ function QuestRules.isComplete(progress: any, questDef: any): boolean
         return true -- Delegate to tryClaim for actual validation
     end
 
+    if questDef.targetType == "vitality" or questDef.targetType == "vitality_multi" then
+        -- For vitality quests, validation will be processed in tryClaim where we have player data
+        return true -- Delegate to tryClaim
+    end
+
     local current = QuestRules.getProgress(progress, questDef.targetType, questDef.targetItemId)
     return current ~= nil and current >= questDef.targetCount
 end
@@ -583,6 +639,48 @@ function QuestRules.tryClaim(data: any, questId: any): (boolean, string?)
             return false, err or "Invalid friendship data"
         end
         completed = count >= questDef.targetCount
+    elseif questDef.targetType == "vitality" then
+        -- Check if any creature has reached the target vitality percentage
+        local targetPercent = questDef.targetCount
+        local hasVitality = false
+        for creatureId, discovered in pairs(data.creaturesDiscovered) do
+            if discovered == true and Constants.CREATURES[creatureId] ~= nil then
+                local creature = data.creatures[creatureId]
+                if type(creature) == "table" and creature.vitality then
+                    local maxVitality = math.max(
+                        creature.vitality.wellbeing or 0,
+                        creature.vitality.hydration or 0,
+                        creature.vitality.healthPercent or 0
+                    )
+                    if maxVitality >= targetPercent then
+                        hasVitality = true
+                        break
+                    end
+                end
+            end
+        end
+        completed = hasVitality
+    elseif questDef.targetType == "vitality_multi" then
+        -- Check if targetCount creatures have healthy vitality (health >= 50%, wellbeing >= 40%)
+        local maxForMulti = questDef.targetCount
+        local healthyCreatures = 0
+        for creatureId, discovered in pairs(data.creaturesDiscovered) do
+            if discovered == true and Constants.CREATURES[creatureId] ~= nil then
+                local creature = data.creatures[creatureId]
+                if type(creature) == "table" and creature.vitality then
+                    local wellbeing = creature.vitality.wellbeing or 0
+                    local health = creature.vitality.healthPercent or 0
+
+                    if health >= 50 and wellbeing >= 40 then
+                        healthyCreatures += 1
+                        if healthyCreatures >= maxForMulti then
+                            break
+                        end
+                    end
+                end
+            end
+        end
+        completed = healthyCreatures >= maxForMulti
     elseif questDef.targetType == "play" then
         local targetCount = questDef.targetCount
         local count = QuestRules.getCreatureCountAtProgress(data, "favorite_play", targetCount)

@@ -56,6 +56,38 @@ local function getNotificationProgress(
         return QuestRules.getProgress(data.questProgress, "favorite_play", targetId)
     elseif targetType == "play_multi" then
         return QuestRules.getCreatureCountAtProgress(data, "favorite_play", questDef.targetCount)
+    elseif targetType == "vitality" then
+        local maxVitality = 0
+        for creatureId in pairs(data.creatures) do
+            if data.creaturesDiscovered[creatureId] == true then
+                local creature = data.creatures[creatureId]
+                if type(creature) == "table" and creature.vitality then
+                    local wellbeing = creature.vitality.wellbeing or 0
+                    local hydration = creature.vitality.hydration or 0
+                    local health = creature.vitality.healthPercent or 0
+
+                    local maxCritterVitality = math.max(wellbeing, health, hydration)
+                    maxVitality = math.max(maxVitality, maxCritterVitality)
+                end
+            end
+        end
+        return math.floor(maxVitality)
+    elseif targetType == "vitality_multi" then
+        local healthyCreatures = 0
+        for creatureId in pairs(data.creatures) do
+            if data.creaturesDiscovered[creatureId] == true then
+                local creature = data.creatures[creatureId]
+                if type(creature) == "table" and creature.vitality then
+                    local wellbeing = creature.vitality.wellbeing or 0
+                    local health = creature.vitality.healthPercent or 0
+
+                    if health >= 50 and wellbeing >= 40 then
+                        healthyCreatures += 1
+                    end
+                end
+            end
+        end
+        return healthyCreatures
     end
 
     local progressTargetId = targetId
@@ -248,6 +280,65 @@ function QuestManager.notifyProgress(
     end
 
     sendProgressNotification(player, data, targetType, targetId, previousProgress)
+    return true
+end
+
+-- Checks and records creature vitality progress for relevant quests.
+function QuestManager.checkVitalityProgress(player: Player, creatureId: string): boolean
+    local data = DataStoreManager.getSession(player)
+    if not data then
+        return false
+    end
+
+    -- Only track vitality progress if the creature is discovered
+    if data.creaturesDiscovered[creatureId] ~= true then
+        return true
+    end
+
+    local creature = data.creatures[creatureId]
+    if type(creature) ~= "table" or not creature.vitality then
+        return true
+    end
+
+    -- Determine if current quest requires vitality progress
+    local currentQuest = data.currentQuest
+    local questDef = if currentQuest then Constants.QUESTS[currentQuest] else nil
+    local currentTargetType = if questDef
+            and (questDef.targetType == "vitality" or questDef.targetType == "vitality_multi")
+        then questDef.targetType
+        else nil
+
+    if not currentTargetType then
+        return true
+    end
+
+    -- Calculate current vitality for this creature
+    local wellbeing = creature.vitality.wellbeing or 0
+    local health = creature.vitality.healthPercent or 0
+    local hydration = creature.vitality.hydration or 0
+
+    -- Determine previous progress for this creature
+    local creatureProgress = if currentTargetType == "vitality" then health else 0
+
+    local previousProgress = if currentTargetType == "vitality_multi" then 0 else creatureProgress
+
+    -- Record progress for this specific creature
+    local key = currentTargetType .. ":" .. creatureId
+    QuestRules.recordProgress(data.questProgress, currentTargetType, creatureId, 1)
+
+    -- For vitality, we track the maximum vitality reached for this creature
+    if currentTargetType == "vitality" then
+        local currentMax = math.max(wellbeing, health, hydration)
+        local previousKey = "previous_vitality:" .. creatureId
+
+        QuestRules.setProgress(data.questProgress, currentTargetType, creatureId, currentMax)
+        data[previousKey] = previousProgress
+    end
+
+    -- Send notifications if quest is active
+    sendProgressNotification(player, data, currentTargetType, creatureId, previousProgress)
+
+    RemoteEvents.SyncData:FireClient(player, data)
     return true
 end
 
