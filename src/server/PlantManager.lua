@@ -36,6 +36,78 @@ local function getPlotPosition(plotIndex: number): Vector3
     return PLOT_POSITIONS[plotIndex] or Vector3.new(0, 0.2, 0)
 end
 
+local function batchPlantSeedsImpl(
+    player: Player,
+    data: any,
+    seedId: string,
+    plotIndices: {number},
+    habitat: Folder
+)
+    local results = {}
+    local plantCount = 0
+
+    local plantDef = PlantRules.getPlantDef(seedId)
+    if not plantDef then
+        for _, plotIndex in pairs(plotIndices) do
+            results[plotIndex] = {false, 0}
+        end
+        return results, "Seed not available"
+    end
+
+    -- Remove seeds
+    local removeSuccess = EconomyManager.removeItem(player, seedId, #plotIndices)
+    if not removeSuccess then
+        for _, plotIndex in pairs(plotIndices) do
+            results[plotIndex] = {false, 0}
+        end
+        return results, "Inventory check failed"
+    end
+
+    -- Plant per plot
+    local plotIndicesCopy = table.clone(plotIndices)
+    for plotIndex, plot in pairs(data.plots) do
+        if #plotIndicesCopy > 0 then
+            local index = table.remove(plotIndicesCopy, 1)
+            if not index then
+                break
+            end
+
+            if index == plotIndex and plot.seedId == nil then
+                plot.seedId = seedId
+                plot.plantedTime = os.time()
+                plot.waterCount = 0
+                plot.stage = 1
+
+                if habitat then
+                    WorldBuilder.updatePlotVisual(habitat, plot, plotIndex)
+                end
+
+                scheduleMaturity(player, data, plot, plotIndex, habitat)
+
+                if not QuestManager.checkAndNotifyProgress(player, "plant", seedId) then
+                    warn("Failed to record planting quest progress for user " .. tostring(player.UserId))
+                end
+
+                CreatureManager.checkDiscoveries(player)
+                plantCount = plantCount + 1
+
+                results[plotIndex] = {true, 1}
+            else
+                results[plotIndex] = {false, 0}
+            end
+        end
+    end
+
+    -- Notify player
+    if plantCount > 0 then
+        local message = "Planted " .. plantCount .. " " .. plantDef.name .. "!"
+        RemoteEvents.SyncData:FireClient(player, data)
+        RemoteEvents.Notification:FireClient(player, message)
+    end
+
+    return results, nil
+end
+
 local function syncAndNotify(player: Player, data: any, message: string)
     RemoteEvents.SyncData:FireClient(player, data)
     RemoteEvents.Notification:FireClient(player, message)
@@ -395,6 +467,64 @@ function PlantManager.removePlayer(player: Player)
     lastPlantRequestAt[player.UserId] = nil
     maturityGenerations[player] = nil
     maturityCancelledPlayers[player] = nil
+end
+
+function PlantManager.batchPlant(
+    player: Player,
+    data: any,
+    seedId: string,
+    plotIndices: {number},
+    habitat: Folder
+)
+    if typeof(player) ~= "Instance" or not player:IsA("Player") then
+        return nil, "Invalid player"
+    end
+
+    local habitatFinal = habitat or HabitatManager.getHabitat(player)
+    if not habitatFinal then
+        return nil, "Player habitat not found"
+    end
+
+    -- Validate plots
+    local results: any = {}
+    local anyValid = false
+
+    if
+        type(data) ~= "table"
+        or type(data.plots) ~= "table"
+        or type(data.inventory) ~= "table"
+    then
+        for _, plotIndex in pairs(plotIndices) do
+            results[plotIndex] = {false, 0}
+        end
+        return results, "Invalid player data"
+    end
+
+    for _, plotIndex in pairs(plotIndices) do
+        if type(plotIndex) ~= "number" or plotIndex < 1 then
+            results[plotIndex] = {false, 0}
+        elseif not data.plots[plotIndex] then
+            results[plotIndex] = {false, 0}
+        elseif data.plots[plotIndex].seedId ~= nil then
+            results[plotIndex] = {false, 0}
+        elseif not PlantRules.getPlantDef(seedId) then
+            results[plotIndex] = {false, 0}
+        elseif
+            type(data.inventory[seedId]) ~= "number"
+            or data.inventory[seedId] < 1
+        then
+            results[plotIndex] = {false, 0}
+        else
+            results[plotIndex] = {true, 1}
+            anyValid = true
+        end
+    end
+
+    if not anyValid then
+        return nil, "No valid plots for batch planting"
+    end
+
+    return batchPlantSeedsImpl(player, data, seedId, plotIndices, habitatFinal)
 end
 
 return PlantManager
