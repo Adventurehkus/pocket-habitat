@@ -40,7 +40,7 @@ local function batchPlantSeedsImpl(
     player: Player,
     data: any,
     seedId: string,
-    plotIndices: {number},
+    plotIndices: { number },
     habitat: Folder
 )
     local results = {}
@@ -49,7 +49,7 @@ local function batchPlantSeedsImpl(
     local plantDef = PlantRules.getPlantDef(seedId)
     if not plantDef then
         for _, plotIndex in pairs(plotIndices) do
-            results[plotIndex] = {false, 0}
+            results[plotIndex] = { false, 0 }
         end
         return results, "Seed not available"
     end
@@ -58,7 +58,7 @@ local function batchPlantSeedsImpl(
     local removeSuccess = EconomyManager.removeItem(player, seedId, #plotIndices)
     if not removeSuccess then
         for _, plotIndex in pairs(plotIndices) do
-            results[plotIndex] = {false, 0}
+            results[plotIndex] = { false, 0 }
         end
         return results, "Inventory check failed"
     end
@@ -85,15 +85,18 @@ local function batchPlantSeedsImpl(
                 scheduleMaturity(player, data, plot, plotIndex, habitat)
 
                 if not QuestManager.checkAndNotifyProgress(player, "plant", seedId) then
-                    warn("Failed to record planting quest progress for user " .. tostring(player.UserId))
+                    warn(
+                        "Failed to record planting quest progress for user "
+                            .. tostring(player.UserId)
+                    )
                 end
 
                 CreatureManager.checkDiscoveries(player)
                 plantCount = plantCount + 1
 
-                results[plotIndex] = {true, 1}
+                results[plotIndex] = { true, 1 }
             else
-                results[plotIndex] = {false, 0}
+                results[plotIndex] = { false, 0 }
             end
         end
     end
@@ -473,7 +476,7 @@ function PlantManager.batchPlant(
     player: Player,
     data: any,
     seedId: string,
-    plotIndices: {number},
+    plotIndices: { number },
     habitat: Folder
 )
     if typeof(player) ~= "Instance" or not player:IsA("Player") then
@@ -489,33 +492,26 @@ function PlantManager.batchPlant(
     local results: any = {}
     local anyValid = false
 
-    if
-        type(data) ~= "table"
-        or type(data.plots) ~= "table"
-        or type(data.inventory) ~= "table"
-    then
+    if type(data) ~= "table" or type(data.plots) ~= "table" or type(data.inventory) ~= "table" then
         for _, plotIndex in pairs(plotIndices) do
-            results[plotIndex] = {false, 0}
+            results[plotIndex] = { false, 0 }
         end
         return results, "Invalid player data"
     end
 
     for _, plotIndex in pairs(plotIndices) do
         if type(plotIndex) ~= "number" or plotIndex < 1 then
-            results[plotIndex] = {false, 0}
+            results[plotIndex] = { false, 0 }
         elseif not data.plots[plotIndex] then
-            results[plotIndex] = {false, 0}
+            results[plotIndex] = { false, 0 }
         elseif data.plots[plotIndex].seedId ~= nil then
-            results[plotIndex] = {false, 0}
+            results[plotIndex] = { false, 0 }
         elseif not PlantRules.getPlantDef(seedId) then
-            results[plotIndex] = {false, 0}
-        elseif
-            type(data.inventory[seedId]) ~= "number"
-            or data.inventory[seedId] < 1
-        then
-            results[plotIndex] = {false, 0}
+            results[plotIndex] = { false, 0 }
+        elseif type(data.inventory[seedId]) ~= "number" or data.inventory[seedId] < 1 then
+            results[plotIndex] = { false, 0 }
         else
-            results[plotIndex] = {true, 1}
+            results[plotIndex] = { true, 1 }
             anyValid = true
         end
     end

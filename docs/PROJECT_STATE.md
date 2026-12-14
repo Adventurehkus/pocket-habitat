@@ -11,6 +11,8 @@ The repository contains the foundation and substantial source implementations fo
 
 **Timed plant maturation (2026-12-04):** Fully watered plants now transition to mature visuals at their server-authoritative growth deadline, with a harvest-ready notification and data sync. Watering after the deadline matures a plant immediately; saved plots schedule the remaining maturity transition after habitat restoration. Delayed callbacks are bound to the active player session and registered habitat, cancelled at cleanup, and invalidated on harvest/replant. Independent review and source QA passed, as did JSON validation, Rojo, StyLua, Selene, and diff checks. Focused TestEZ specs were added but not run; Roblox lifecycle, multiplayer, and persistence behavior remain unverified.
 
+**Event creature validation and seasonal integration (2026-12-14):** Event creatures now properly store base stats (WalkSpeed, JumpPower, Mood) and apply seasonal effects dynamically during event behavior loops. Added `validateEventCreature` function leveraging CreatureManager's validation for consistency. Server-authoritative seasonal effect application matches non-event creature behavior. Improved event creature lifecycle integration. Static validation passes (StyLua, Selene, Rojo build, git diff --check). Roblox runtime verification pending (TestEZ not executable in current environment).
+
 **Recovery status: RESOLVED for Run 208 source-level findings and the Run 209 late-initialization cleanup issue after independent review, source QA, and deterministic checks.** Quest progress notifications now cover amount-aware gathering/harvesting, planting/watering discovery refresh, upgrades, furniture purchases, discovery totals, friendship levels, and favorite-toy play quests. Successful gathering also refreshes creature discovery, and friendship quest progress/claims count only discovered creatures. Notifications cross discrete quarter milestones without repeat spam; item-specific quests require the exact target. Server-authoritative validation remains in the gameplay managers.
 
 **Plant interaction distance validation (2026-12-11):** Server-side plot interaction distance adjusted from 25 to 12 studs to match ProximityPrompt.MaxActivationDistance for consistency across furniture, garden plots, and resource nodes. Fixes potential discrepancy where server validation would accept interactions beyond the client-side 12-stud prompt radius. Passing independent review and deterministic checks.
@@ -151,6 +153,15 @@ The attached independent review (`opencode-review-8.log`) furniture findings wer
   - 20 new TestEZ specifications for extended interactions
 - Static verification PASS (`stylua`, `selene`, `rojo`, `git diff --check`).
 - Roadmap status: Milestone 3 creature interaction mechanics COMPLETE; Runtime verification blocked by environment.
+
+**Cycle 7 — Event Creature Seasonal Integration (Run 248) — 2026-12-14:**
+- Integrated runtime gameplay improvement: Event creatures now properly store base stats and apply seasonal effects dynamically
+- Event creature validation function added leveraging CreatureManager's validation logic
+- `createEventCreatureModel` stores BaseWalkSpeed, BaseJumpPower, and BaseMood as attributes for seasonal reapplication
+- `eventCreatureIdleBehavior` detects season changes and applies seasonal multipliers (speed, jump, mood) to all event creatures
+- Server-authoritative checks preserved across seasonal application
+- Validation: StyLua PASS, Selene PASS (pre-existing warnings), Rojo build PASS, git diff PASS
+- Runtime boundaries: TestEZ not run; Roblox Studio, multiplayer, DataStore behavior remain unverified
 
 ---
 

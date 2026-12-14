@@ -17,6 +17,18 @@ local SeasonalEventRules =
 
 local SeasonalEventManager = {}
 
+-- Validate event creature definition using CreatureManager's validation
+local function validateEventCreature(creatureId: string): boolean
+    -- Use CreatureManager's validation for consistency
+    local CreatureManager = require(script.Parent:WaitForChild("CreatureManager"))
+
+    if type(CreatureManager.validateCreature) == "function" then
+        return CreatureManager.validateCreature(creatureId) ~= false
+    else
+        return Constants.CREATURES[creatureId] ~= nil
+    end
+end
+
 -- Active event tracking
 local activeEvents: { [string]: { event: any, startTime: number, endTime: number } } = {}
 local notifiedEvents: { [string]: { [number]: boolean } } = {}
@@ -456,8 +468,20 @@ function SeasonalEventManager.createEventCreatureModel(
     humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
     humanoid.Health = 100
     humanoid.MaxHealth = 100
-    humanoid.WalkSpeed = def.id == "bunny" and 8 or 6
-    humanoid.JumpPower = def.id == "bunny" and 25 or 15
+
+    -- Set base speed and jump values, store for seasonal effects
+    local baseSpeed = 6
+    local baseJumpPower = 15
+    if creatureId == "bunny" then
+        baseSpeed = 8
+        baseJumpPower = 25
+    end
+
+    humanoid.WalkSpeed = baseSpeed
+    humanoid.JumpPower = baseJumpPower
+    model:SetAttribute("BaseWalkSpeed", baseSpeed)
+    model:SetAttribute("BaseJumpPower", baseJumpPower)
+    model:SetAttribute("BaseMood", 50)
     humanoid.Parent = model
 
     -- Apply event visual flair
@@ -552,6 +576,9 @@ function SeasonalEventManager.eventCreatureIdleBehavior(
 )
     local behavior = Constants.CREATURES[creatureId].behavior
     local lastMoveTime = 0
+    local appliedSeasonKey: string? = nil
+    local appliedMoodBonus = 0
+    local baseMood = model:GetAttribute("Mood") or 0
     local minBound, maxBound = CreatureManager.getHabitatBounds(habitat)
     local moveInterval = behavior.moveInterval
 
@@ -571,6 +598,27 @@ function SeasonalEventManager.eventCreatureIdleBehavior(
             -- Event ended, remove creature
             model:Destroy()
             break
+        end
+
+        -- Apply seasonal effects whenever the current season changes
+        local currentSeasonKey = SeasonalManager.getCurrentSeason()
+        if currentSeasonKey ~= appliedSeasonKey then
+            appliedSeasonKey = currentSeasonKey
+            local seasonalEffects = SeasonalManager.getCreatureSeasonalEffects(habitat)
+
+            -- Apply seasonal mood bonus from the creature's base mood
+            baseMood = baseMood - appliedMoodBonus
+            appliedMoodBonus = seasonalEffects.moodBonus
+            model:SetAttribute("Mood", math.clamp(baseMood + appliedMoodBonus, -100, 100))
+
+            -- Retrieve base stats stored in attributes
+            local baseSpeed = model:GetAttribute("BaseWalkSpeed")
+            local baseJumpPower = model:GetAttribute("BaseJumpPower")
+
+            if baseSpeed and baseJumpPower then
+                humanoid.WalkSpeed = math.clamp(baseSpeed * seasonalEffects.speedMultiplier, 0, 30)
+                humanoid.JumpPower = baseJumpPower * seasonalEffects.jumpMultiplier
+            end
         end
 
         local now = os.time()
