@@ -17,18 +17,6 @@ local SeasonalEventRules =
 
 local SeasonalEventManager = {}
 
--- Validate event creature definition using CreatureManager's validation
-local function validateEventCreature(creatureId: string): boolean
-    -- Use CreatureManager's validation for consistency
-    local CreatureManager = require(script.Parent:WaitForChild("CreatureManager"))
-
-    if type(CreatureManager.validateCreature) == "function" then
-        return CreatureManager.validateCreature(creatureId) ~= false
-    else
-        return Constants.CREATURES[creatureId] ~= nil
-    end
-end
-
 -- Active event tracking
 local activeEvents: { [string]: { event: any, startTime: number, endTime: number } } = {}
 local notifiedEvents: { [string]: { [number]: boolean } } = {}

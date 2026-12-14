@@ -500,19 +500,24 @@ function PlantManager.batchPlant(
     end
 
     for _, plotIndex in pairs(plotIndices) do
+        local valid = true
         if type(plotIndex) ~= "number" or plotIndex < 1 then
-            results[plotIndex] = { false, 0 }
+            valid = false
         elseif not data.plots[plotIndex] then
-            results[plotIndex] = { false, 0 }
+            valid = false
         elseif data.plots[plotIndex].seedId ~= nil then
-            results[plotIndex] = { false, 0 }
+            valid = false
         elseif not PlantRules.getPlantDef(seedId) then
-            results[plotIndex] = { false, 0 }
+            valid = false
         elseif type(data.inventory[seedId]) ~= "number" or data.inventory[seedId] < 1 then
-            results[plotIndex] = { false, 0 }
-        else
+            valid = false
+        end
+
+        if valid then
             results[plotIndex] = { true, 1 }
             anyValid = true
+        else
+            results[plotIndex] = { false, 0 }
         end
     end
 

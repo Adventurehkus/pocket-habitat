@@ -29,7 +29,6 @@ end
 
 -- Helper function to immediately apply seasonal effects to a creature
 local function creatureManager_applySeasonalEffects(model: Model, humanoid: Humanoid)
-    local currentSeasonKey = SeasonalManager.getCurrentSeason()
     local seasonalEffects = SeasonalManager.getCreatureSeasonalEffects(model.Parent)
 
     -- Apply seasonal mood bonus
@@ -1125,7 +1124,7 @@ function CreatureManager.handleResourceFeed(
 
                 if success and not reason then
                     -- Success visual feedback
-                    createFeedingEffect(rootPart, "item")
+                    createFeedingEffect(rootPart)
 
                     local itemName = getItemName(nodeId)
                     if itemName and itemName ~= nodeId then
@@ -1145,7 +1144,7 @@ function CreatureManager.handleResourceFeed(
 end
 
 -- Create feeding effect visualization
-function createFeedingEffect(target: BasePart, itemName: string)
+local function createFeedingEffect(target: BasePart)
     local effect = Instance.new("ParticleEmitter")
     effect.Color = ColorSequence.new(Color3.new(0.5, 1, 0.5))
     effect.Size = NumberSequence.new({

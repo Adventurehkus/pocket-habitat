@@ -323,7 +323,6 @@ function QuestManager.checkVitalityProgress(player: Player, creatureId: string):
     local previousProgress = if currentTargetType == "vitality_multi" then 0 else creatureProgress
 
     -- Record progress for this specific creature
-    local key = currentTargetType .. ":" .. creatureId
     QuestRules.recordProgress(data.questProgress, currentTargetType, creatureId, 1)
 
     -- For vitality, we track the maximum vitality reached for this creature
