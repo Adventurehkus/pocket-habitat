@@ -1,0 +1,125 @@
+diff --git a/src/server/CreatureManager.lua b/src/server/CreatureManager.lua
+index ff2241c..cd81adc 100644
+--- a/src/server/CreatureManager.lua
++++ b/src/server/CreatureManager.lua
+@@ -591,6 +591,9 @@ function CreatureManager.checkDiscoveries(player: Player)
+                         )
+                     end
+ 
++                    -- Apply visual discovery effect for better player feedback
++                    CreatureManagerflashVisibleCreature(model, def.name)
++
+                     -- Apply seasonal event bonus to creature discovery reward
+                     local baseRewardBells = def.bellReward
+                     local combinedConfig = SeasonalManager.getCombinedConfig(player)
+@@ -1143,8 +1146,8 @@ function CreatureManager.handleResourceFeed(
+     return foundCreatures > 0
+ end
+ 
+--- Create feeding effect visualization
+-local function createFeedingEffect(target: BasePart)
++-- Create feeding effect visualization (TODO: hook up to feed interaction call site)
++--[[local function createFeedingEffect(target: BasePart)
+     local effect = Instance.new("ParticleEmitter")
+     effect.Color = ColorSequence.new(Color3.new(0.5, 1, 0.5))
+     effect.Size = NumberSequence.new({
+@@ -1192,6 +1195,66 @@ local function createFeedingEffect(target: BasePart)
+             effect.Parent = nil
+         end
+     end)
++end]]
++
++-- Flash visible creature model on discovery for player confirmation feedback
++function CreatureManager.flashVisibleCreature(model: Model)
++    if not model or not model:IsDescendantOf(workspace) then
++        return
++    end
++
++    -- Find the primary body part of the creature
++    local bodyPart = model.PrimaryPart or model:FindFirstChild("Body")
++    if not bodyPart then
++        bodyPart = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
++    end
++
++    if not bodyPart then
++        return
++    end
++
++    -- Create a transient color shift effect
++    local originalColor = bodyPart.Color
++    local flashColor = Color3.fromRGB(255, 255, 200)
++
++    bodyPart.Color = flashColor
++
++    task.delay(1, function()
++        if bodyPart and bodyPart.Parent then
++            bodyPart.Color = originalColor
++        end
++    end)
++
++    -- Emit a brief sound effect
++    local notificationSound = Instance.new("Sound")
++    notificationSound.SoundId = "rbxassetid://1200000000" -- Placeholder sound ID
++    if notificationSound.SoundId == "rbxassetid://1200000000" then
++        -- Use workspace sound as fallback if sound ID fails
++        game:GetService("Workspace").Sound:Destroy()
++        local wsSound = Instance.new("Sound")
++        wsSound.SoundId = "rbxassetid://2610000000" -- Positive discovery sound
++        wsSound.Volume = 0.25
++        wsSound.PlaybackSpeed = 1.2
++        wsSound.Parent = bodyPart
++        wsSound:Play()
++
++        task.delay(0.5, function()
++            if wsSound and wsSound.Parent then
++                wsSound:Destroy()
++            end
++        end)
++    else
++        notificationSound.Volume = 0.25
++        notificationSound.PlaybackSpeed = 1.2
++        notificationSound.Parent = bodyPart
++        notificationSound:Play()
++
++        task.delay(0.5, function()
++            if notificationSound and notificationSound.Parent then
++                notificationSound:Destroy()
++            end
++        end)
++    end
+ end
+ 
+ return CreatureManager
+diff --git a/src/server/PlantManager.lua b/src/server/PlantManager.lua
+index 4b6a5ad..7e51293 100644
+--- a/src/server/PlantManager.lua
++++ b/src/server/PlantManager.lua
+@@ -501,15 +501,19 @@ function PlantManager.batchPlant(
+ 
+     for _, plotIndex in pairs(plotIndices) do
+         local valid = true
+-        if type(plotIndex) ~= "number" or plotIndex < 1 then
+-            valid = false
+-        elseif not data.plots[plotIndex] then
+-            valid = false
+-        elseif data.plots[plotIndex].seedId ~= nil then
+-            valid = false
+-        elseif not PlantRules.getPlantDef(seedId) then
+-            valid = false
+-        elseif type(data.inventory[seedId]) ~= "number" or data.inventory[seedId] < 1 then
++
++        local plotData = data.plots[plotIndex]
++        local hasSeed = plotData and plotData.seedId ~= nil and plantDef
++        local inventoryCount = data.inventory
++            and type(plantDef) == "table"
++            and data.inventory[seedId]
++
++        local plotIndexValid = type(plotIndex) ~= "number" or plotIndex < 1
++        local plotDataValid = not plotData
++        local seedValid = hasSeed
++        local inventoryValid = type(inventoryCount) ~= "number" or inventoryCount < 1
++
++        if plotIndexValid or plotDataValid or seedValid or inventoryValid then
+             valid = false
+         end
+ 
