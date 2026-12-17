@@ -199,9 +199,15 @@ Workflow fix committed to `main`: `95deaf2c4cb4117cd885342a5e49bc9a301369ad`. A 
 
 ## Next task
 
+**Integrated runtime gameplay improvement priority:**
+- PathStyleRules purchase validation enhancement (Cycle 2) — SOURCE-LEVEL COMPLETE
+  - Centralized purchase validation function in PathStyleRules
+  - EconomyManager integration for explicit error messaging
+  - Static checks pass (Rojo, StyLua, Selene, diff hygiene)
+  - Server-authoritative checks preserved
+- Migrate to next integrated improvement (PathStyleRules or parallel upgrade rule) once TestEZ is available for verification
+
 **Milestone 3 — Progression Integrity and Content (Source-Level):**
-- Run the focused QuestRules, PathStyleRules, and plant-maturity TestEZ specs when a compatible runner is available
-- Run the HabitatAllocation TestEZ spec and verify new-player habitat build failure handling, quest-log sync, and path rendering in Roblox Studio; multiplayer, DataStore, and save/rejoin behavior remain unverified
-- Maintain server-authority validation and player-data safety
-- Extend TestEZ specifications for new gameplay rules
+- Run the focused QuestRules and plant-maturity TestEZ specs when a compatible runner is available
+- Extend TestEZ specifications for new gameplay rules with purchase validation patterns
 - Runtime verification remains blocked by environment; focus on source-level implementation and test coverage

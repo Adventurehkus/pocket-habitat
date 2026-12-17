@@ -5,6 +5,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Constants = require(Shared:WaitForChild("Constants"))
 local EconomyRules = require(Shared:WaitForChild("EconomyRules"))
 local HabitatRules = require(Shared:WaitForChild("HabitatRules"))
+local PathStyleRules = require(Shared:WaitForChild("PathStyleRules"))
 local QuestRules = require(Shared:WaitForChild("QuestRules"))
 local QuestManager = require(script.Parent:WaitForChild("QuestManager"))
 local RemoteEvents = require(Shared:WaitForChild("RemoteEvents"))
@@ -163,6 +164,12 @@ function EconomyManager.purchaseUpgrade(player: Player, upgradeId: any): (boolea
         WorldBuilder.addDecorativeTiles(habitat, nextLevel)
         data.decorativeTileCount = math.max(data.decorativeTileCount or 0, nextLevel)
     elseif upgradeId == "path_style" then
+        -- Validate path style upgrade level against PathStyleRules
+        local isValid, errorMessage = PathStyleRules.isUpgradePurchaseValid(nextLevel)
+        if not isValid then
+            return false, errorMessage or "Invalid path style level"
+        end
+
         local habitat = HabitatManager.getHabitat(player)
         if not habitat then
             return false, "Player habitat not found"
