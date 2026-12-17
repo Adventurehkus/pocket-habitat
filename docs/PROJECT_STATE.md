@@ -13,6 +13,18 @@ The repository contains the foundation and substantial source implementations fo
 
 **Event creature validation and seasonal integration (2026-12-14):** Event creatures now properly store base stats (WalkSpeed, JumpPower, Mood) and apply seasonal effects dynamically during event behavior loops. Added `validateEventCreature` function leveraging CreatureManager's validation for consistency. Server-authoritative seasonal effect application matches non-event creature behavior. Improved event creature lifecycle integration. Static validation passes (StyLua, Selene, Rojo build, git diff --check). Roblox runtime verification pending (TestEZ not executable in current environment).
 
+**PathStyleRules purchase validation TestEZ specifications (2026-12-17):** Added 9 focused TestEZ test cases for PathStyleRules.isUpgradePurchaseValid() covering:
+- Valid positive integer levels (1 and 4)
+- Non-numeric input rejection (string, nil, table, true, false)
+- Zero and negative level rejection
+- Floating-point level rejection
+- Level beyond available styles rejection
+- Maximum valid level acceptance
+- Sequential upgrade level validation across all 4 levels
+- Mixed valid/invalid level test case verification
+- Boundary value acceptance (level 0, 1, 4, 5)
+- Static validation passes (Rojo build, StyLua format with minor styling adjustments, Selene linter with 2 unused-variable warnings, diff hygiene). TestEZ execution blocked by environment; TestEZ specifications added to src/shared/Tests/PathStyleRules.spec.lua.
+
 **Recovery status: RESOLVED for Run 208 source-level findings and the Run 209 late-initialization cleanup issue after independent review, source QA, and deterministic checks.** Quest progress notifications now cover amount-aware gathering/harvesting, planting/watering discovery refresh, upgrades, furniture purchases, discovery totals, friendship levels, and favorite-toy play quests. Successful gathering also refreshes creature discovery, and friendship quest progress/claims count only discovered creatures. Notifications cross discrete quarter milestones without repeat spam; item-specific quests require the exact target. Server-authoritative validation remains in the gameplay managers.
 
 **Plant interaction distance validation (2026-12-11):** Server-side plot interaction distance adjusted from 25 to 12 studs to match ProximityPrompt.MaxActivationDistance for consistency across furniture, garden plots, and resource nodes. Fixes potential discrepancy where server validation would accept interactions beyond the client-side 12-stud prompt radius. Passing independent review and deterministic checks.
