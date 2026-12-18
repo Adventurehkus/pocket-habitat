@@ -2,7 +2,7 @@
 
 RECOVERY_STATUS: OPEN
 
-- Last updated by workflow run: 264
+- Last updated by workflow run: 265
 - Cycle: 2
 
 ## Current required action
@@ -11,7 +11,7 @@ The implementation stage made no runtime gameplay-source change for 2 consecutiv
 
 ## Evidence
 
-Full review logs, validation output, model transcripts, and diffs are retained in the workflow artifact for run 264; do not paste them into this active note.
+Full review logs, validation output, model transcripts, and diffs are retained in the workflow artifact for run 265; do not paste them into this active note.
 - pocket-habitat-implementation.diff (0 bytes)
 
 Do not start unrelated feature work until the active source-level issue is fixed and independently checked. Never weaken checks or claim unrun tests passed.
