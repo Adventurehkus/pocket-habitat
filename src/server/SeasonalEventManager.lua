@@ -511,8 +511,174 @@ function SeasonalEventManager.createEventCreatureModel(
             weld.Part1 = ear
             weld.Parent = ear
         end
+    elseif creatureId == "sprite" then
+        body.Size = Vector3.new(1.8, 1.8, 1.8)
+        body.Position = position
+        body.BrickColor = BrickColor.new("Bright cyan") -- Event color
+        body.Material = Enum.Material.Neon
+        body.Shape = Enum.PartType.Ball
+
+        -- Event light halo
+        local haloLight = Instance.new("PointLight")
+        haloLight.Color = Color3.fromRGB(0, 255, 255)
+        haloLight.Range = 5
+        haloLight.Brightness = 2
+        haloLight.Parent = body
+
+        -- Floating dust particles
+        local dust = Instance.new("ParticleEmitter")
+        dust.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 255, 255)),
+        })
+        dust.Size = NumberSequence.new(0.3, 0.8)
+        dust.Transparency = NumberSequence.new(0.3, 0.8)
+        dust.Lifetime = NumberRange.new(1, 2)
+        dust.Rate = 10
+        dust.Speed = NumberRange.new(0.5, 1.5)
+        dust.SpreadAngle = Vector2.new(180, 180)
+        dust.Parent = body
+
+        -- Floating transformation
+        local floatOffset = Instance.new("IntValue")
+        floatOffset.Name = "EventFloatAnim"
+        floatOffset.Value = 0
+        floatOffset.Parent = model
+    elseif creatureId == "leafling" then
+        body.Size = Vector3.new(1.6, 2.2, 1.6)
+        body.Position = position
+        body.BrickColor = BrickColor.new("Bright green") -- Event color
+        body.Material = Enum.Material.Neon
+        body.Shape = Enum.PartType.Ball
+
+        -- Glowing moss dots
+        local moss = Instance.new("ParticleEmitter")
+        moss.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(128, 255, 128)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
+        })
+        moss.Size = NumberSequence.new(0.4, 0.9)
+        moss.Transparency = NumberSequence.new(0.2, 0.8)
+        moss.Lifetime = NumberRange.new(0.8, 1.5)
+        moss.Rate = 12
+        moss.Speed = NumberRange.new(0.3, 1)
+        moss.SpreadAngle = Vector2.new(180, 180)
+        moss.Parent = body
+
+        -- Leaf crown
+        for i = 1, 5 do
+            local leaf = Instance.new("Part")
+            leaf.Name = "EventLeaf_" .. i
+            leaf.Size = Vector3.new(0.3, 0.8, 0.3)
+            local angle = (i - 1) * (360 / 5)
+            leaf.Position = position
+                + Vector3.new(math.sin(math.rad(angle)) * 1.1, 1.4, math.cos(math.rad(angle)) * 1.1)
+            leaf.Anchored = false
+            leaf.CanCollide = false
+            leaf.Massless = true
+            leaf.BrickColor = BrickColor.new("Lime green")
+            leaf.Material = Enum.Material.Neon
+            leaf.Orientation = Vector3.new(0, angle, 0)
+            leaf.Parent = model
+            local weld = Instance.new("WeldConstraint")
+            weld.Part0 = body
+            weld.Part1 = leaf
+            weld.Parent = leaf
+        end
+    elseif creatureId == "tortoise" then
+        body.Size = Vector3.new(2.2, 2.4, 2.2)
+        body.Position = position
+        body.BrickColor = BrickColor.new("Bright purple") -- Event color
+        body.Material = Enum.Material.Neon
+        body.Shape = Enum.PartType.Ball
+
+        -- Crystal burst effect
+        local crystalSpark = Instance.new("ParticleEmitter")
+        crystalSpark.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(200, 150, 255)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 200, 255)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
+        })
+        crystalSpark.Size = NumberSequence.new(0.4, 0.9)
+        crystalSpark.Transparency = NumberSequence.new(0.2, 0.9)
+        crystalSpark.Lifetime = NumberRange.new(0.6, 1.2)
+        crystalSpark.Rate = 15
+        crystalSpark.Speed = NumberRange.new(0.5, 2)
+        crystalSpark.SpreadAngle = Vector2.new(180, 180)
+        crystalSpark.Parent = body
+
+        -- Crystal shell ring
+        local shellRing = Instance.new("Part")
+        shellRing.Name = "EventShellRing"
+        shellRing.Size = Vector3.new(4, 0.15, 4)
+        shellRing.Position = Vector3.new(position.X, position.Y + 1.2, position.Z)
+        shellRing.Anchored = false
+        shellRing.CanCollide = false
+        shellRing.Massless = true
+        shellRing.BrickColor = BrickColor.new("Bright purple")
+        shellRing.Material = Enum.Material.Neon
+        shellRing.Shape = Enum.PartType.Cylinder
+        shellRing.Orientation = Vector3.new(90, 0, 0)
+        shellRing.Parent = model
+        local shellWeld = Instance.new("WeldConstraint")
+        shellWeld.Part0 = body
+        shellWeld.Part1 = shellRing
+        shellWeld.Parent = shellRing
+    elseif creatureId == "finch" then
+        body.Size = Vector3.new(1.6, 1.6, 1.6)
+        body.Position = position
+        body.BrickColor = BrickColor.new("Bright yellow") -- Event color
+        body.Material = Enum.Material.Neon
+        body.Shape = Enum.PartType.Ball
+
+        -- Spectral feather trail
+        local featherTrail = Instance.new("ParticleEmitter")
+        featherTrail.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 150)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 200, 100)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 128, 50)),
+        })
+        featherTrail.Size = NumberSequence.new(0.3, 0.8)
+        featherTrail.Transparency = NumberSequence.new(0.1, 0.9)
+        featherTrail.Lifetime = NumberRange.new(0.5, 1)
+        featherTrail.Rate = 20
+        featherTrail.Speed = NumberRange.new(1, 2.5)
+        featherTrail.SpreadAngle = Vector2.new(180, 180)
+        featherTrail.Parent = body
+
+        -- Light wings
+        local wingLeft = Instance.new("Part")
+        wingLeft.Name = "EventWingL"
+        wingLeft.Size = Vector3.new(2.5, 0.1, 0.8)
+        wingLeft.Position = position + Vector3.new(-0.8, 0, 0.3)
+        wingLeft.Anchored = false
+        wingLeft.CanCollide = false
+        wingLeft.Massless = true
+        wingLeft.BrickColor = BrickColor.new("Bright yellow")
+        wingLeft.Material = Enum.Material.Neon
+        wingLeft.Orientation = Vector3.new(0, 30, 0)
+        wingLeft.Parent = model
+        local wingLWeld = Instance.new("WeldConstraint")
+        wingLWeld.Part0 = body
+        wingLWeld.Part1 = wingLeft
+        wingLWeld.Parent = wingLeft
+
+        local wingRight = Instance.new("Part")
+        wingRight.Name = "EventWingR"
+        wingRight.Size = Vector3.new(2.5, 0.1, 0.8)
+        wingRight.Position = position + Vector3.new(0.8, 0, 0.3)
+        wingRight.Anchored = false
+        wingRight.CanCollide = false
+        wingRight.Massless = true
+        wingRight.BrickColor = BrickColor.new("Bright yellow")
+        wingRight.Material = Enum.Material.Neon
+        wingRight.Orientation = Vector3.new(0, -30, 0)
+        wingRight.Parent = model
+        local wingRWeld = Instance.new("WeldConstraint")
+        wingRWeld.Part0 = body
+        wingRWeld.Part1 = wingRight
+        wingRWeld.Parent = wingRight
     end
-    -- Add other creature types as needed...
 
     -- Add ProximityPrompt for interaction
     local prompt = Instance.new("ProximityPrompt")

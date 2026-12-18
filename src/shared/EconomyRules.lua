@@ -1,5 +1,7 @@
 --!strict
 
+local Constants = require(game:GetService("ReplicatedStorage").Shared.Constants)
+
 local EconomyRules = {}
 
 local function isFiniteInteger(value: any, minimum: number): boolean
@@ -29,6 +31,11 @@ function EconomyRules.canAddItem(
         return false, "Invalid item amount"
     end
 
+    local itemLimit = Constants.ITEM_CAPACITY_LIMITS[itemId]
+    if not itemLimit then
+        return false, "Unknown item"
+    end
+
     local storageLevel = upgrades.storage_expansion or 1
     if not isFiniteInteger(storageLevel, 1) then
         return false, "Invalid upgrade data"
@@ -45,6 +52,10 @@ function EconomyRules.canAddItem(
     local currentQuantity = inventory[itemId] or 0
     if not isFiniteInteger(currentQuantity, 0) then
         return false, "Invalid inventory data"
+    end
+
+    if currentQuantity + amount > itemLimit then
+        return false, "Item limit reached"
     end
 
     local maxCapacity = 50 + storageLevel * 25

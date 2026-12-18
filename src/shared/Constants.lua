@@ -24,6 +24,28 @@ Constants.RESOURCES = {
     BELLS = "bells",
 }
 
+Constants.ITEM_CAPACITY_LIMITS = {
+    [Constants.RESOURCES.WOOD] = 100,
+    [Constants.RESOURCES.STONE] = 100,
+    [Constants.RESOURCES.DEWDROP] = 100,
+    [Constants.RESOURCES.SEED_BERRY] = 50,
+    [Constants.RESOURCES.SEED_FLOWER] = 50,
+    [Constants.RESOURCES.SEED_SUNPETAL] = 50,
+    [Constants.RESOURCES.SEED_MOONFLOWER] = 50,
+    [Constants.RESOURCES.SEED_GLOWCAP] = 50,
+    [Constants.RESOURCES.CROP_BERRY] = 50,
+    [Constants.RESOURCES.CROP_FLOWER] = 50,
+    [Constants.RESOURCES.CROP_SUNPETAL] = 50,
+    [Constants.RESOURCES.CROP_MOONFLOWER] = 50,
+    [Constants.RESOURCES.CROP_GLOWCAP] = 50,
+    [Constants.RESOURCES.TOY_BALL] = 20,
+    [Constants.RESOURCES.TOY_FEATHER] = 20,
+    [Constants.RESOURCES.TOY_BELL] = 20,
+    [Constants.RESOURCES.TOY_MIRROR] = 20,
+    [Constants.RESOURCES.TOY_RING] = 20,
+    [Constants.RESOURCES.BELLS] = 1000,
+}
+
 Constants.RESOURCE_NODES = {
     {
         id = "tree_1",

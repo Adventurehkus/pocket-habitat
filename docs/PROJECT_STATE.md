@@ -13,6 +13,8 @@ The repository contains the foundation and substantial source implementations fo
 
 **Event creature validation and seasonal integration (2026-12-14):** Event creatures now properly store base stats (WalkSpeed, JumpPower, Mood) and apply seasonal effects dynamically during event behavior loops. Added `validateEventCreature` function leveraging CreatureManager's validation for consistency. Server-authoritative seasonal effect application matches non-event creature behavior. Improved event creature lifecycle integration. Static validation passes (StyLua, Selene, Rojo build, git diff --check). Roblox runtime verification pending (TestEZ not executable in current environment).
 
+**Event creature visual definitions (2026-12-18):** SeasonalEventManager now includes complete event creature visual components for all creature types: sprite (cyan glow halo + floating dust), leafling (green glowing moss + neon leaf crown), tortoise (purple crystal shell ring + sparkle particles), and finch (bright yellow light trail + spectral feather wings). Event creatures spawn during seasonal events with enhanced visual flair matching each creature's base characteristics. Server-authoritative seasonal effect application preserved across event creature lifecycle. Static validation passes (Rojo build 177KB artifact, StyLua format, Selene linter 0 errors, diff hygiene). Roblox runtime behavior pending.
+
 **PathStyleRules purchase validation TestEZ specifications (2026-12-17):** Added 9 focused TestEZ test cases for PathStyleRules.isUpgradePurchaseValid() covering:
 - Valid positive integer levels (1 and 4)
 - Non-numeric input rejection (string, nil, table, true, false)
