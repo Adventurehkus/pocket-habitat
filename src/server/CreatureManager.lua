@@ -793,6 +793,16 @@ local function handleCreatureInteraction(
         return false, reason or "Interaction failed"
     end
 
+    -- Trigger feeding effect visualization for successful feed actions
+    if actionType == "feed" then
+        local bodyPart = creatureModel.PrimaryPart
+            or creatureModel:FindFirstChild("Body")
+            or creatureModel:FindFirstChildWhichIsA("BasePart")
+        if bodyPart then
+            createFeedingEffect(bodyPart)
+        end
+    end
+
     if actionType == "play" then
         if not questManager.checkPlayProgress(player, def.id, itemId == def.favoriteToy) then
             warn(
@@ -1146,8 +1156,8 @@ function CreatureManager.handleResourceFeed(
     return foundCreatures > 0
 end
 
--- Create feeding effect visualization (TODO: hook up to feed interaction call site)
---[[local function createFeedingEffect(target: BasePart)
+-- Create feeding effect visualization
+local function createFeedingEffect(target: BasePart)
     local effect = Instance.new("ParticleEmitter")
     effect.Color = ColorSequence.new(Color3.new(0.5, 1, 0.5))
     effect.Size = NumberSequence.new({
@@ -1195,7 +1205,7 @@ end
             effect.Parent = nil
         end
     end)
-end]]
+end
 
 -- Flash visible creature model on discovery for player confirmation feedback
 function CreatureManager.flashVisibleCreature(model: Model)

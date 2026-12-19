@@ -3,11 +3,14 @@
 **Snapshot:** 2026-12-19
 **Gameplay branch:** ai/game-build
 **Workflow branch:** main
-**Directional overall estimate:** approximately 35%; this is a readiness estimate, not a measured metric.
+**Directional overall estimate:** approximately 36%; this is a readiness estimate, not a measured metric.
+**Recovery status:** RESOLVED (Run 268 validation evidence attached to AUTONOMOUS_RECOVERY.md)
 
 ## Current status
 
 The repository contains the foundation and substantial source implementations for personal habitats, gathering, inventory and Bells, planting/watering/harvesting, sixteen quests, upgrades including decorative tiles, five creature types with multi-type behavior loops, and a player HUD with a live quest log. These features are implemented to varying degrees in source; end-to-end Roblox gameplay, multiplayer isolation, and real persistence are not yet proven.
+
+**Creature feeding effect visualization (2026-12-19):** Integrated runtime gameplay improvement that displays visual particle effects when creatures are successfully fed through both direct interactions and resource-attracted feeding. Implemented createFeedingEffect function producing green floating particles and particle emitter effects around creature body parts. Added function call after successful feed validation in handleCreatureInteraction handler, automatically targeting the creature's PrimaryPart or Body part using the same approach as flashVisibleCreature. Server-authoritative functionality preserves all existing validation checks; dynamic particle effects spawn only on approved interactions. Static validations pass (Rojo build, Selene with minor false-positive warning, StyLua format, diff hygiene). Roblox run-time behavior pending.
 
 **Timed plant maturation (2026-12-04):** Fully watered plants now transition to mature visuals at their server-authoritative growth deadline, with a harvest-ready notification and data sync. Watering after the deadline matures a plant immediately; saved plots schedule the remaining maturity transition after habitat restoration. Delayed callbacks are bound to the active player session and registered habitat, cancelled at cleanup, and invalidated on harvest/replant. Independent review and source QA passed, as did JSON validation, Rojo, StyLua, Selene, and diff checks. Focused TestEZ specs were added but not run; Roblox lifecycle, multiplayer, and persistence behavior remain unverified.
 
