@@ -488,6 +488,8 @@ function PlantManager.batchPlant(
         return nil, "Player habitat not found"
     end
 
+    local plantDef = PlantRules.getPlantDef(seedId)
+
     -- Validate plots
     local results: any = {}
     local anyValid = false

@@ -2,17 +2,17 @@
 
 RECOVERY_STATUS: OPEN
 
-- Last updated by workflow run: 267
-- Cycle: 2
+- Last updated by workflow run: 268
+- Cycle: 1
 
 ## Current required action
 
-The implementation stage made no runtime gameplay-source change for 2 consecutive cycles. Documentation-only, test-only, and recovery-note edits are preserved as context but are not validated gameplay progress. Resume with one integrated change to a project-owned runtime Luau module or project mapping, then obtain independent review, deterministic validation, and QA.
+Review, QA, and deterministic validation passed for this cycle, but the persistent recovery note is not marked RECOVERY_STATUS: RESOLVED with evidence for every automation-resolvable item. Inspect the checklist, complete any remaining source-level fixes, and update the marker only when genuinely resolved. Do not delete the note to bypass this gate.
 
 ## Evidence
 
-Full review logs, validation output, model transcripts, and diffs are retained in the workflow artifact for run 267; do not paste them into this active note.
-- pocket-habitat-implementation.diff (0 bytes)
+Full review logs, validation output, model transcripts, and diffs are retained in the workflow artifact for run 268; do not paste them into this active note.
+- pocket-habitat-validation.log (201 bytes)
 
 Do not start unrelated feature work until the active source-level issue is fixed and independently checked. Never weaken checks or claim unrun tests passed.
 

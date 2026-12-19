@@ -189,8 +189,8 @@ describe("PathStyleRules — purchase validation", function()
             }
 
             for idx, testCase in ipairs(testCases) do
-                local level, expectedValid, expectedPattern = table.unpack(testCase)
-                local isValid, errorMessage = PathStyleRules.isUpgradePurchaseValid(level)
+                local level, _, expectedPattern = table.unpack(testCase)
+                local _, errorMessage = PathStyleRules.isUpgradePurchaseValid(level)
 
                 if expectedPattern and errorMessage then
                     expect(string.find(errorMessage, expectedPattern) ~= nil).to.equal(
