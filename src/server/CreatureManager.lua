@@ -674,6 +674,57 @@ function CreatureManager.cleanupPlayer(player: Player)
     end
 end
 
+-- Create feeding effect visualization
+local function createFeedingEffect(target: BasePart)
+    local effect = Instance.new("ParticleEmitter")
+    effect.Color = ColorSequence.new(Color3.new(0.5, 1, 0.5))
+    effect.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.2),
+        NumberSequenceKeypoint.new(0.5, 0.8),
+        NumberSequenceKeypoint.new(1, 0),
+    })
+    effect.Lifetime = NumberRange.new(0.5)
+    effect.Rate = 20
+    effect.Speed = NumberRange.new(5, 10)
+    effect.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0),
+        NumberSequenceKeypoint.new(0.5, 0.5),
+        NumberSequenceKeypoint.new(1, 1),
+    })
+    effect.Parent = target
+
+    for _ = 1, 5 do
+        local part = Instance.new("Part")
+        part.Name = "FeedingEffect"
+        part.Size = Vector3.new(0.3, 0.3, 0.3)
+        part.Shape = Enum.PartType.Ball
+        part.Material = Enum.Material.SmoothPlastic
+        part.Color = Color3.new(0.5, 1, 0.5)
+        part.Anchored = true
+        part.CanCollide = false
+        part.Position = target.Position
+            + Vector3.new(math.random(-2, 2), math.random(-1, 2), math.random(-2, 2))
+        part.Parent = target
+
+        task.delay(0.5, function()
+            if part and part.Parent then
+                part.Anchored = false
+                part.Velocity =
+                    Vector3.new((math.random() - 0.5) * 10, 8, (math.random() - 0.5) * 10)
+                part.Parent = workspace
+
+                game:GetService("Debris"):AddItem(part, 0.5)
+            end
+        end)
+    end
+
+    task.delay(0.5, function()
+        if effect and effect.Parent then
+            effect.Parent = nil
+        end
+    end)
+end
+
 -- Handle creature interaction (petting/feeding/playing)
 local function handleCreatureInteraction(
     player: Player,
@@ -1154,57 +1205,6 @@ function CreatureManager.handleResourceFeed(
     end
 
     return foundCreatures > 0
-end
-
--- Create feeding effect visualization
-local function createFeedingEffect(target: BasePart)
-    local effect = Instance.new("ParticleEmitter")
-    effect.Color = ColorSequence.new(Color3.new(0.5, 1, 0.5))
-    effect.Size = NumberSequence.new({
-        NumberSequenceKeypoint.new(0, 0.2),
-        NumberSequenceKeypoint.new(0.5, 0.8),
-        NumberSequenceKeypoint.new(1, 0),
-    })
-    effect.Lifetime = NumberRange.new(0.5)
-    effect.Rate = 20
-    effect.Speed = NumberRange.new(5, 10)
-    effect.Transparency = NumberSequence.new({
-        NumberSequenceKeypoint.new(0, 0),
-        NumberSequenceKeypoint.new(0.5, 0.5),
-        NumberSequenceKeypoint.new(1, 1),
-    })
-    effect.Parent = target
-
-    for _ = 1, 5 do
-        local part = Instance.new("Part")
-        part.Name = "FeedingEffect"
-        part.Size = Vector3.new(0.3, 0.3, 0.3)
-        part.Shape = Enum.PartType.Ball
-        part.Material = Enum.Material.SmoothPlastic
-        part.Color = Color3.new(0.5, 1, 0.5)
-        part.Anchored = true
-        part.CanCollide = false
-        part.Position = target.Position
-            + Vector3.new(math.random(-2, 2), math.random(-1, 2), math.random(-2, 2))
-        part.Parent = target
-
-        task.delay(0.5, function()
-            if part and part.Parent then
-                part.Anchored = false
-                part.Velocity =
-                    Vector3.new((math.random() - 0.5) * 10, 8, (math.random() - 0.5) * 10)
-                part.Parent = workspace
-
-                game:GetService("Debris"):AddItem(part, 0.5)
-            end
-        end)
-    end
-
-    task.delay(0.5, function()
-        if effect and effect.Parent then
-            effect.Parent = nil
-        end
-    end)
 end
 
 -- Flash visible creature model on discovery for player confirmation feedback

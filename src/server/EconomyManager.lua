@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Constants = require(Shared:WaitForChild("Constants"))
 local EconomyRules = require(Shared:WaitForChild("EconomyRules"))
+local FurnitureRules = require(Shared:WaitForChild("FurnitureRules"))
 local HabitatRules = require(Shared:WaitForChild("HabitatRules"))
 local PathStyleRules = require(Shared:WaitForChild("PathStyleRules"))
 local QuestRules = require(Shared:WaitForChild("QuestRules"))
@@ -204,18 +205,15 @@ function EconomyManager.purchaseUpgrade(player: Player, upgradeId: any): (boolea
 end
 
 function EconomyManager.purchaseFurniture(player: Player, furnitureId: string): (boolean, string)
-    local furnitureDef = Constants.FURNITURE[furnitureId]
-    if not furnitureDef then
-        return false, "Invalid furniture"
-    end
-
     local data = DataStoreManager.getSession(player)
     if not data then
         return false, "No session"
     end
 
-    if data.bells < furnitureDef.cost then
-        return false, "Not enough Bells"
+    -- Validate furniture purchase using centralized FurnitureRules validation
+    local isValid, errorMessage = FurnitureRules.isPurchaseValid(player, furnitureId, data.bells)
+    if not isValid then
+        return false, errorMessage or "Invalid furniture purchase"
     end
 
     local habitat = HabitatManager.getHabitat(player)
@@ -230,6 +228,12 @@ function EconomyManager.purchaseFurniture(player: Player, furnitureId: string): 
     local savedPositions = data.furniture[furnitureId]
     local instanceIndex = #savedPositions + 1
     local pos = Vector3.new(0, 0, 10) + Vector3.new((instanceIndex - 1) * 6, 0, 0)
+
+    -- Validate furniture placement within habitat bounds (server-authoritative)
+    if not FurnitureRules.isPlacingWithinBounds(pos) then
+        return false, "Furniture placement outside habitat bounds"
+    end
+
     if not WorldBuilder.addFurniture(habitat, furnitureId, pos) then
         return false, "Unable to place furniture"
     end
