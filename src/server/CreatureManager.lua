@@ -854,6 +854,12 @@ local function handleCreatureInteraction(
         end
     end
 
+    -- Trigger play effect visualization for successful play actions
+    if actionType == "play" then
+        local isFavoriteToy = itemId == def.favoriteToy
+        RemoteEvents.CreaturePlayEffect:FireClient(player, creatureModel, itemId, isFavoriteToy)
+    end
+
     if actionType == "play" then
         if not questManager.checkPlayProgress(player, def.id, itemId == def.favoriteToy) then
             warn(

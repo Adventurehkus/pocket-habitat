@@ -81,11 +81,10 @@ Acceptance:
    - EconomyManager accepts decorative_tile upgrade with cost/level validation.
    - Plot expansion includes bonus decorative tile placement based on upgrade level.
    - Data persistence via decorativeTileCount in session data (restored on habitat rebuild).
-5. **Creature Interaction Mechanics**: COMPLETE at source level (Cycle 195).
-   - RemoteEvents: Added `MusicCreature` and `ReadCreature` remote functions for complete interaction coverage.
-   - CreatureManager: Added `ReadCreature` handler; `MusicCreature` handler already present.
-   - CreatureRules: All 8 interaction types validated (pet/care, feed, play, music, read, dance, groom, nap) with vitality system (health, wellbeing, hydration) and friendship progression.
-   - Test coverage: 20 new TestEZ specifications covering all interaction types, vitality effects, favorite food/toy bonuses, and play counting.
-6. **Runtime verification**: Blocked by environment — TestEZ, Roblox Studio, multiplayer, DataStore persistence require Roblox-compatible runner.
+5. **Creature Interaction Mechanics**: COMPLETE at source level (Cycle 195/Run 274).
+    - Creature play visualization: Burst particles, floating text, sound feedback with favorite/standard toy distinction (2026-12-20).
+    - RemoteEvents: Added `MusicCreature`, `ReadCreature`, and creature play effects for complete interaction coverage.
+    - CreatureManager: Added `ReadCreature` handler; `MusicCreature` handler already present; play effect broadcast added.
+    - Test coverage: 20 new TestEZ specifications covering all interaction types, vitality effects, favorite food/toy bonuses, and play counting.
 
 Do not count recovery checkpoint resolution or source-level vertical slice validation as development progress. A validated cycle requires implementation, independent review, deterministic validation, independent QA, and checkpoint persistence.

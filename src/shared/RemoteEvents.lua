@@ -77,6 +77,8 @@ RemoteEvents.EventCreatureSpawned =
 RemoteEvents.Notification = getOrCreateRemote("RemoteEvent", "Notification") :: RemoteEvent
 RemoteEvents.CreatureDiscovered =
     getOrCreateRemote("RemoteEvent", "CreatureDiscovered") :: RemoteEvent
+RemoteEvents.CreaturePlayEffect =
+    getOrCreateRemote("RemoteEvent", "CreaturePlayEffect") :: RemoteEvent
 RemoteEvents.RespawnCharacter = getOrCreateRemote("RemoteEvent", "RespawnCharacter") :: RemoteEvent
 RemoteEvents.FurnitureInteractionEffect =
     getOrCreateRemote("RemoteEvent", "FurnitureInteractionEffect") :: RemoteEvent

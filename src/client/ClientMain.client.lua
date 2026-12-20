@@ -1096,6 +1096,21 @@ RemoteEvents.HarvestEffect.OnClientEvent:Connect(
     end
 )
 
+RemoteEvents.CreaturePlayEffect.OnClientEvent:Connect(
+    function(creatureModel: Model?, _toyId: string?, isFavoriteToy: boolean?)
+        playSound("play")
+        local pos = if creatureModel
+            then creatureModel:GetPivot().Position
+            else Vector3.new(0, 3, 0)
+        local color = isFavoriteToy and Color3.fromRGB(255, 215, 0) or Color3.fromRGB(255, 150, 150)
+        local message = isFavoriteToy and "⭐ Favorite toy play!" or "🎉 Enjoying playtime!"
+        createParticles(pos, color, 1, 1, 40)
+        if creatureModel then
+            createFloatingText(pos, message, color)
+        end
+    end
+)
+
 -- selene: allow(unused_variable)
 RemoteEvents.UpgradeEffect.OnClientEvent:Connect(function(_upgradeId: string, newLevel: number)
     playSound("upgrade")
