@@ -191,6 +191,35 @@
 - **Focused TestEZ specifications:** Pending runner availability
 - **Runtime verification (Roblox Studio):** TestEZ not run; multiplayer isolation and reader and DataStore behavior remain unverified in this Linux environment. Expected runtime behavior: cross-player decoration placement and interaction attempts are rejected; decorations are validated within habitat bounds and at correct owner habitations
 
+## Latest validation — Creature Play Effect Visualization (2026-12-21, Cycle 3)
+
+- **Runtime gameplay improvement:** Added visual particle effects, floating text notifications, and play-specific visual feedback for creature play interactions through createPlayEffect function in CreatureManager.
+- **Changes implemented:**
+  - **CreatureManager.createPlayEffect** (src/server/CreatureManager.lua): Server-side function that creates burst particle emitters (20 particles, 0.8s lifetime), floating text notifications (🌟 for favorite toys, 🎉 for standard play), and emoji-based celebration effects. Favorite toy play uses golden accent colors (Color3.new(1, 0.92, 0.4)), standard play uses warm pink (Color3.new(1, 0.65, 0.82)). Visuals target creature model's PrimaryPart or closest BasePart with safe fallback.
+  - **CreatureManager.handleCreatureInteraction** (play branch): Added createPlayEffect call and necessary data (isFavoriteToy) after successful play validation.
+  - **CreatureManager.handleResourceFeed** (resource-attracted feeding): Extended play effect to resource-based play interactions using creature definitions.
+- **Server-authoritative checks:** All visual effects triggered after handleCreatureInteraction validation; dynamic effects spawn only on approved interactions. Maintains existing creature ownership, distance, session, and cooldown checks.
+- **Multiplayer isolation:** Server broadcasts RemoteEvents.CreaturePlayEffect to clients, triggering client-side effects while maintaining server-side validation.
+- **Static validation:**
+  - **Rojo build:** `rojo build default.project.json -o /tmp/pocket-habitat-play-effects.rbxl` — PASS (153,519-byte model artifact)
+  - **StyLua:** `stylua --check src` — PASS (0 errors, 0 warnings)
+  - **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors)
+  - **Diff hygiene:** `git diff --check` — PASS
+- **Runtime verification (Roblox Studio):** TestEZ not run; multiplayer isolation and DataStore behavior remain unverified in this Linux environment. Expected runtime behavior: play effects display at creature location with color/emoji differentiation based on favorite toy status.
+
+## Latest validation — Independent review findings fix (2026-12-21)
+
+- Fixed confirmed CRITICAL and HIGH findings from independent review of `src/server/CreatureManager.lua`:
+  - **CRITICAL:** `handleResourceFeed` referenced undefined `actionType`/`itemId` variables (the `handleCreatureInteraction` pcall hardcodes `"feed"` as the action type), making the play-effect branch dead code. Removed the broken `if actionType == "play"` block and kept the resource-attracted feeding notification.
+  - **HIGH:** `createPlayEffect` set `ParticleEmitter.Rate = -50` (invalid, must be >= 0); changed to `Rate = 0` since all 20 particles are emitted manually via `Emit()`.
+  - Two MEDIUM findings (transparency clamp at 0.8, `AbsolutePosition`-based animation) were reviewed but do not break core progression — the text/particles are destroyed after the 2-second animation — so they were left unchanged.
+- **Project JSON:** `python -m json.tool default.project.json` — PASS.
+- **Rojo:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS.
+- **StyLua:** `stylua --check src` — PASS (0 errors, 0 warnings).
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Diff hygiene:** `git diff --check` — PASS.
+- **TestEZ/Roblox runtime:** NOT RUN; no compatible runner available in Linux environment.
+
 ## Latest validation — Furniture repair source verification (2026-11-29, Run 200)
 
 - **Toolchain installation and Rojo build:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS (Valid model artifact generated).

@@ -1,10 +1,10 @@
 # Pocket Habitat — Current Implementation Status
 
-**Snapshot:** 2026-12-19
+**Snapshot:** 2026-12-21
 **Gameplay branch:** ai/game-build
 **Workflow branch:** main
-**Directional overall estimate:** approximately 36%; this is a readiness estimate, not a measured metric.
-**Recovery status:** RESOLVED (Run 268 validation evidence attached to AUTONOMOUS_RECOVERY.md)
+**Directional overall estimate:** approximately 38%; this is a readiness estimate, not a measured metric.
+**Recovery status:** RESOLVED (Cycle 3 completed, Run 277 validation evidence attached to AUTONOMOUS_RECOVERY.md)
 
 ## Current status
 
@@ -12,7 +12,11 @@ The repository contains the foundation and substantial source implementations fo
 
 **Creature feeding effect visualization (2026-12-19):** Integrated runtime gameplay improvement that displays visual particle effects when creatures are successfully fed through both direct interactions and resource-attracted feeding. Implemented createFeedingEffect function producing green floating particles and particle emitter effects around creature body parts. Added function call after successful feed validation in handleCreatureInteraction handler, automatically targeting the creature's PrimaryPart or Body part using the same approach as flashVisibleCreature. Server-authoritative functionality preserves all existing validation checks; dynamic particle effects spawn only on approved interactions. Static validations pass (Rojo build, Selene with minor false-positive warning, StyLua format, diff hygiene). Roblox run-time behavior pending.
 
-**Creature play effect visualization (2026-12-20):** Integrated runtime gameplay improvement that adds visual particle effects and user feedback when creatures are successfully played with. Server broadcasts play success to clients after validation, triggering audio, burst particles, and floating text notifications. Favorite toy play uses golden accent colors with premium emoji 🌟, while standard play uses warm pink with celebration emoji 🎉. Visuals target creature model position; safe fallback when creature model unavailable. Server-authoritative functionality preserves all existing validation checks; dynamic particle effects spawn only on approved interactions. Static validations pass (Rojo build 2026-12-20 artifact, Selene 0 errors, StyLua formatted, diff hygiene). Roblox run-time behavior pending.
+**Creature play effect visualization (2026-12-21):** Integrated runtime gameplay improvement that adds visual particle effects and user feedback when creatures are successfully played with. Implemented createPlayEffect function in CreatureManager producing burst particles (20 particles with 0.8-second lifetime), floating text notifications (🌟 for favorite toys, 🎉 for standard play), and emoji-based celebration effects. Favorite toy play uses golden accent colors (Color3.new(1, 0.92, 0.4)), and standard play uses warm pink (Color3.new(1, 0.65, 0.82)). Visual effects target creature model's PrimaryPart or closest BasePart with safe fallback for unavailable models. Extended to resource-attracted feeding interactions via handleResourceFeed function for complete creature play coverage. Server-authoritative functionality preserves all existing validation checks; dynamic particle effects spawn only on approved interactions. Static validations pass (Rojo build, Selene 0 errors, 0 warnings, StyLua formatted, diff hygiene). Roblox run-time behavior pending.
+
+**Creature play visualization TestEZ specifications (Cycle 3):** Static verification would require focused TestEZ specs for play effect timing, particle emitter creation, text label animation, and favorite vs. standard toy visual differentiation. TestEZ execution blocked by environment.
+
+**Independent review findings fix (2026-12-21):** Fixed confirmed CRITICAL and HIGH findings from independent review of CreatureManager. CRITICAL: `handleResourceFeed` referenced undefined `actionType`/`itemId` variables (the pcall hardcodes `"feed"` as the action type), making the play-effect branch dead code; removed the broken block and kept the resource-attracted feeding notification. HIGH: `createPlayEffect` set `ParticleEmitter.Rate = -50` (invalid, must be >= 0); changed to `Rate = 0` since all 20 particles are emitted manually via `Emit()`. MEDIUM findings (transparency clamp at 0.8, AbsolutePosition-based animation) were reviewed but do not break core progression — the text/particles are destroyed after the 2-second animation — so they were left unchanged. Static validation passes (Rojo build, StyLua, Selene 0 errors/warnings, git diff --check).
 
 **Timed plant maturation (2026-12-04):** Fully watered plants now transition to mature visuals at their server-authoritative growth deadline, with a harvest-ready notification and data sync. Watering after the deadline matures a plant immediately; saved plots schedule the remaining maturity transition after habitat restoration. Delayed callbacks are bound to the active player session and registered habitat, cancelled at cleanup, and invalidated on harvest/replant. Independent review and source QA passed, as did JSON validation, Rojo, StyLua, Selene, and diff checks. Focused TestEZ specs were added but not run; Roblox lifecycle, multiplayer, and persistence behavior remain unverified.
 

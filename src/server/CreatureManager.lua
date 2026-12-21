@@ -725,6 +725,96 @@ local function createFeedingEffect(target: BasePart)
     end)
 end
 
+-- Create visual effect for successful creature play interaction
+local function createPlayEffect(creatureModel: Model, isFavoriteToy: boolean)
+    -- Target a prominent body part for centering
+    local rootPart = creatureModel.PrimaryPart
+        or creatureModel:FindFirstChild("Body")
+        or creatureModel:FindFirstChildWhichIsA("BasePart")
+
+    if not rootPart then
+        warn(
+            "Could not find suitable part for play effect on creature model: "
+                .. tostring(creatureModel.Name)
+        )
+        return
+    end
+
+    local playColor = if isFavoriteToy then Color3.new(1, 0.92, 0.4) else Color3.new(1, 0.65, 0.82)
+    local playEmoji = if isFavoriteToy then "🌟" else "🎉"
+
+    -- Create burst particle emitter
+    local particleEmitter = Instance.new("ParticleEmitter")
+    particleEmitter.Color = ColorSequence.new(playColor)
+    particleEmitter.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.3),
+        NumberSequenceKeypoint.new(0.5, 1),
+        NumberSequenceKeypoint.new(1, 0),
+    })
+    particleEmitter.Lifetime = NumberRange.new(0.8)
+    particleEmitter.Rate = 0
+    particleEmitter.Speed = NumberRange.new(8, 15)
+    particleEmitter.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0),
+        NumberSequenceKeypoint.new(0.4, 0.3),
+        NumberSequenceKeypoint.new(1, 1),
+    })
+    particleEmitter.LightEmission = 0.8
+    particleEmitter.Parent = rootPart
+
+    -- Create 20 burst particles
+    for _ = 1, 20 do
+        local vector = Vector3.new(math.random(-10, 10), math.random(2, 15), math.random(-10, 10))
+        particleEmitter:Emit(1, playColor)
+    end
+
+    -- Add floating text notification in world space
+    local textLabel = Instance.new("SurfaceGui")
+    textLabel.Face = Enum.NormalId.Top
+    textLabel.Adornee = rootPart
+    textLabel.ZIndex = 20
+    textLabel.ResetOnSpawn = true
+    textLabel.Parent = rootPart
+
+    local text = Instance.new("TextLabel")
+    text.Text = playEmoji
+    text.Size = UDim2.new(0, 60, 0, 60)
+    text.Position = UDim2.new(0.5, -30, -1, 20)
+    text.BackgroundTransparency = 1
+    text.Font = Enum.Font.ArialBold
+    text.TextSize = 36
+    text.TextColor3 = playColor
+    text.TextStrokeColor3 = Color3.new(0, 0, 0)
+    text.TextStrokeTransparency = 0.7
+    text.Parent = textLabel
+
+    -- Animate and remove
+    task.spawn(function()
+        local duration = 2
+        local startTime = tick()
+
+        while tick() - startTime < duration do
+            local progress = (tick() - startTime) / duration
+            local currentY = text.AbsolutePosition.Y
+            local newY = currentY - 0.05
+            text.Position = UDim2.new(0.5, -30, newY, 0)
+            text.Transparency = math.clamp(progress * 2, 0, 0.8)
+            text.StrokeTransparency = math.clamp(progress * 2, 0, 0.8)
+            task.wait()
+        end
+
+        if text and text.Parent then
+            text:Destroy()
+        end
+        if particleEmitter and particleEmitter.Parent then
+            particleEmitter:Destroy()
+        end
+        if textLabel and textLabel.Parent then
+            textLabel:Destroy()
+        end
+    end)
+end
+
 -- Handle creature interaction (petting/feeding/playing)
 local function handleCreatureInteraction(
     player: Player,
@@ -857,6 +947,7 @@ local function handleCreatureInteraction(
     -- Trigger play effect visualization for successful play actions
     if actionType == "play" then
         local isFavoriteToy = itemId == def.favoriteToy
+        createPlayEffect(creatureModel, isFavoriteToy)
         RemoteEvents.CreaturePlayEffect:FireClient(player, creatureModel, itemId, isFavoriteToy)
     end
 
@@ -1193,9 +1284,13 @@ function CreatureManager.handleResourceFeed(
                 end)
 
                 if success and not reason then
-                    -- Success visual feedback
+                    -- Success visual feedback - creature feeding effect
                     createFeedingEffect(rootPart)
 
+                    -- Resource-attracted feeding always uses the "feed" action type
+                    -- (hardcoded at the handleCreatureInteraction call site), so the
+                    -- play-effect branch is unreachable here. Notify that a creature
+                    -- ate the resource item instead.
                     local itemName = getItemName(nodeId)
                     if itemName and itemName ~= nodeId then
                         RemoteEvents.Notification:FireClient(
