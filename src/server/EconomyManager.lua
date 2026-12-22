@@ -108,6 +108,8 @@ function EconomyManager.purchaseUpgrade(player: Player, upgradeId: any): (boolea
         and upgradeId ~= "watering_can"
         and upgradeId ~= "decorative_tile"
         and upgradeId ~= "path_style"
+        and upgradeId ~= "resource_efficiency"
+        and upgradeId ~= "harvest_efficiency"
     then
         return false, "Upgrade is not available yet"
     end

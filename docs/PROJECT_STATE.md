@@ -1,10 +1,10 @@
 # Pocket Habitat — Current Implementation Status
 
-**Snapshot:** 2026-12-21
+**Snapshot:** 2026-12-22
 **Gameplay branch:** ai/game-build
 **Workflow branch:** main
 **Directional overall estimate:** approximately 38%; this is a readiness estimate, not a measured metric.
-**Recovery status:** RESOLVED (Cycle 3 completed, Run 277 validation evidence attached to AUTONOMOUS_RECOVERY.md)
+**Recovery status:** OPEN (QA/TestEZ environment-blocked; see AUTONOMOUS_RECOVERY.md)
 
 ## Current status
 
@@ -17,6 +17,8 @@ The repository contains the foundation and substantial source implementations fo
 **Creature play visualization TestEZ specifications (Cycle 3):** Static verification would require focused TestEZ specs for play effect timing, particle emitter creation, text label animation, and favorite vs. standard toy visual differentiation. TestEZ execution blocked by environment.
 
 **Independent review findings fix (2026-12-21):** Fixed confirmed CRITICAL and HIGH findings from independent review of CreatureManager. CRITICAL: `handleResourceFeed` referenced undefined `actionType`/`itemId` variables (the pcall hardcodes `"feed"` as the action type), making the play-effect branch dead code; removed the broken block and kept the resource-attracted feeding notification. HIGH: `createPlayEffect` set `ParticleEmitter.Rate = -50` (invalid, must be >= 0); changed to `Rate = 0` since all 20 particles are emitted manually via `Emit()`. MEDIUM findings (transparency clamp at 0.8, AbsolutePosition-based animation) were reviewed but do not break core progression — the text/particles are destroyed after the 2-second animation — so they were left unchanged. Static validation passes (Rojo build, StyLua, Selene 0 errors/warnings, git diff --check).
+
+**Resource efficiency and harvest efficiency upgrade purchase (2026-12-22):** Integrated runtime gameplay improvement that enables server-authoritative purchase of the `resource_efficiency` and `harvest_efficiency` upgrades. Both upgrades were defined in Constants.UPGRADES (maxLevel 3) and wired into gameplay logic — ResourceManager calculates resource node cooldown reduction from `resource_efficiency`, and PlantRules calculates harvest amounts from `harvest_efficiency` — but neither was in the EconomyManager purchase whitelist, making them permanently unpurchasable. Added both upgrade IDs to the `purchaseUpgrade` whitelist so the existing server-authoritative validation chain applies (session, upgrade validity, max-level, cost/affordability, quest progress, bell deduction, data sync, upgrade effect, notification). Added client purchase buttons in ClientMain. No world-builder changes needed because gameplay logic reads the upgrade level directly from session data. Static validations pass (Rojo build, StyLua, Selene 0 errors/warnings, git diff --check). Roblox run-time behavior pending.
 
 **Timed plant maturation (2026-12-04):** Fully watered plants now transition to mature visuals at their server-authoritative growth deadline, with a harvest-ready notification and data sync. Watering after the deadline matures a plant immediately; saved plots schedule the remaining maturity transition after habitat restoration. Delayed callbacks are bound to the active player session and registered habitat, cancelled at cleanup, and invalidated on harvest/replant. Independent review and source QA passed, as did JSON validation, Rojo, StyLua, Selene, and diff checks. Focused TestEZ specs were added but not run; Roblox lifecycle, multiplayer, and persistence behavior remain unverified.
 
@@ -230,7 +232,13 @@ Workflow fix committed to `main`: `95deaf2c4cb4117cd885342a5e49bc9a301369ad`. A 
   - EconomyManager integration for explicit error messaging
   - Static checks pass (Rojo, StyLua, Selene, diff hygiene)
   - Server-authoritative checks preserved
-- Migrate to next integrated improvement (PathStyleRules or parallel upgrade rule) once TestEZ is available for verification
+- Resource efficiency and harvest efficiency upgrade purchase (2026-12-22) — SOURCE-LEVEL IMPLEMENTED
+  - Added `resource_efficiency` and `harvest_efficiency` to EconomyManager purchase whitelist
+  - Both upgrades were defined in Constants and wired into gameplay (ResourceManager cooldown, PlantRules harvest) but were unpurchasable
+  - Client purchase buttons added in ClientMain
+  - Static checks pass (Rojo, StyLua, Selene, diff hygiene)
+  - Server-authoritative checks preserved
+- Migrate to next integrated improvement once TestEZ is available for verification
 
 **Milestone 3 — Progression Integrity and Content (Source-Level):**
 - Run the focused QuestRules and plant-maturity TestEZ specs when a compatible runner is available

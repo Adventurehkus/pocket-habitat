@@ -822,6 +822,16 @@ createActionButton("🪨 Upgrade Garden Path Style", function()
     print("Path style upgrade result:", success, res)
 end)
 
+createActionButton("⚡ Buy Resource Efficiency Upgrade", function()
+    local success, res = RemoteEvents.PurchaseUpgrade:InvokeServer("resource_efficiency")
+    print("Resource efficiency upgrade result:", success, res)
+end)
+
+createActionButton("🌾 Buy Harvest Efficiency Upgrade", function()
+    local success, res = RemoteEvents.PurchaseUpgrade:InvokeServer("harvest_efficiency")
+    print("Harvest efficiency upgrade result:", success, res)
+end)
+
 createActionButton("🪑 Buy Garden Furniture", function()
     local success, res = RemoteEvents.PurchaseFurniture:InvokeServer("chair")
     print("Furniture purchase result:", success, res)

@@ -220,6 +220,18 @@
 - **Diff hygiene:** `git diff --check` — PASS.
 - **TestEZ/Roblox runtime:** NOT RUN; no compatible runner available in Linux environment.
 
+## Latest validation — Resource efficiency and harvest efficiency upgrade purchase (2026-12-22)
+
+- **Runtime gameplay improvement:** Added `resource_efficiency` and `harvest_efficiency` to the `EconomyManager.purchaseUpgrade` whitelist. Both upgrades were defined in `Constants.UPGRADES` (maxLevel 3) and wired into gameplay logic — `ResourceManager` calculates resource node cooldown reduction from `resource_efficiency`, and `PlantRules` calculates harvest amounts from `harvest_efficiency` — but neither was purchasable because they were missing from the server-authoritative purchase whitelist. Client purchase buttons added in `ClientMain`. No world-builder changes needed because gameplay logic reads the upgrade level directly from session data.
+- **Server-authoritative checks:** All existing validation preserved — session validation, upgrade definition validity, max-level check, cost/affordability check, quest progress recording, bell deduction, data sync, upgrade effect broadcast, and player notification. Cross-player isolation maintained through session-scoped data access.
+- **Multiplayer isolation:** Purchase validation operates on the caller's own session data only; no cross-player state is read or modified.
+- **Project JSON:** `python -m json.tool default.project.json` — PASS.
+- **Rojo:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS (valid model artifact generated).
+- **StyLua:** `stylua --check src` — PASS (0 errors, 0 warnings).
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Diff hygiene:** `git diff --check` — PASS.
+- **TestEZ/Roblox runtime:** NOT RUN; no compatible runner available in Linux environment. Roblox Studio, multiplayer isolation, and DataStore behavior remain unverified.
+
 ## Latest validation — Furniture repair source verification (2026-11-29, Run 200)
 
 - **Toolchain installation and Rojo build:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS (Valid model artifact generated).
