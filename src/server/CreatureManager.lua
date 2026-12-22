@@ -562,12 +562,20 @@ function CreatureManager.checkDiscoveries(player: Player)
                 end
 
                 -- Fire discovery-proximity notification to guide player
+                local favoriteFood = def.favoriteFood
+                        and string.format("Favorite food: %s ", def.favoriteFood)
+                    or ""
+                local favoriteToy = def.favoriteToy
+                        and string.format("Favorite toy: %s ", def.favoriteToy)
+                    or ""
                 RemoteEvents.Notification:FireClient(
                     player,
                     "You're close to discovering! The "
                         .. def.name
                         .. " wants: "
                         .. table.concat(actions, " and ")
+                        .. favoriteFood
+                        .. favoriteToy
                 )
             end
 
