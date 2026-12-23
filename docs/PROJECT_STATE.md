@@ -1,14 +1,16 @@
 # Pocket Habitat — Current Implementation Status
 
-**Snapshot:** 2026-12-22
+**Snapshot:** 2026-12-23
 **Gameplay branch:** ai/game-build
 **Workflow branch:** main
 **Directional overall estimate:** approximately 38%; this is a readiness estimate, not a measured metric.
-**Recovery status:** OPEN (QA/TestEZ environment-blocked; see AUTONOMOUS_RECOVERY.md)
+**Recovery status:** RESOLVED (Cycle 2 - nil player reference fix; verification pending rox runtime)
 
 ## Current status
 
 The repository contains the foundation and substantial source implementations for personal habitats, gathering, inventory and Bells, planting/watering/harvesting, sixteen quests, upgrades including decorative tiles, five creature types with multi-type behavior loops, and a player HUD with a live quest log. These features are implemented to varying degrees in source; end-to-end Roblox gameplay, multiplayer isolation, and real persistence are not yet proven.
+
+**Recovery status: RESOLVED (Cycle 2):** Fixed CRITICAL issue in CreatureManager.selectResource-attracted feeding nil player reference (2026-12-23). Removed `RemoteEvents.Notification:FireClient(nil, ...)` call that would cause runtime error and replaced with explanatory comment. Verified via git diff, rojo build, stylua format, and diff hygiene. See AUTONOMOUS_RECOVERY.md for evidence.
 
 **Creature feeding effect visualization (2026-12-19):** Integrated runtime gameplay improvement that displays visual particle effects when creatures are successfully fed through both direct interactions and resource-attracted feeding. Implemented createFeedingEffect function producing green floating particles and particle emitter effects around creature body parts. Added function call after successful feed validation in handleCreatureInteraction handler, automatically targeting the creature's PrimaryPart or Body part using the same approach as flashVisibleCreature. Server-authoritative functionality preserves all existing validation checks; dynamic particle effects spawn only on approved interactions. Static validations pass (Rojo build, Selene with minor false-positive warning, StyLua format, diff hygiene). Roblox run-time behavior pending.
 

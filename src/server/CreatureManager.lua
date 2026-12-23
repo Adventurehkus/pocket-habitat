@@ -1297,15 +1297,10 @@ function CreatureManager.handleResourceFeed(
 
                     -- Resource-attracted feeding always uses the "feed" action type
                     -- (hardcoded at the handleCreatureInteraction call site), so the
-                    -- play-effect branch is unreachable here. Notify that a creature
-                    -- ate the resource item instead.
-                    local itemName = getItemName(nodeId)
-                    if itemName and itemName ~= nodeId then
-                        RemoteEvents.Notification:FireClient(
-                            nil, -- Can't determine player here
-                            "A nearby creature ate some " .. itemName .. "!"
-                        )
-                    end
+                    -- play-effect branch is unreachable here. No player-specific
+                    -- notification is triggered since the feeding is habitat-level.
+                    -- Local observation of wildlife can be rendered on client for the
+                    -- hosting player via creature proximity events.
 
                     return true -- Only one creature feeds once per resource cycle
                 end
