@@ -19,6 +19,32 @@ local function isFiniteNumber(value: any): boolean
     return type(value) == "number" and value == value and value > -math.huge and value < math.huge
 end
 
+-- Play creature interaction sound effects with server-authoritative audio routing
+local function playCreatureSound(
+    player: Player,
+    soundEffect: string,
+    volume: number,
+    pitch: number
+)
+    -- Use the player's sound service path for audioclient capability
+    local soundService = player:FindFirstChildOfClass("SoundService")
+    if not soundService then
+        return
+    end
+
+    local sound = Instance.new("Sound")
+    sound.SoundId = "rbxassetid://" .. soundEffect
+    sound.Volume = volume
+    sound.Pitch = pitch
+    sound.Parent = soundService
+
+    -- Play immediately and destroy after completion
+    sound:Play()
+    sound.Ended:Connect(function()
+        sound:Destroy()
+    end)
+end
+
 local function getItemName(resouceNodeId: string): string?
     local def = Constants.RESOURCE_NODES[resouceNodeId]
     if def then
@@ -950,6 +976,8 @@ local function handleCreatureInteraction(
         if bodyPart then
             createFeedingEffect(bodyPart)
         end
+        -- Play happy feeding sound effect
+        playCreatureSound(player, 2873458394, 0.4, 1.1) -- Munch/chew sound
     end
 
     -- Trigger play effect visualization for successful play actions
@@ -957,6 +985,12 @@ local function handleCreatureInteraction(
         local isFavoriteToy = itemId == def.favoriteToy
         createPlayEffect(creatureModel, isFavoriteToy)
         RemoteEvents.CreaturePlayEffect:FireClient(player, creatureModel, itemId, isFavoriteToy)
+        -- Play cheerful play sound effect
+        if isFavoriteToy then
+            playCreatureSound(player, 2873458391, 0.5, 1.0) -- Special toy jingle
+        else
+            playCreatureSound(player, 2873458393, 0.5, 1.0) -- Standard play squeak
+        end
     end
 
     if actionType == "play" then
@@ -1092,6 +1126,19 @@ local function handleCreatureInteraction(
 
     RemoteEvents.SyncData:FireClient(player, data)
     RemoteEvents.Notification:FireClient(player, message)
+
+    -- Play interaction-specific sound effects
+    if actionType == "dance" then
+        playCreatureSound(player, 2873458399, 0.4, 1.0) -- Celebratory party sound
+    elseif actionType == "groom" then
+        playCreatureSound(player, 2873458392, 0.3, 0.9) -- Gentle grooming sound
+    elseif actionType == "nap" then
+        playCreatureSound(player, 2873458390, 0.3, 0.8) -- Sleepy/calming lullaby
+    elseif actionType == "music" then
+        playCreatureSound(player, 2873458396, 0.4, 1.0) -- Melodic musical sound
+    elseif actionType == "read" then
+        playCreatureSound(player, 2873458395, 0.25, 1.0) -- Gentle reading whisper
+    end
 
     return true, "Success"
 end
@@ -1294,6 +1341,20 @@ function CreatureManager.handleResourceFeed(
                 if success and not reason then
                     -- Success visual feedback - creature feeding effect
                     createFeedingEffect(rootPart)
+
+                    -- Play feeding sound effect for habitat-level wildlife observation
+                    -- Using the same happy munch sound as direct feeding
+                    if habitat then
+                        -- Find hosting player for audio capability (habitat owner)
+                        local ownerId = habitat:GetAttribute("OwnerUserId")
+                        if ownerId and typeof(ownerId) == "number" then
+                            local players = game:GetService("Players")
+                            local hostingPlayer = players:GetPlayerByUserId(ownerId)
+                            if hostingPlayer then
+                                playCreatureSound(hostingPlayer, 2873458394, 0.3, 1.0)
+                            end
+                        end
+                    end
 
                     -- Resource-attracted feeding always uses the "feed" action type
                     -- (hardcoded at the handleCreatureInteraction call site), so the
