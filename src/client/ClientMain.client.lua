@@ -43,9 +43,12 @@ for name, id in pairs(SOUNDS) do
     sounds[name] = sound
 end
 
-local function playSound(name: string)
+local function playSound(name: string, pitch: number?)
     local sound = sounds[name]
     if sound then
+        if pitch then
+            sound.Pitch = math.clamp(pitch, 0.5, 2.0)
+        end
         sound:Play()
     end
 end
@@ -1095,7 +1098,9 @@ RemoteEvents.WaterEffect.OnClientEvent:Connect(
 
 RemoteEvents.HarvestEffect.OnClientEvent:Connect(
     function(position: Vector3, cropId: string, amount: number, bells: number)
-        playSound("harvest")
+        -- Apply pitch variation based on reward value for better feedback
+        local pitch = 1.0 + math.clamp((bells - 15) / 100 * 0.4, 0.0, 0.35)
+        playSound("harvest", pitch)
         local color = Color3.fromRGB(255, 200, 50)
         createParticles(position, color, 0.8, 1, 40)
         createFloatingText(
