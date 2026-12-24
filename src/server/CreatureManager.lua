@@ -20,12 +20,7 @@ local function isFiniteNumber(value: any): boolean
 end
 
 -- Play creature interaction sound effects with server-authoritative audio routing
-local function playCreatureSound(
-    player: Player,
-    soundEffect: string,
-    volume: number,
-    pitch: number
-)
+local function playCreatureSound(player: Player, soundEffect: string, volume: number, pitch: number)
     -- Use the player's sound service path for audioclient capability
     local soundService = player:FindFirstChildOfClass("SoundService")
     if not soundService then
@@ -43,14 +38,6 @@ local function playCreatureSound(
     sound.Ended:Connect(function()
         sound:Destroy()
     end)
-end
-
-local function getItemName(resouceNodeId: string): string?
-    local def = Constants.RESOURCE_NODES[resouceNodeId]
-    if def then
-        return def.name
-    end
-    return resouceNodeId
 end
 
 -- Helper function to immediately apply seasonal effects to a creature

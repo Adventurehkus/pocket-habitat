@@ -102,15 +102,16 @@ function EconomyManager.purchaseUpgrade(player: Player, upgradeId: any): (boolea
     if not def then
         return false, "Invalid upgrade"
     end
-    if
-        upgradeId ~= "plot_expansion"
-        and upgradeId ~= "storage_expansion"
-        and upgradeId ~= "watering_can"
-        and upgradeId ~= "decorative_tile"
-        and upgradeId ~= "path_style"
-        and upgradeId ~= "resource_efficiency"
-        and upgradeId ~= "harvest_efficiency"
-    then
+    -- Whitelist of purchasable upgrades
+    local isPurchasable = upgradeId == "plot_expansion"
+        or upgradeId == "storage_expansion"
+        or upgradeId == "watering_can"
+        or upgradeId == "decorative_tile"
+        or upgradeId == "path_style"
+        or upgradeId == "resource_efficiency" -- Passive upgrade: reduces resource cooldowns
+        or upgradeId == "harvest_efficiency" -- Passive upgrade: increases harvest amounts
+
+    if not isPurchasable then
         return false, "Upgrade is not available yet"
     end
 
