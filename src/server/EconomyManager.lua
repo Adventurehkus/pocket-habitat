@@ -89,8 +89,9 @@ function EconomyManager.removeItem(player: Player, itemId: string, amount: numbe
 end
 
 function EconomyManager.purchaseUpgrade(player: Player, upgradeId: any): (boolean, string)
+    -- Strict type validation: upgradeId must be a string
     if typeof(upgradeId) ~= "string" then
-        return false, "Invalid argument"
+        return false, "Invalid upgrade ID type"
     end
 
     local data = DataStoreManager.getSession(player)
@@ -224,12 +225,21 @@ function EconomyManager.purchaseFurniture(player: Player, furnitureId: string): 
         return false, "Player habitat not found"
     end
 
+    -- Validate furniture definition exists
+    local furnitureDef = Constants.FURNITURE[furnitureId]
+    if not furnitureDef then
+        return false, "Invalid furniture ID"
+    end
+
     -- Track saved placements per furniture type and offset each new instance
     -- so repeated purchases do not stack at the same fixed position.
     data.furniture = data.furniture or {}
-    data.furniture[furnitureId] = data.furniture[furnitureId] or {}
-    local savedPositions = data.furniture[furnitureId]
-    local instanceIndex = #savedPositions + 1
+    local furnitureList = data.furniture[furnitureId]
+    if not furnitureList then
+        furnitureList = {}
+        data.furniture[furnitureId] = furnitureList
+    end
+    local instanceIndex = #furnitureList + 1
     local pos = Vector3.new(0, 0, 10) + Vector3.new((instanceIndex - 1) * 6, 0, 0)
 
     -- Validate furniture placement within habitat bounds (server-authoritative)
