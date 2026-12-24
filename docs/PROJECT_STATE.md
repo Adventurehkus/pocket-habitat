@@ -240,6 +240,13 @@ Workflow fix committed to `main`: `95deaf2c4cb4117cd885342a5e49bc9a301369ad`. A 
   - Client purchase buttons added in ClientMain
   - Static checks pass (Rojo, StyLua, Selene, diff hygiene)
   - Server-authoritative checks preserved
+- Independent review of harvest efficiency formula (2026-12-24) — NO CONFIRMED DEFECTS
+  - Reviewed PlantRules.lua harvest bonus change from math.floor((efficiencyLevel-1)*0.5) to efficiencyLevel-1
+  - Verified harvest_efficiency maxLevel=3 in Constants.UPGRADES; description matches "Increase the amount of crops harvested."
+  - Verified resource_efficiency pattern (level 1 = 0% benefit, levels 2-3 = linear 20%/40%) is consistent with new harvest formula (level 1 = 0, levels 2-3 = linear)
+  - Verified both upgrades are in EconomyManager purchase whitelist with server-authoritative validation
+  - No CRITICAL/HIGH/MEDIUM defects confirmed; change is a balance correction aligning upgrade design with existing codebase patterns
+  - Static checks pass (Rojo, StyLua, Selene, git diff --check); Roblox runtime verification pending
 - Migrate to next integrated improvement once TestEZ is available for verification
 
 **Milestone 3 — Progression Integrity and Content (Source-Level):**

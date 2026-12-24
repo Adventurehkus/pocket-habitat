@@ -247,7 +247,7 @@ local function validateHarvest(
         return nil, "Invalid plant reward configuration"
     end
 
-    local bonus = math.floor((efficiencyLevel - 1) * 0.5)
+    local bonus = efficiencyLevel - 1
     local minHarvest = reward.min + bonus
     local maxHarvest = reward.max + bonus
 

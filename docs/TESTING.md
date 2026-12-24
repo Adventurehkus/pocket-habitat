@@ -232,6 +232,20 @@
 - **Diff hygiene:** `git diff --check` — PASS.
 - **TestEZ/Roblox runtime:** NOT RUN; no compatible runner available in Linux environment. Roblox Studio, multiplayer isolation, and DataStore behavior remain unverified.
 
+## Independent review — Harvest efficiency formula (2026-12-24, opencode-review-81.log)
+
+- Reviewed the PlantRules.lua harvest bonus formula change from `math.floor((efficiencyLevel - 1) * 0.5)` to `efficiencyLevel - 1`.
+- Confirmed `harvest_efficiency` defined in `Constants.UPGRADES` (maxLevel 3, description "Increase the amount of crops harvested.").
+- Confirmed both `harvest_efficiency` and `resource_efficiency` are in the `EconomyManager` purchase whitelist with server-authoritative validation.
+- Confirmed new formula (level 1 = 0 bonus, level 2 = +1, level 3 = +2) is consistent with the `resource_efficiency` linear-scaling pattern (level 1 = 0% reduction, level 2 = 20%, level 3 = 40%). Old formula gave 0 benefit at levels 1-2; new formula gives linear benefit at levels 2-3, matching the upgrade design.
+- No CRITICAL/HIGH/MEDIUM defects confirmed; the change is a legitimate balance correction, not a defect. No source changes required; working-tree PlantRules.lua modification preserved.
+- **Project JSON:** `python -m json.tool default.project.json` — PASS.
+- **Rojo:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS (valid model artifact generated).
+- **StyLua:** `stylua --check src` — PASS (0 errors, 0 warnings).
+- **Selene:** `selene src` — PASS (0 errors, 0 warnings, 0 parse errors).
+- **Diff hygiene:** `git diff --check` — PASS.
+- **TestEZ/Roblox runtime:** NOT RUN; no compatible runner available in Linux environment. Roblox Studio, multiplayer isolation, and DataStore behavior remain unverified.
+
 ## Latest validation — Furniture repair source verification (2026-11-29, Run 200)
 
 - **Toolchain installation and Rojo build:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS (Valid model artifact generated).
