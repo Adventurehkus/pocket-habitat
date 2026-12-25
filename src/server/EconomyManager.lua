@@ -89,37 +89,29 @@ function EconomyManager.removeItem(player: Player, itemId: string, amount: numbe
 end
 
 function EconomyManager.purchaseUpgrade(player: Player, upgradeId: any): (boolean, string)
-    -- Strict type validation: upgradeId must be a string
-    if typeof(upgradeId) ~= "string" then
-        return false, "Invalid upgrade ID type"
-    end
-
     local data = DataStoreManager.getSession(player)
     if not data then
         return false, "No session"
     end
 
-    local def = Constants.UPGRADES[upgradeId]
-    if not def then
-        return false, "Invalid upgrade"
-    end
-    -- Whitelist of purchasable upgrades
-    local isPurchasable = upgradeId == "plot_expansion"
-        or upgradeId == "storage_expansion"
-        or upgradeId == "watering_can"
-        or upgradeId == "decorative_tile"
-        or upgradeId == "path_style"
-        or upgradeId == "resource_efficiency" -- Passive upgrade: reduces resource cooldowns
-        or upgradeId == "harvest_efficiency" -- Passive upgrade: increases harvest amounts
-
-    if not isPurchasable then
-        return false, "Upgrade is not available yet"
+    -- Defense in depth: reject non-string upgradeId before any player-data access,
+    -- so a RemoteFunction exploit or buggy caller cannot mutate data.upgrades with
+    -- a non-string key before centralized validation runs.
+    if typeof(upgradeId) ~= "string" then
+        return false, "Invalid upgrade ID type"
     end
 
     local currentLevel = data.upgrades[upgradeId] or 1
-    if currentLevel >= def.maxLevel then
-        return false, "Max level reached"
+
+    -- Use centralized validation from EconomyRules
+    local validator = require(Shared:WaitForChild("EconomyRules"))
+    local isPurchaseValid, validationError =
+        validator.isUpgradePurchaseValid(upgradeId, currentLevel, data.upgrades)
+    if not isPurchaseValid then
+        return false, validationError or "Invalid purchase"
     end
+
+    local def = Constants.UPGRADES[upgradeId]
 
     local cost = math.floor(def.baseCost * (def.costMultiplier ^ (currentLevel - 1)))
     if data.bells < cost then

@@ -66,4 +66,52 @@ function EconomyRules.canAddItem(
     return true, nil
 end
 
+-- Validates that an upgrade can be purchased by the player
+-- Returns true if purchase is allowed, false and error message if invalid
+function EconomyRules.isUpgradePurchaseValid(
+    upgradeId: any,
+    currentLevel: number,
+    upgrades: any?
+): (boolean, string?)
+    upgrades = upgrades or {}
+
+    -- Validate upgradeId is a string
+    if typeof(upgradeId) ~= "string" then
+        return false, "Invalid upgrade ID type: expected string"
+    end
+
+    -- Validate upgrade exists in Constants
+    local upgradeDef = Constants.UPGRADES[upgradeId]
+    if not upgradeDef then
+        return false, "Invalid upgrade: " .. tostring(upgradeId)
+    end
+
+    -- Validate currentLevel is a valid integer at least 1
+    if not isFiniteInteger(currentLevel, 1) then
+        return false, "Invalid current level: expected integer >= 1"
+    end
+
+    -- Validate upgrade is in the purchasable whitelist
+    local isPurchasable = upgradeId == "plot_expansion"
+        or upgradeId == "storage_expansion"
+        or upgradeId == "watering_can"
+        or upgradeId == "decorative_tile"
+        or upgradeId == "path_style"
+        or upgradeId == "resource_efficiency"
+        or upgradeId == "harvest_efficiency"
+
+    if not isPurchasable then
+        return false, "Upgrade is not available yet: " .. upgradeId
+    end
+
+    -- Check if maximum level has been reached
+    if currentLevel >= upgradeDef.maxLevel then
+        return false,
+            "Max level (" .. tostring(upgradeDef.maxLevel) .. ") reached for " .. upgradeId
+    end
+
+    -- Valid purchase
+    return true, nil
+end
+
 return EconomyRules

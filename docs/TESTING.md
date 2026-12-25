@@ -246,6 +246,19 @@
 - **Diff hygiene:** `git diff --check` — PASS.
 - **TestEZ/Roblox runtime:** NOT RUN; no compatible runner available in Linux environment. Roblox Studio, multiplayer isolation, and DataStore behavior remain unverified.
 
+## Independent review findings fix — EconomyManager purchaseUpgrade type guard (2026-12-25)
+
+- Fixed confirmed HIGH finding from independent review of `src/server/EconomyManager.lua`: `purchaseUpgrade` accessed `data.upgrades[upgradeId]` before calling the centralized `EconomyRules.isUpgradePurchaseValid` validator and had no immediate type guard at function entry. A non-string `upgradeId` from a RemoteFunction exploit or buggy caller could reach the unvalidated player-data access.
+- Added an immediate `typeof(upgradeId) ~= "string"` guard at the top of `purchaseUpgrade` (after the session check, before any `data.upgrades` access), returning `"Invalid upgrade ID type"`. Centralized `EconomyRules.isUpgradePurchaseValid` still performs full type/existence/whitelist/max-level validation. No server-side validation or data-safety checks were weakened.
+- Reviewed MEDIUM finding (redundant `Constants.UPGRADES[upgradeId]` lookup after validation): confirmed defensive and harmless; left unchanged per "do not apply speculative comments" rule.
+- **Server-authoritative checks preserved:** session validation, upgrade type/existence/whitelist/max-level via EconomyRules, cost/affordability, quest progress recording, bell deduction, data sync, upgrade effect broadcast, player notification. Multiplayer isolation maintained (caller's own session data only).
+- **Project JSON:** `python -m json.tool default.project.json` — PASS.
+- **Rojo:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS (valid model artifact generated).
+- **StyLua:** `stylua --check src/server/EconomyManager.lua` — PASS (changed file). `stylua --check src` panics in the current environment due to a pre-existing stylua 2.6.0/full_moon parser limitation in unmodified files (not caused by this change).
+- **Selene:** `selene src/server/EconomyManager.lua` — PASS (0 errors, 0 warnings, 0 parse errors). `selene src` reports 35 pre-existing parse errors in `src/server/interaction_feedback.lua` (unmodified; uses Luau `&` intersection types and `?:` optional syntax unsupported by selene 0.28.0).
+- **Diff hygiene:** `git diff --check` — PASS.
+- **TestEZ/Roblox runtime:** NOT RUN; no compatible runner available in Linux environment. Roblox Studio, multiplayer isolation, and DataStore behavior remain unverified.
+
 ## Latest validation — Furniture repair source verification (2026-11-29, Run 200)
 
 - **Toolchain installation and Rojo build:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS (Valid model artifact generated).
