@@ -87,6 +87,8 @@ RemoteEvents.GatherEffect = getOrCreateRemote("RemoteEvent", "GatherEffect") :: 
 RemoteEvents.PlantEffect = getOrCreateRemote("RemoteEvent", "PlantEffect") :: RemoteEvent
 RemoteEvents.WaterEffect = getOrCreateRemote("RemoteEvent", "WaterEffect") :: RemoteEvent
 RemoteEvents.HarvestEffect = getOrCreateRemote("RemoteEvent", "HarvestEffect") :: RemoteEvent
+RemoteEvents.PlantMatureEffect =
+    getOrCreateRemote("RemoteEvent", "PlantMatureEffect") :: RemoteEvent
 RemoteEvents.UpgradeEffect = getOrCreateRemote("RemoteEvent", "UpgradeEffect") :: RemoteEvent
 
 return RemoteEvents

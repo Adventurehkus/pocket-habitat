@@ -1126,6 +1126,18 @@ RemoteEvents.CreaturePlayEffect.OnClientEvent:Connect(
     end
 )
 
+-- Plant maturity celebration effect
+RemoteEvents.PlantMatureEffect.OnClientEvent:Connect(function(position: Vector3, plantName: string)
+    playSound("harvest")
+    local color = Color3.fromRGB(255, 200, 50)
+    createParticles(position, color, 1, 1, 60)
+    createFloatingText(
+        position,
+        "✨ " .. plantName .. " is ready! 🌟",
+        Color3.fromRGB(255, 220, 100)
+    )
+end)
+
 -- selene: allow(unused_variable)
 RemoteEvents.UpgradeEffect.OnClientEvent:Connect(function(_upgradeId: string, newLevel: number)
     playSound("upgrade")

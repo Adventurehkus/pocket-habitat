@@ -259,6 +259,25 @@
 - **Diff hygiene:** `git diff --check` — PASS.
 - **TestEZ/Roblox runtime:** NOT RUN; no compatible runner available in Linux environment. Roblox Studio, multiplayer isolation, and DataStore behavior remain unverified.
 
+## Plant Maturity Readiness Celebration (2026-12-25)
+
+- **Runtime gameplay improvement:** Adds visual particle bursts and floating text notifications when plants reach harvest-ready state.
+- **Changes implemented:**
+  - **PlantManager.scheduleMaturity (src/server/PlantManager.lua):** When a plant transitions from immature to mature stage (plot.stage changes to 2), fires `RemoteEvents.PlantMatureEffect` with plot position and plant definition name.
+  - **RemoteEvents.PlantMatureEffect (src/shared/RemoteEvents.lua):** New remote event definition for maturity celebration.
+  - **ClientMain.PlantMatureEffect handler (src/client/ClientMain.client.lua):** Client-side effect handler that plays harvest sound, emits 60 yellow particles, and displays "✨ PlantName is ready! 🌟" floating text. Uses golden harvest-ready color (Color3.fromRGB(255, 200, 50)).
+- **Server-authoritative checks:** Plant maturity is determined server-side using `PlantRules.isMature` with all session/habitat/character validations checked. Effect fires only after successful maturity transition, preserving all existing gameplay constraints.
+- **Multiplayer isolation:** Effect is server-bound and fires to the specific player who owns the matured plant. Plot instance position is obtained from server-side validation, ensuring correct placement regardless of client state.
+- **Static validation:**
+  - **Project JSON:** `python -m json.tool default.project.json` — PASS.
+  - **Rojo:** `rojo build default.project.json -o build/pocket-habitat-plant-maturity.rbxl` — PASS (valid model artifact generated).
+  - **StyLua:** `stylua src/server/PlantManager.lua src/client/ClientMain.client.lua src/shared/RemoteEvents.lua` — PASS (0 errors, 0 warnings).
+  - **Selene:** `selene src/server/PlantManager.lua src/client/ClientMain.client.lua src/shared/RemoteEvents.lua` — PASS (0 errors, 0 warnings, 0 parse errors).
+  - **Diff hygiene:** `git diff --check` — PASS.
+- **Focused independent source review:** Pending.
+- **Focused TestEZ specifications:** Pending runner availability.
+- **Runtime verification (Roblox Studio):** TestEZ not run; multiplayer isolation and DataStore behavior remain unverified in current Linux environment. Expected runtime behavior: plant maturity celebrations display particles and floating text at plot location when matured plants trigger the handler.
+
 ## Latest validation — Furniture repair source verification (2026-11-29, Run 200)
 
 - **Toolchain installation and Rojo build:** `rojo build default.project.json -o build/pocket-habitat.rbxl` — PASS (Valid model artifact generated).

@@ -181,6 +181,12 @@ local function scheduleMaturity(
         if plot.stage ~= 2 then
             plot.stage = 2
             WorldBuilder.updatePlotVisual(habitat, plot, plotIndex)
+
+            -- Celebrate plant maturity with visual effects
+            local plotPosition = plotInstance and plotInstance.Position
+                or getPlotPosition(plotIndex)
+            RemoteEvents.PlantMatureEffect:FireClient(player, plotPosition, plantDef.name)
+
             syncAndNotify(player, data, "Your " .. plantDef.name .. " is ready to harvest!")
         end
     end)
